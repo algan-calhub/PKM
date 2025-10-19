@@ -162,6 +162,50 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
             {value || <span className="text-gray-400">Empty</span>}
           </div>
         );
+      
+      case 'id':
+        return (
+          <div className="p-2 font-mono text-sm text-gray-600" data-testid={`cell-${page.id}-${property.id}`}>
+            {value}
+          </div>
+        );
+      
+      case 'url':
+      case 'email':
+      case 'phone':
+        return isEditing ? (
+          <Input
+            autoFocus
+            type={property.type === 'email' ? 'email' : property.type === 'phone' ? 'tel' : 'url'}
+            defaultValue={value}
+            onBlur={(e) => handleUpdate(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleUpdate(e.target.value);
+              }
+            }}
+            data-testid={`cell-input-${page.id}-${property.id}`}
+            className="h-8"
+          />
+        ) : (
+          <div
+            onClick={() => setEditingCell({ pageId: page.id, propertyId: property.id })}
+            data-testid={`cell-${page.id}-${property.id}`}
+            className="cursor-pointer hover:bg-gray-50 p-2 rounded min-h-[32px]"
+          >
+            {value ? (
+              property.type === 'url' || property.type === 'email' ? (
+                <a href={property.type === 'email' ? `mailto:${value}` : value} className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">
+                  {value}
+                </a>
+              ) : (
+                <a href={`tel:${value}`} className="text-blue-600 hover:underline">{value}</a>
+              )
+            ) : (
+              <span className="text-gray-400">Empty</span>
+            )}
+          </div>
+        );
 
       default:
         return (
