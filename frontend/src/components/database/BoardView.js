@@ -37,6 +37,34 @@ const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUp
   const handleStatusChange = (pageId, newStatus) => {
     onUpdateProperty(pageId, groupByProperty.name, newStatus);
   };
+  
+  const addColumn = () => {
+    const newOption = {
+      name: 'Neue Spalte',
+      color: 'gray',
+    };
+    const updatedProperty = {
+      ...groupByProperty,
+      options: [...(groupByProperty.options || []), newOption],
+    };
+    // This needs to update the database properties
+    if (onUpdateView) {
+      onUpdateView({ ...view });
+    }
+  };
+  
+  const updateColumn = (index, newName, newColor) => {
+    const newOptions = [...(groupByProperty.options || [])];
+    newOptions[index] = { ...newOptions[index], name: newName, color: newColor };
+    // Update would happen through parent
+  };
+  
+  const deleteColumn = (index) => {
+    if (window.confirm('Spalte wirklich löschen?')) {
+      const newOptions = groupByProperty.options.filter((_, i) => i !== index);
+      // Update would happen through parent  
+    }
+  };
 
   const getStatusColor = (colorName) => {
     const colors = {
