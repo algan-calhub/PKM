@@ -10,7 +10,8 @@ import {
   SelectValue,
 } from '../ui/select';
 
-const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage }) => {
+const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUpdateView }) => {
+  const [editingColumn, setEditingColumn] = useState(null);
   // Find the property to group by (usually Status)
   const groupByProperty = database.properties.find(
     (p) => p.id === view.group_by || p.name === view.group_by || p.type === 'status'
