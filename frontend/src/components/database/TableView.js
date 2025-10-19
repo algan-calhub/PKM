@@ -26,7 +26,7 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
   };
 
   const renderPropertyCell = (page, property) => {
-    const value = page.properties?.[property.name] || '';
+    const value = property.type === 'id' ? getAutoId(page, property) : (page.properties?.[property.name] || '');
     const isEditing =
       editingCell?.pageId === page.id && editingCell?.propertyId === property.id;
 
