@@ -82,7 +82,7 @@ const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUp
 
   return (
     <div className="flex space-x-4 overflow-x-auto pb-4" data-testid="kanban-board">
-      {columns.map((column) => {
+      {columns.map((column, colIndex) => {
         const columnPages = getColumnPages(column.name);
         return (
           <div
@@ -91,7 +91,7 @@ const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUp
             data-testid={`kanban-column-${column.name}`}
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 flex-1">
                 <div
                   className="w-3 h-3 rounded-full"
                   style={{
@@ -111,7 +111,29 @@ const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUp
                         : '#6b7280',
                   }}
                 />
-                <h3 className="font-semibold text-sm">{column.name}</h3>
+                {editingColumn === colIndex ? (
+                  <input
+                    autoFocus
+                    defaultValue={column.name}
+                    onBlur={(e) => {
+                      updateColumn(colIndex, e.target.value, column.color);
+                      setEditingColumn(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.target.blur();
+                      }
+                    }}
+                    className="font-semibold text-sm border-b border-gray-300 outline-none bg-transparent"
+                  />
+                ) : (
+                  <h3
+                    className="font-semibold text-sm cursor-pointer hover:bg-gray-100 px-1 py-0.5 rounded"
+                    onClick={() => setEditingColumn(colIndex)}
+                  >
+                    {column.name}
+                  </h3>
+                )}
                 <span className="text-xs text-gray-500 bg-gray-200 px-2 py-0.5 rounded-full">
                   {columnPages.length}
                 </span>
