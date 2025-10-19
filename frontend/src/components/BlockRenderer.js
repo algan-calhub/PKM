@@ -1,0 +1,234 @@
+import { useState, useRef } from 'react';
+import {
+  GripVertical,
+  Trash2,
+  MoreHorizontal,
+  Type,
+  Heading1,
+  Heading2,
+  Heading3,
+  CheckSquare,
+  List,
+  ListOrdered,
+  ChevronRight,
+  Quote,
+  Code,
+  Minus,
+  AlertCircle,
+  Table,
+} from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
+
+const BLOCK_TYPES = [
+  { type: 'text', label: 'Text', icon: Type },
+  { type: 'heading1', label: 'Heading 1', icon: Heading1 },
+  { type: 'heading2', label: 'Heading 2', icon: Heading2 },
+  { type: 'heading3', label: 'Heading 3', icon: Heading3 },
+  { type: 'todo', label: 'To-do', icon: CheckSquare },
+  { type: 'bullet', label: 'Bullet List', icon: List },
+  { type: 'number', label: 'Numbered List', icon: ListOrdered },
+  { type: 'toggle', label: 'Toggle', icon: ChevronRight },
+  { type: 'quote', label: 'Quote', icon: Quote },
+  { type: 'divider', label: 'Divider', icon: Minus },
+  { type: 'callout', label: 'Callout', icon: AlertCircle },
+  { type: 'code', label: 'Code', icon: Code },
+  { type: 'database', label: 'Datenbank', icon: Table },
+];
+
+const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter, onBackspace }) => {
+  const [content, setContent] = useState(block.content.text || '');
+  const [checked, setChecked] = useState(block.content.checked || false);
+  const [isOpen, setIsOpen] = useState(block.content.isOpen !== false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [showCommandMenu, setShowCommandMenu] = useState(false);
+  const inputRef = useRef(null);
+
+  const handleContentChange = (newContent) => {
+    setContent(newContent);
+    if (newContent.startsWith('/')) {
+      setShowCommandMenu(true);
+    } else {
+      setShowCommandMenu(false);
+    }
+  };
+
+  const handleBlur = () => {
+    if (content !== block.content.text) {
+      onUpdate(block.id, { content: { ...block.content, text: content } });
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleBlur();
+      onEnter();
+    } else if (e.key === 'Backspace' && content === '' && index > 0) {
+      e.preventDefault();
+      onBackspace();
+    }
+  };
+
+  const handleCommandSelect = (type) => {
+    setShowCommandMenu(false);
+    setContent('');
+    onUpdate(block.id, { type, content: { text: '' } });
+  };
+
+  const changeBlockType = (newType) => {
+    onUpdate(block.id, { type: newType });
+  };
+
+  const renderBlock = () => {
+    const commonProps = {
+      ref: inputRef,
+      value: content,
+      onChange: (e) => handleContentChange(e.target.value),
+      onBlur: handleBlur,
+      onKeyDown: handleKeyDown,
+      placeholder: 'Tippen Sie "/" für Befehle...',
+      'data-testid': `block-input-${block.id}`,
+      className: 'w-full outline-none bg-transparent',
+    };
+
+    switch (block.type) {
+      case 'heading1':
+        return <input {...commonProps} className="w-full text-4xl font-bold outline-none bg-transparent" />;
+      case 'heading2':
+        return <input {...commonProps} className="w-full text-3xl font-bold outline-none bg-transparent" />;
+      case 'heading3':
+        return <input {...commonProps} className="w-full text-2xl font-semibold outline-none bg-transparent" />;
+      case 'todo':
+        return (
+          <div className="flex items-start space-x-2">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => {
+                setChecked(e.target.checked);
+                onUpdate(block.id, { content: { ...block.content, checked: e.target.checked, text: content } });
+              }}
+              className="mt-1 w-4 h-4 rounded border-gray-300"
+            />
+            <input {...commonProps} className={`flex-1 outline-none bg-transparent ${checked ? 'line-through text-gray-400' : ''}`} />
+          </div>
+        );
+      case 'bullet':
+        return (
+          <div className="flex items-start space-x-2">
+            <span className="mt-1.5">•</span>
+            <input {...commonProps} className="flex-1 outline-none bg-transparent" />
+          </div>
+        );
+      case 'number':
+        return (
+          <div className="flex items-start space-x-2">
+            <span className="mt-0.5">{index + 1}.</span>
+            <input {...commonProps} className="flex-1 outline-none bg-transparent" />
+          </div>
+        );
+      case 'toggle':
+        return (
+          <div>
+            <div className="flex items-start space-x-2 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
+              <ChevronRight size={18} className={`mt-1 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+              <input {...commonProps} onClick={(e) => e.stopPropagation()} className="flex-1 outline-none bg-transparent font-medium" />
+            </div>
+          </div>
+        );
+      case 'quote':
+        return (
+          <div className="border-l-4 border-gray-300 pl-4">
+            <input {...commonProps} className="w-full outline-none bg-transparent italic text-gray-700" />
+          </div>
+        );
+      case 'divider':
+        return <hr className="border-gray-300 my-2" />;
+      case 'callout':
+        return (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start space-x-3">
+            <AlertCircle size={20} className="text-blue-600 flex-shrink-0 mt-0.5" />
+            <input {...commonProps} className="flex-1 outline-none bg-transparent" />
+          </div>
+        );
+      case 'code':
+        return (
+          <div className="bg-gray-100 rounded-lg p-3 font-mono text-sm">
+            <textarea {...commonProps} className="w-full outline-none bg-transparent resize-none" rows={3} />
+          </div>
+        );
+      default:
+        return <input {...commonProps} />;
+    }
+  };
+
+  const filteredCommands = showCommandMenu
+    ? BLOCK_TYPES.filter((bt) => bt.label.toLowerCase().includes(content.slice(1).toLowerCase()))
+    : [];
+
+  return (
+    <div
+      className="notion-block group relative"
+      onMouseEnter={() => setShowMenu(true)}
+      onMouseLeave={() => setShowMenu(false)}
+      data-block-id={block.id}
+    >
+      {showMenu && (
+        <div className="absolute -left-12 top-1 flex items-center space-x-1 block-handle">
+          <div className="p-1 hover:bg-gray-200 rounded cursor-move">
+            <GripVertical size={14} className="text-gray-400" />
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="p-1 hover:bg-gray-200 rounded">
+                <MoreHorizontal size={14} className="text-gray-400" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {BLOCK_TYPES.map((bt) => {
+                const Icon = bt.icon;
+                return (
+                  <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
+                    <Icon size={16} className="mr-2" />
+                    {bt.label}
+                  </DropdownMenuItem>
+                );
+              })}
+              <DropdownMenuItem onClick={() => onDelete(block.id)} className="text-red-600">
+                <Trash2 size={16} className="mr-2" />
+                Löschen
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
+      {renderBlock()}
+      {showCommandMenu && filteredCommands.length > 0 && (
+        <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-10 w-64 max-h-64 overflow-y-auto">
+          <div className="p-1">
+            {filteredCommands.map((bt) => {
+              const Icon = bt.icon;
+              return (
+                <button
+                  key={bt.type}
+                  onClick={() => handleCommandSelect(bt.type)}
+                  className="w-full flex items-center space-x-3 px-3 py-2 hover:bg-gray-100 rounded-md transition-colors text-left"
+                >
+                  <Icon size={18} className="text-gray-500" />
+                  <span className="text-sm">{bt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default BlockRenderer;
