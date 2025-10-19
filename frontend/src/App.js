@@ -5,7 +5,6 @@ import axios from 'axios';
 import AuthPage from './pages/AuthPage';
 import WorkspacePage from './pages/WorkspacePage';
 import PageEditor from './pages/PageEditor';
-import DatabasePage from './pages/DatabasePage';
 import { Toaster } from './components/ui/sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -98,16 +97,6 @@ function App() {
             element={
               user ? (
                 <PageEditor user={user} onLogout={handleLogout} />
-              ) : (
-                <Navigate to="/auth" replace />
-              )
-            }
-          />
-          <Route
-            path="/database/:databaseId"
-            element={
-              user ? (
-                <DatabasePage user={user} onLogout={handleLogout} />
               ) : (
                 <Navigate to="/auth" replace />
               )

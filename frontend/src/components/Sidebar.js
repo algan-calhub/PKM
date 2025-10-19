@@ -7,11 +7,12 @@ import { toast } from 'sonner';
 import {
   Plus,
   FileText,
-  Table,
   LogOut,
   Search,
   MoreHorizontal,
   Trash2,
+  ChevronRight,
+  ChevronDown,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -20,11 +21,11 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 
-const Sidebar = ({ user, onLogout, currentPageId, currentDatabaseId }) => {
+const Sidebar = ({ user, onLogout, currentPageId }) => {
   const navigate = useNavigate();
   const [pages, setPages] = useState([]);
-  const [databases, setDatabases] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [expandedPages, setExpandedPages] = useState({});
 
   useEffect(() => {
     fetchData();
@@ -32,12 +33,8 @@ const Sidebar = ({ user, onLogout, currentPageId, currentDatabaseId }) => {
 
   const fetchData = async () => {
     try {
-      const [pagesRes, dbsRes] = await Promise.all([
-        api.get('/pages'),
-        api.get('/databases'),
-      ]);
+      const pagesRes = await api.get('/pages');
       setPages(pagesRes.data);
-      setDatabases(dbsRes.data);
     } catch (error) {
       console.error('Failed to fetch data:', error);
     }
@@ -58,21 +55,6 @@ const Sidebar = ({ user, onLogout, currentPageId, currentDatabaseId }) => {
     }
   };
 
-  const createDatabase = async () => {
-    try {
-      const response = await api.post('/databases', {
-        title: 'Unbenannte Datenbank',
-      });
-      const newDb = response.data;
-      setDatabases([...databases, newDb]);
-      navigate(`/database/${newDb.id}`);
-      toast.success('Datenbank erstellt');
-    } catch (error) {
-      console.error('Failed to create database:', error);
-      toast.error('Fehler beim Erstellen der Datenbank');
-    }
-  };
-
   const deletePage = async (pageId, e) => {
     e.stopPropagation();
     if (!window.confirm('Möchten Sie diese Seite wirklich löschen?')) return;
@@ -90,29 +72,16 @@ const Sidebar = ({ user, onLogout, currentPageId, currentDatabaseId }) => {
     }
   };
 
-  const deleteDatabase = async (dbId, e) => {
+  const toggleExpand = (pageId, e) => {
     e.stopPropagation();
-    if (!window.confirm('Möchten Sie diese Datenbank wirklich löschen?')) return;
-
-    try {
-      await api.delete(`/databases/${dbId}`);
-      setDatabases(databases.filter((db) => db.id !== dbId));
-      if (currentDatabaseId === dbId) {
-        navigate('/');
-      }
-      toast.success('Datenbank gelöscht');
-    } catch (error) {
-      console.error('Failed to delete database:', error);
-      toast.error('Fehler beim Löschen der Datenbank');
-    }
+    setExpandedPages(prev => ({
+      ...prev,
+      [pageId]: !prev[pageId]
+    }));
   };
 
   const filteredPages = pages.filter((page) =>
     page.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const filteredDatabases = databases.filter((db) =>
-    db.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -157,118 +126,59 @@ const Sidebar = ({ user, onLogout, currentPageId, currentDatabaseId }) => {
       </div>
 
       <div className="flex-1 overflow-y-auto p-3">
-        <div className="space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">
-                Seiten
-              </h3>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={createPage}
-                data-testid="sidebar-create-page-button"
-                className="h-6 w-6 p-0"
-              >
-                <Plus size={14} />
-              </Button>
-            </div>
-            <div className="space-y-0.5">
-              {filteredPages.map((page) => (
-                <div
-                  key={page.id}
-                  data-testid={`sidebar-page-item-${page.id}`}
-                  onClick={() => navigate(`/page/${page.id}`)}
-                  className={`group flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-gray-200 cursor-pointer transition-colors ${
-                    currentPageId === page.id ? 'bg-gray-200' : ''
-                  }`}
-                >
-                  <div className="flex items-center space-x-2 flex-1 min-w-0">
-                    <FileText size={16} className="text-gray-500 flex-shrink-0" />
-                    <span className="text-sm text-gray-700 truncate">
-                      {page.title || 'Unbenannt'}
-                    </span>
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                      <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-300 rounded transition-opacity">
-                        <MoreHorizontal size={14} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={(e) => deletePage(page.id, e)}
-                        data-testid={`sidebar-delete-page-${page.id}`}
-                        className="text-red-600"
-                      >
-                        <Trash2 size={14} className="mr-2" />
-                        Löschen
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              ))}
-              {filteredPages.length === 0 && (
-                <p className="text-xs text-gray-400 px-2 py-2">Keine Seiten</p>
-              )}
-            </div>
+        <div className="space-y-1">
+          <div className="flex items-center justify-between mb-2 px-2">
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              Seiten
+            </h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={createPage}
+              data-testid="sidebar-create-page-button"
+              className="h-6 w-6 p-0"
+            >
+              <Plus size={14} />
+            </Button>
           </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">
-                Datenbanken
-              </h3>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={createDatabase}
-                data-testid="sidebar-create-database-button"
-                className="h-6 w-6 p-0"
+          {filteredPages.map((page) => (
+            <div key={page.id}>
+              <div
+                data-testid={`sidebar-page-item-${page.id}`}
+                onClick={() => navigate(`/page/${page.id}`)}
+                className={`group flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-gray-200 cursor-pointer transition-colors ${
+                  currentPageId === page.id ? 'bg-gray-200' : ''
+                }`}
               >
-                <Plus size={14} />
-              </Button>
-            </div>
-            <div className="space-y-0.5">
-              {filteredDatabases.map((db) => (
-                <div
-                  key={db.id}
-                  data-testid={`sidebar-database-item-${db.id}`}
-                  onClick={() => navigate(`/database/${db.id}`)}
-                  className={`group flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-gray-200 cursor-pointer transition-colors ${
-                    currentDatabaseId === db.id ? 'bg-gray-200' : ''
-                  }`}
-                >
-                  <div className="flex items-center space-x-2 flex-1 min-w-0">
-                    <Table size={16} className="text-gray-500 flex-shrink-0" />
-                    <span className="text-sm text-gray-700 truncate">
-                      {db.title || 'Unbenannt'}
-                    </span>
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                      <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-300 rounded transition-opacity">
-                        <MoreHorizontal size={14} />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={(e) => deleteDatabase(db.id, e)}
-                        data-testid={`sidebar-delete-database-${db.id}`}
-                        className="text-red-600"
-                      >
-                        <Trash2 size={14} className="mr-2" />
-                        Löschen
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                <div className="flex items-center space-x-2 flex-1 min-w-0">
+                  <FileText size={16} className="text-gray-500 flex-shrink-0" />
+                  <span className="text-sm text-gray-700 truncate">
+                    {page.title || 'Unbenannt'}
+                  </span>
                 </div>
-              ))}
-              {filteredDatabases.length === 0 && (
-                <p className="text-xs text-gray-400 px-2 py-2">Keine Datenbanken</p>
-              )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                    <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-300 rounded transition-opacity">
+                      <MoreHorizontal size={14} />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onClick={(e) => deletePage(page.id, e)}
+                      data-testid={`sidebar-delete-page-${page.id}`}
+                      className="text-red-600"
+                    >
+                      <Trash2 size={14} className="mr-2" />
+                      Löschen
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
-          </div>
+          ))}
+          {filteredPages.length === 0 && (
+            <p className="text-xs text-gray-400 px-2 py-2">Keine Seiten</p>
+          )}
         </div>
       </div>
     </div>
