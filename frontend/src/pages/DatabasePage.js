@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../App';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -10,21 +11,20 @@ import {
   Settings,
   Table as TableIcon,
   Kanban,
-  Calendar as CalendarIcon,
-  MoreHorizontal,
-  Trash2,
-  Edit2,
+  X,
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import TableView from '../components/database/TableView';
 import BoardView from '../components/database/BoardView';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../components/ui/dropdown-menu';
+import PropertyManager from '../components/database/PropertyManager';
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../components/ui/dialog';
 
 const DatabasePage = ({ user, onLogout }) => {
   const { databaseId } = useParams();
@@ -34,6 +34,7 @@ const DatabasePage = ({ user, onLogout }) => {
   const [title, setTitle] = useState('');
   const [loading, setLoading] = useState(true);
   const [currentView, setCurrentView] = useState(null);
+  const [showPropertyManager, setShowPropertyManager] = useState(false);
 
   useEffect(() => {
     fetchDatabase();
@@ -73,29 +74,36 @@ const DatabasePage = ({ user, onLogout }) => {
 
   const addPage = async () => {
     try {
+      // Initialize properties with default values
+      const titleProperty = database.properties.find(p => p.type === 'title');
+      const initialProperties = {};
+      if (titleProperty) {
+        initialProperties[titleProperty.name] = '';
+      }
+      
       const response = await api.post('/pages', {
         title: 'Unbenannt',
         database_id: databaseId,
-        properties: {},
+        properties: initialProperties,
       });
       setPages([...pages, response.data]);
-      toast.success('Seite hinzugefügt');
+      toast.success('Zeile hinzugefügt');
     } catch (error) {
       console.error('Failed to add page:', error);
-      toast.error('Fehler beim Hinzufügen der Seite');
+      toast.error('Fehler beim Hinzufügen der Zeile');
     }
   };
 
   const deletePage = async (pageId) => {
-    if (!window.confirm('Möchten Sie diese Seite wirklich löschen?')) return;
+    if (!window.confirm('Möchten Sie diese Zeile wirklich löschen?')) return;
 
     try {
       await api.delete(`/pages/${pageId}`);
       setPages(pages.filter((p) => p.id !== pageId));
-      toast.success('Seite gelöscht');
+      toast.success('Zeile gelöscht');
     } catch (error) {
       console.error('Failed to delete page:', error);
-      toast.error('Fehler beim Löschen der Seite');
+      toast.error('Fehler beim Löschen der Zeile');
     }
   };
 
@@ -117,6 +125,29 @@ const DatabasePage = ({ user, onLogout }) => {
     } catch (error) {
       console.error('Failed to update property:', error);
       toast.error('Fehler beim Aktualisieren der Eigenschaft');
+    }
+  };
+
+  const updateDatabaseProperties = async (newProperties) => {
+    try {
+      await api.patch(`/databases/${databaseId}`, { properties: newProperties });
+      setDatabase({ ...database, properties: newProperties });
+      toast.success('Properties aktualisiert');
+      setShowPropertyManager(false);
+    } catch (error) {
+      console.error('Failed to update properties:', error);
+      toast.error('Fehler beim Aktualisieren der Properties');
+    }
+  };
+
+  const updateDatabaseViews = async (newViews) => {
+    try {
+      await api.patch(`/databases/${databaseId}`, { views: newViews });
+      setDatabase({ ...database, views: newViews });
+      toast.success('Ansichten aktualisiert');
+    } catch (error) {
+      console.error('Failed to update views:', error);
+      toast.error('Fehler beim Aktualisieren der Ansichten');
     }
   };
 
@@ -155,15 +186,39 @@ const DatabasePage = ({ user, onLogout }) => {
               <ArrowLeft size={16} className="mr-2" />
               Zurück
             </Button>
-            <Button
-              onClick={addPage}
-              data-testid="add-database-page"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
-              size="sm"
-            >
-              <Plus size={16} className="mr-2" />
-              Neue Zeile
-            </Button>
+            <div className="flex items-center space-x-2">
+              <Dialog open={showPropertyManager} onOpenChange={setShowPropertyManager}>
+                <DialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    data-testid="manage-properties-button"
+                  >
+                    <Settings size={16} className="mr-2" />
+                    Properties verwalten
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Properties & Ansichten verwalten</DialogTitle>
+                  </DialogHeader>
+                  <PropertyManager
+                    database={database}
+                    onUpdateProperties={updateDatabaseProperties}
+                    onUpdateViews={updateDatabaseViews}
+                  />
+                </DialogContent>
+              </Dialog>
+              <Button
+                onClick={addPage}
+                data-testid="add-database-page"
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+                size="sm"
+              >
+                <Plus size={16} className="mr-2" />
+                Neue Zeile
+              </Button>
+            </div>
           </div>
 
           <input
