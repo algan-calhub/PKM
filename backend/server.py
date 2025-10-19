@@ -279,7 +279,8 @@ async def delete_page(page_id: str, current_user: User = Depends(get_current_use
         raise HTTPException(status_code=404, detail="Page not found")
     
     # Delete all blocks in the page
-    await db.blocks.delete_many({"id": {"$in": page.get("blocks", [])}})n    
+    await db.blocks.delete_many({"id": {"$in": page.get("blocks", [])}})
+    
     # Delete the page
     await db.pages.delete_one({"id": page_id})
     
