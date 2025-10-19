@@ -239,6 +239,12 @@ const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUp
           </div>
         );
       })}
+      <div className="kanban-column flex-shrink-0 border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:border-gray-400 hover:bg-gray-50 transition-colors" onClick={addColumn}>
+        <div className="text-center">
+          <Plus size={24} className="mx-auto text-gray-400 mb-2" />
+          <span className="text-sm text-gray-500">Neue Spalte</span>
+        </div>
+      </div>
     </div>
   );
 };
