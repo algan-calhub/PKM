@@ -1,0 +1,166 @@
+import { useState, useEffect, useRef } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { api } from '../App';
+import { Button } from '../components/ui/button';
+import { toast } from 'sonner';
+import { ArrowLeft } from 'lucide-react';
+import Sidebar from '../components/Sidebar';
+import BlockRenderer from '../components/BlockRenderer';
+import DatabaseBlock from '../components/DatabaseBlock';
+
+const PageEditor = ({ user, onLogout }) => {
+  const { pageId } = useParams();
+  const navigate = useNavigate();
+  const [page, setPage] = useState(null);
+  const [blocks, setBlocks] = useState([]);
+  const [title, setTitle] = useState('');
+  const [loading, setLoading] = useState(true);
+  const pageContainerRef = useRef(null);
+
+  useEffect(() => {
+    fetchPage();
+  }, [pageId]);
+
+  const fetchPage = async () => {
+    try {
+      const [pageRes, blocksRes] = await Promise.all([
+        api.get(`/pages/${pageId}`),
+        api.get(`/pages/${pageId}/blocks`),
+      ]);
+      setPage(pageRes.data);
+      setTitle(pageRes.data.title);
+      setBlocks(blocksRes.data);
+    } catch (error) {
+      console.error('Failed to fetch page:', error);
+      toast.error('Fehler beim Laden der Seite');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateTitle = async () => {
+    if (title !== page?.title) {
+      try {
+        await api.patch(`/pages/${pageId}`, { title });
+      } catch (error) {
+        console.error('Failed to update title:', error);
+      }
+    }
+  };
+
+  const createBlock = async (type = 'text', position = blocks.length) => {
+    try {
+      const response = await api.post('/blocks', {
+        type,
+        content: { text: '' },
+        page_id: pageId,
+      });
+      const newBlocks = [...blocks];
+      newBlocks.splice(position, 0, response.data);
+      setBlocks(newBlocks);
+      return response.data;
+    } catch (error) {
+      console.error('Failed to create block:', error);
+      toast.error('Fehler beim Erstellen des Blocks');
+    }
+  };
+
+  const updateBlock = async (blockId, data) => {
+    try {
+      await api.patch(`/blocks/${blockId}`, data);
+      setBlocks(blocks.map((b) => (b.id === blockId ? { ...b, ...data } : b)));
+    } catch (error) {
+      console.error('Failed to update block:', error);
+    }
+  };
+
+  const deleteBlock = async (blockId) => {
+    if (blocks.length <= 1) return; // Keep at least one block
+    try {
+      await api.delete(`/blocks/${blockId}`);
+      setBlocks(blocks.filter((b) => b.id !== blockId));
+    } catch (error) {
+      console.error('Failed to delete block:', error);
+    }
+  };
+
+  const handlePageClick = (e) => {
+    // Check if click is on empty space
+    if (e.target === pageContainerRef.current || e.target.closest('.empty-click-area')) {
+      createBlock('text', blocks.length).then((newBlock) => {
+        if (newBlock) {
+          setTimeout(() => {
+            const input = document.querySelector(`[data-block-id="${newBlock.id}"] input, [data-block-id="${newBlock.id}"] textarea`);
+            if (input) input.focus();
+          }, 50);
+        }
+      });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen bg-white">
+      <Sidebar user={user} onLogout={onLogout} currentPageId={pageId} />
+
+      <div className="flex-1 overflow-y-auto" onClick={handlePageClick}>
+        <div className="notion-page" ref={pageContainerRef}>
+          <Button variant="ghost" onClick={() => navigate('/')} data-testid="back-to-workspace" className="mb-4">
+            <ArrowLeft size={16} className="mr-2" />
+            Zurück
+          </Button>
+
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            onBlur={updateTitle}
+            placeholder="Unbenannte Seite"
+            data-testid="page-title-input"
+            className="text-5xl font-bold w-full outline-none mb-8 placeholder-gray-300"
+          />
+
+          <div className="space-y-1">
+            {blocks.map((block, index) => (
+              block.type === 'database' ? (
+                <DatabaseBlock
+                  key={block.id}
+                  block={block}
+                  pageId={pageId}
+                  onUpdate={updateBlock}
+                  onDelete={deleteBlock}
+                />
+              ) : (
+                <BlockRenderer
+                  key={block.id}
+                  block={block}
+                  index={index}
+                  totalBlocks={blocks.length}
+                  onUpdate={updateBlock}
+                  onDelete={deleteBlock}
+                  onEnter={() => createBlock('text', index + 1)}
+                  onBackspace={() => deleteBlock(block.id)}
+                />
+              )
+            ))}
+          </div>
+
+          <div className="empty-click-area h-96 cursor-text" data-testid="empty-page-area">
+            <p className="text-gray-400 text-sm pt-2">
+              Klicken Sie hier oder tippen Sie "/" für Befehle
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PageEditor;
