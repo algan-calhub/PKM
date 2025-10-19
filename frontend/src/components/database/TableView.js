@@ -1,0 +1,229 @@
+import { useState } from 'react';
+import { Input } from '../ui/input';
+import { Button } from '../ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
+import { Trash2, Edit2 } from 'lucide-react';
+import { Checkbox } from '../ui/checkbox';
+
+const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
+  const [editingCell, setEditingCell] = useState(null);
+
+  const titleProperty = database.properties.find((p) => p.type === 'title');
+  const otherProperties = database.properties.filter((p) => p.type !== 'title');
+
+  const renderPropertyCell = (page, property) => {
+    const value = page.properties?.[property.name] || '';
+    const isEditing =
+      editingCell?.pageId === page.id && editingCell?.propertyId === property.id;
+
+    const handleUpdate = (newValue) => {
+      onUpdateProperty(page.id, property.name, newValue);
+      setEditingCell(null);
+    };
+
+    switch (property.type) {
+      case 'text':
+      case 'title':
+        return isEditing ? (
+          <Input
+            autoFocus
+            defaultValue={value}
+            onBlur={(e) => handleUpdate(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleUpdate(e.target.value);
+              }
+            }}
+            data-testid={`cell-input-${page.id}-${property.id}`}
+            className="h-8"
+          />
+        ) : (
+          <div
+            onClick={() => setEditingCell({ pageId: page.id, propertyId: property.id })}
+            data-testid={`cell-${page.id}-${property.id}`}
+            className="cursor-pointer hover:bg-gray-50 p-2 rounded min-h-[32px]"
+          >
+            {value || <span className="text-gray-400">Empty</span>}
+          </div>
+        );
+
+      case 'number':
+        return isEditing ? (
+          <Input
+            autoFocus
+            type="number"
+            defaultValue={value}
+            onBlur={(e) => handleUpdate(parseFloat(e.target.value) || 0)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleUpdate(parseFloat(e.target.value) || 0);
+              }
+            }}
+            data-testid={`cell-input-${page.id}-${property.id}`}
+            className="h-8"
+          />
+        ) : (
+          <div
+            onClick={() => setEditingCell({ pageId: page.id, propertyId: property.id })}
+            data-testid={`cell-${page.id}-${property.id}`}
+            className="cursor-pointer hover:bg-gray-50 p-2 rounded min-h-[32px]"
+          >
+            {value || <span className="text-gray-400">0</span>}
+          </div>
+        );
+
+      case 'select':
+      case 'status':
+        const options = property.options || [];
+        return (
+          <Select value={value || ''} onValueChange={(val) => handleUpdate(val)}>
+            <SelectTrigger
+              data-testid={`cell-select-${page.id}-${property.id}`}
+              className="h-8"
+            >
+              <SelectValue placeholder="Select..." />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((option) => (
+                <SelectItem
+                  key={option.name}
+                  value={option.name}
+                  data-testid={`option-${option.name}`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <div
+                      className="w-3 h-3 rounded-full"
+                      style={{
+                        backgroundColor:
+                          option.color === 'gray'
+                            ? '#9ca3af'
+                            : option.color === 'blue'
+                            ? '#3b82f6'
+                            : option.color === 'green'
+                            ? '#10b981'
+                            : option.color === 'red'
+                            ? '#ef4444'
+                            : option.color === 'yellow'
+                            ? '#f59e0b'
+                            : option.color === 'purple'
+                            ? '#8b5cf6'
+                            : '#6b7280',
+                      }}
+                    />
+                    <span>{option.name}</span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        );
+
+      case 'checkbox':
+        return (
+          <div className="flex items-center justify-center">
+            <Checkbox
+              checked={!!value}
+              onCheckedChange={(checked) => handleUpdate(checked)}
+              data-testid={`cell-checkbox-${page.id}-${property.id}`}
+            />
+          </div>
+        );
+
+      case 'date':
+        return isEditing ? (
+          <Input
+            autoFocus
+            type="date"
+            defaultValue={value}
+            onBlur={(e) => handleUpdate(e.target.value)}
+            data-testid={`cell-date-${page.id}-${property.id}`}
+            className="h-8"
+          />
+        ) : (
+          <div
+            onClick={() => setEditingCell({ pageId: page.id, propertyId: property.id })}
+            data-testid={`cell-${page.id}-${property.id}`}
+            className="cursor-pointer hover:bg-gray-50 p-2 rounded min-h-[32px]"
+          >
+            {value || <span className="text-gray-400">Empty</span>}
+          </div>
+        );
+
+      default:
+        return (
+          <div className="p-2 text-gray-400" data-testid={`cell-${page.id}-${property.id}`}>
+            -
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="database-table w-full" data-testid="database-table">
+        <thead>
+          <tr>
+            {titleProperty && (
+              <th className="text-left font-semibold text-sm" data-testid="header-title">
+                {titleProperty.name}
+              </th>
+            )}
+            {otherProperties.map((property) => (
+              <th
+                key={property.id}
+                className="text-left font-semibold text-sm"
+                data-testid={`header-${property.name}`}
+              >
+                {property.name}
+              </th>
+            ))}
+            <th className="w-16">Aktionen</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pages.map((page) => (
+            <tr key={page.id} data-testid={`table-row-${page.id}`}>
+              {titleProperty && (
+                <td data-testid={`title-cell-${page.id}`}>
+                  {renderPropertyCell(page, titleProperty)}
+                </td>
+              )}
+              {otherProperties.map((property) => (
+                <td key={property.id}>{renderPropertyCell(page, property)}</td>
+              ))}
+              <td>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onDeletePage(page.id)}
+                  data-testid={`delete-row-${page.id}`}
+                  className="h-8 w-8 p-0 hover:bg-red-100 hover:text-red-600"
+                >
+                  <Trash2 size={14} />
+                </Button>
+              </td>
+            </tr>
+          ))}
+          {pages.length === 0 && (
+            <tr>
+              <td
+                colSpan={otherProperties.length + 2}
+                className="text-center py-8 text-gray-400"
+              >
+                Keine Daten vorhanden. Klicken Sie auf "Neue Zeile", um zu beginnen.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default TableView;
