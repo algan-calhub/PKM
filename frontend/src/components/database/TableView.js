@@ -16,6 +16,14 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
 
   const titleProperty = database.properties.find((p) => p.type === 'title');
   const otherProperties = database.properties.filter((p) => p.type !== 'title');
+  
+  // Auto-generate ID for ID properties
+  const getAutoId = (page, property) => {
+    if (property.type === 'id' && !page.properties?.[property.name]) {
+      return `#${page.id.slice(-6).toUpperCase()}`;
+    }
+    return page.properties?.[property.name] || '';
+  };
 
   const renderPropertyCell = (page, property) => {
     const value = page.properties?.[property.name] || '';
