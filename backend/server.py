@@ -57,13 +57,19 @@ class Token(BaseModel):
     token_type: str = "bearer"
     user: User
 
-# Block Models
+# Block Models - Database is now a block type
+class DatabaseConfig(BaseModel):
+    properties: List[Dict[str, Any]] = Field(default_factory=list)
+    views: List[Dict[str, Any]] = Field(default_factory=list)
+    page_ids: List[str] = Field(default_factory=list)  # Pages in this database
+
 class Block(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    type: str  # text, heading1, heading2, heading3, todo, bullet, number, toggle, quote, divider, callout, code
+    type: str  # text, heading1, heading2, heading3, todo, bullet, number, toggle, quote, divider, callout, code, database
     content: Dict[str, Any] = Field(default_factory=dict)
     children: List[str] = Field(default_factory=list)  # Child block IDs
+    database_config: Optional[DatabaseConfig] = None  # For database blocks
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -77,8 +83,7 @@ class Page(BaseModel):
     parent_id: Optional[str] = None  # Parent page ID or None for root
     blocks: List[str] = Field(default_factory=list)  # Block IDs
     properties: Dict[str, Any] = Field(default_factory=dict)  # For database pages
-    is_database: bool = False
-    database_id: Optional[str] = None  # If this page belongs to a database
+    in_database: Optional[str] = None  # Database block ID if this page is in a database
     user_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -88,8 +93,7 @@ class PageCreate(BaseModel):
     icon: Optional[str] = None
     cover: Optional[str] = None
     parent_id: Optional[str] = None
-    is_database: bool = False
-    database_id: Optional[str] = None
+    in_database: Optional[str] = None
 
 class PageUpdate(BaseModel):
     title: Optional[str] = None
@@ -97,64 +101,17 @@ class PageUpdate(BaseModel):
     cover: Optional[str] = None
     properties: Optional[Dict[str, Any]] = None
 
-# Database Models
-class PropertyConfig(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    type: str  # title, text, number, select, multi_select, date, checkbox, status, person, url, email, phone, relation, rollup, formula
-    options: Optional[List[Dict[str, Any]]] = None  # For select/multi-select
-    relation_database_id: Optional[str] = None
-    rollup_property_id: Optional[str] = None
-    rollup_function: Optional[str] = None  # sum, average, count, etc.
-    formula: Optional[str] = None
-
-class DatabaseView(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    name: str
-    type: str  # table, board, timeline, calendar, list, gallery
-    group_by: Optional[str] = None  # Property ID to group by
-    sort_by: List[Dict[str, Any]] = Field(default_factory=list)
-    filters: List[Dict[str, Any]] = Field(default_factory=list)
-    visible_properties: List[str] = Field(default_factory=list)
-    properties_config: Dict[str, Any] = Field(default_factory=dict)
-
-class Database(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    title: str
-    icon: Optional[str] = None
-    cover: Optional[str] = None
-    properties: List[PropertyConfig] = Field(default_factory=list)
-    views: List[DatabaseView] = Field(default_factory=list)
-    page_ids: List[str] = Field(default_factory=list)  # Pages in this database
-    user_id: str
-    parent_id: Optional[str] = None
-    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-
-class DatabaseCreate(BaseModel):
-    title: str
-    icon: Optional[str] = None
-    cover: Optional[str] = None
-    parent_id: Optional[str] = None
-    properties: Optional[List[PropertyConfig]] = None
-
-class DatabaseUpdate(BaseModel):
-    title: Optional[str] = None
-    icon: Optional[str] = None
-    cover: Optional[str] = None
-    properties: Optional[List[PropertyConfig]] = None
-    views: Optional[List[DatabaseView]] = None
-
 class BlockCreate(BaseModel):
     type: str
     content: Dict[str, Any] = Field(default_factory=dict)
     page_id: str
     parent_block_id: Optional[str] = None
+    database_config: Optional[DatabaseConfig] = None
 
 class BlockUpdate(BaseModel):
     content: Optional[Dict[str, Any]] = None
     type: Optional[str] = None
+    database_config: Optional[DatabaseConfig] = None
 
 # Helper Functions
 def verify_password(plain_password, hashed_password):
@@ -235,18 +192,28 @@ async def create_page(page_data: PageCreate, current_user: User = Depends(get_cu
         user_id=current_user.id
     )
     
+    # Create initial empty text block
+    initial_block = Block(type="text", content={"text": ""})
+    await db.blocks.insert_one(initial_block.model_dump())
+    page.blocks = [initial_block.id]
+    
     doc = page.model_dump()
     await db.pages.insert_one(doc)
     
     return page
 
 @api_router.get("/pages", response_model=List[Page])
-async def get_pages(parent_id: Optional[str] = None, current_user: User = Depends(get_current_user)):
+async def get_pages(parent_id: Optional[str] = None, in_database: Optional[str] = None, current_user: User = Depends(get_current_user)):
     query = {"user_id": current_user.id}
-    if parent_id:
+    
+    if in_database:
+        query["in_database"] = in_database
+    elif parent_id:
         query["parent_id"] = parent_id
     else:
+        # Root pages (not in any database or parent)
         query["parent_id"] = None
+        query["in_database"] = None
     
     pages = await db.pages.find(query, {"_id": 0}).to_list(1000)
     return pages
@@ -296,7 +263,8 @@ async def create_block(block_data: BlockCreate, current_user: User = Depends(get
     
     block = Block(
         type=block_data.type,
-        content=block_data.content
+        content=block_data.content,
+        database_config=block_data.database_config
     )
     
     doc = block.model_dump()
@@ -365,89 +333,6 @@ async def get_page_blocks(page_id: str, current_user: User = Depends(get_current
     sorted_blocks = [block_map[bid] for bid in block_ids if bid in block_map]
     
     return sorted_blocks
-
-# Database Routes
-@api_router.post("/databases", response_model=Database)
-async def create_database(db_data: DatabaseCreate, current_user: User = Depends(get_current_user)):
-    # Create default properties if none provided
-    default_properties = db_data.properties or [
-        PropertyConfig(name="Name", type="title"),
-        PropertyConfig(name="Status", type="status", options=[
-            {"name": "Not Started", "color": "gray"},
-            {"name": "In Progress", "color": "blue"},
-            {"name": "Done", "color": "green"}
-        ])
-    ]
-    
-    # Create default views
-    default_views = [
-        DatabaseView(name="Table", type="table"),
-        DatabaseView(name="Board", type="board", group_by="Status")
-    ]
-    
-    database = Database(
-        title=db_data.title,
-        icon=db_data.icon,
-        cover=db_data.cover,
-        parent_id=db_data.parent_id,
-        properties=default_properties,
-        views=default_views,
-        user_id=current_user.id
-    )
-    
-    doc = database.model_dump()
-    await db.databases.insert_one(doc)
-    
-    return database
-
-@api_router.get("/databases", response_model=List[Database])
-async def get_databases(current_user: User = Depends(get_current_user)):
-    databases = await db.databases.find({"user_id": current_user.id}, {"_id": 0}).to_list(1000)
-    return databases
-
-@api_router.get("/databases/{database_id}", response_model=Database)
-async def get_database(database_id: str, current_user: User = Depends(get_current_user)):
-    database = await db.databases.find_one({"id": database_id, "user_id": current_user.id}, {"_id": 0})
-    if not database:
-        raise HTTPException(status_code=404, detail="Database not found")
-    return database
-
-@api_router.patch("/databases/{database_id}", response_model=Database)
-async def update_database(database_id: str, db_data: DatabaseUpdate, current_user: User = Depends(get_current_user)):
-    database = await db.databases.find_one({"id": database_id, "user_id": current_user.id})
-    if not database:
-        raise HTTPException(status_code=404, detail="Database not found")
-    
-    update_data = {k: v for k, v in db_data.model_dump().items() if v is not None}
-    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
-    
-    await db.databases.update_one({"id": database_id}, {"$set": update_data})
-    
-    updated_db = await db.databases.find_one({"id": database_id}, {"_id": 0})
-    return updated_db
-
-@api_router.delete("/databases/{database_id}")
-async def delete_database(database_id: str, current_user: User = Depends(get_current_user)):
-    database = await db.databases.find_one({"id": database_id, "user_id": current_user.id})
-    if not database:
-        raise HTTPException(status_code=404, detail="Database not found")
-    
-    # Delete all pages in the database
-    await db.pages.delete_many({"database_id": database_id})
-    
-    # Delete the database
-    await db.databases.delete_one({"id": database_id})
-    
-    return {"success": True}
-
-@api_router.get("/databases/{database_id}/pages", response_model=List[Page])
-async def get_database_pages(database_id: str, current_user: User = Depends(get_current_user)):
-    database = await db.databases.find_one({"id": database_id, "user_id": current_user.id})
-    if not database:
-        raise HTTPException(status_code=404, detail="Database not found")
-    
-    pages = await db.pages.find({"database_id": database_id, "user_id": current_user.id}, {"_id": 0}).to_list(1000)
-    return pages
 
 # Include the router in the main app
 app.include_router(api_router)
