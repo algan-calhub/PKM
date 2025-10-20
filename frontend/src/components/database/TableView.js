@@ -309,6 +309,7 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
       <table className="database-table w-full" data-testid="database-table" style={{ tableLayout: 'auto', width: 'max-content', minWidth: '100%' }}>
         <thead>
           <tr>
+            <th className="w-12"></th>
             {titleProperty && (
               <th className="text-left font-semibold text-sm relative group" data-testid="header-title">
                 <div className="flex items-center justify-between">
