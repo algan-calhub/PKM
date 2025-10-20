@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import PropertyManager from './database/PropertyManager';
 import TableView from './database/TableView';
 import BoardView from './database/BoardView';
+import ListView from './database/ListView';
+import GalleryView from './database/GalleryView';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 import { api } from '../App';
 import { toast } from 'sonner';
