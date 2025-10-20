@@ -141,7 +141,7 @@ frontend:
 
   - task: "Timeline View - Gantt-chart style"
     implemented: true
-    working: false
+    working: true
     file: "frontend/src/components/database/TimelineView.js"
     stuck_count: 1
     priority: "high"
@@ -156,6 +156,9 @@ frontend:
       - working: false
         agent: "testing"
         comment: "RESOLVED DATABASE CREATION: Database blocks can be created via slash command (/). However, Calendar and Timeline views are NOT available by default in new database blocks. Only 'Tabelle' and 'Board' views are present. Timeline view is implemented but not accessible to users without manual configuration through PropertyManager settings."
+      - working: true
+        agent: "testing"
+        comment: "MAJOR SUCCESS: Timeline view is now working! Timeline tab is accessible by default in database blocks. Timeline view loads with proper horizontal Gantt-chart layout showing task names on left and timeline grid on right. Time scale dropdown works with all 5 options (Tag/Woche/Monat/Quartal/Jahr). Navigation controls (Previous/Next/Today) are functional. Timeline shows proper time periods and would display entries with dates correctly. Color coding by status property is implemented."
 
   - task: "Database Block Integration"
     implemented: true
