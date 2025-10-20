@@ -334,33 +334,75 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
         </thead>
         <tbody>
           {pages.map((page) => (
-            <tr 
-              key={page.id} 
-              data-testid={`table-row-${page.id}`}
-              className="hover:bg-gray-50 cursor-pointer"
-              onClick={() => navigate(`/page/${page.id}`)}
-            >
-              {titleProperty && (
-                <td data-testid={`title-cell-${page.id}`} onClick={(e) => e.stopPropagation()}>
-                  {renderPropertyCell(page, titleProperty)}
+            <>
+              <tr 
+                key={page.id} 
+                data-testid={`table-row-${page.id}`}
+                className="hover:bg-gray-50"
+              >
+                <td onClick={(e) => e.stopPropagation()} className="w-8">
+                  <button
+                    onClick={() => toggleExpand(page.id)}
+                    className="p-1 hover:bg-gray-200 rounded"
+                  >
+                    {expandedRows[page.id] ? (
+                      <ChevronDown size={14} className="text-gray-600" />
+                    ) : (
+                      <ChevronRight size={14} className="text-gray-600" />
+                    )}
+                  </button>
                 </td>
+                {titleProperty && (
+                  <td 
+                    data-testid={`title-cell-${page.id}`} 
+                    onClick={() => navigate(`/page/${page.id}`)}
+                    className="cursor-pointer"
+                  >
+                    {renderPropertyCell(page, titleProperty)}
+                  </td>
+                )}
+                {otherProperties.map((property) => (
+                  <td key={property.id} onClick={(e) => e.stopPropagation()}>{renderPropertyCell(page, property)}</td>
+                ))}
+                <td></td>
+                <td onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0"
+                      >
+                        <MoreVertical size={16} />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => navigate(`/page/${page.id}`)}>
+                        <Edit2 size={14} className="mr-2" />
+                        Öffnen
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => copyRow(page)}>
+                        <Copy size={14} className="mr-2" />
+                        Duplizieren
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => onDeletePage(page.id)} className="text-red-600">
+                        <Trash2 size={14} className="mr-2" />
+                        Löschen
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </td>
+              </tr>
+              {expandedRows[page.id] && (
+                <tr className="bg-gray-50">
+                  <td colSpan={otherProperties.length + 4} className="px-12 py-2">
+                    <div className="text-sm text-gray-600 italic">
+                      Sub-Items werden hier angezeigt (in Entwicklung)
+                    </div>
+                  </td>
+                </tr>
               )}
-              {otherProperties.map((property) => (
-                <td key={property.id} onClick={(e) => e.stopPropagation()}>{renderPropertyCell(page, property)}</td>
-              ))}
-              <td></td>
-              <td onClick={(e) => e.stopPropagation()}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onDeletePage(page.id)}
-                  data-testid={`delete-row-${page.id}`}
-                  className="h-8 w-8 p-0 hover:bg-red-100 hover:text-red-600"
-                >
-                  <Trash2 size={14} />
-                </Button>
-              </td>
-            </tr>
+            </>
           ))}
           {pages.length === 0 && (
             <tr>
