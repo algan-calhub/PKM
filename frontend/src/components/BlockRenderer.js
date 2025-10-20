@@ -222,13 +222,20 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
 
   return (
     <div
-      className="notion-block group relative"
+      className={`notion-block group relative ${isDragOver ? 'border-t-2 border-blue-500' : ''}`}
       onMouseEnter={() => setShowMenu(true)}
       onMouseLeave={() => setShowMenu(false)}
       data-block-id={block.id}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
     >
       <div className="absolute -left-12 top-1 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <div className="p-1 hover:bg-gray-200 rounded cursor-move">
+        <div 
+          className="p-1 hover:bg-gray-200 rounded cursor-move"
+          draggable
+          onDragStart={handleDragStart}
+        >
           <GripVertical size={14} className="text-gray-400" />
         </div>
         <DropdownMenu>
