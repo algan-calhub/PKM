@@ -435,7 +435,7 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
           {pages.length === 0 && (
             <tr>
               <td
-                colSpan={otherProperties.length + 2}
+                colSpan={(titleProperty ? 1 : 0) + otherProperties.length + 2}
                 className="text-center py-8 text-gray-400"
               >
                 Keine Daten vorhanden.
@@ -443,7 +443,7 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
             </tr>
           )}
           <tr className="border-t-2 border-gray-100">
-            <td colSpan={otherProperties.length + 4} className="p-2">
+            <td colSpan={(titleProperty ? 1 : 0) + otherProperties.length + 2} className="p-2">
               <button
                 onClick={async () => {
                   try {
