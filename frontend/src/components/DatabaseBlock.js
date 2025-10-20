@@ -98,7 +98,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete }) => {
   }
 
   return (
-    <div className="border border-gray-200 rounded-lg p-4 my-4" data-block-id={block.id}>
+    <div className="my-4" data-block-id={block.id}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-xl font-semibold">Datenbank</h3>
         <div className="flex items-center space-x-2">
