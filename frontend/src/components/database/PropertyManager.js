@@ -357,6 +357,28 @@ const PropertyManager = ({ database, onUpdateProperties, onUpdateViews }) => {
                       </div>
                     )}
                     
+                    {/* Formula Configuration */}
+                    {property.type === 'formula' && (
+                      <div>
+                        <Label className="text-sm mb-2 block">Formel</Label>
+                        <textarea
+                          value={property.formula || ''}
+                          onChange={(e) => updateProperty(property.id, { formula: e.target.value })}
+                          placeholder="z.B. if(prop('Status') == 'Done', '✓', '○')"
+                          className="w-full min-h-[80px] p-2 border border-gray-300 rounded text-sm font-mono"
+                        />
+                        <div className="mt-2 text-xs text-gray-600 space-y-1">
+                          <p><strong>Verfügbare Funktionen:</strong></p>
+                          <p>• <code>prop('Spaltenname')</code> - Wert aus anderer Spalte</p>
+                          <p>• <code>if(Bedingung, Dann, Sonst)</code> - Wenn-Dann</p>
+                          <p>• <code>concat(Text1, Text2)</code> - Texte verbinden</p>
+                          <p>• <code>sum(Zahl1, Zahl2)</code> - Addition</p>
+                          <p>• <code>now()</code> - Aktuelles Datum</p>
+                          <p>• <code>autoIncrement()</code> - Auto-Nummerierung</p>
+                        </div>
+                      </div>
+                    )}
+                    
                     {/* Number Configuration */}
                     {property.type === 'number' && (
                       <div>
