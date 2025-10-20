@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import BlockRenderer from '../components/BlockRenderer';
 import DatabaseBlock from '../components/DatabaseBlock';
+import TextToolbar from '../components/TextToolbar';
 
 const PageEditor = ({ user, onLogout }) => {
   const { pageId } = useParams();
