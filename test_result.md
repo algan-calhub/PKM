@@ -120,7 +120,7 @@ backend:
 frontend:
   - task: "Calendar View - Month/Week/Day views"
     implemented: true
-    working: "NA"
+    working: false
     file: "frontend/src/components/database/CalendarView.js"
     stuck_count: 1
     priority: "high"
@@ -132,10 +132,13 @@ frontend:
       - working: "NA"
         agent: "testing"
         comment: "Cannot test Calendar view - database block creation is not working. Slash command (/) does not show database option. Calendar component code is properly implemented with all required features (Month/Week/Day views, navigation, view switchers). Issue is with database block creation mechanism, not Calendar implementation."
+      - working: false
+        agent: "testing"
+        comment: "RESOLVED DATABASE CREATION: Database blocks can be created via slash command (/). However, Calendar and Timeline views are NOT available by default in new database blocks. Only 'Tabelle' and 'Board' views are present. Calendar view is implemented but not accessible to users without manual configuration through PropertyManager settings."
 
   - task: "Timeline View - Gantt-chart style"
     implemented: true
-    working: "NA"
+    working: false
     file: "frontend/src/components/database/TimelineView.js"
     stuck_count: 1
     priority: "high"
@@ -147,10 +150,13 @@ frontend:
       - working: "NA"
         agent: "testing"
         comment: "Cannot test Timeline view - database block creation is not working. Slash command (/) does not show database option. Timeline component code is properly implemented with all required features (5 time scales, Gantt-chart layout, navigation, color coding). Issue is with database block creation mechanism, not Timeline implementation."
+      - working: false
+        agent: "testing"
+        comment: "RESOLVED DATABASE CREATION: Database blocks can be created via slash command (/). However, Calendar and Timeline views are NOT available by default in new database blocks. Only 'Tabelle' and 'Board' views are present. Timeline view is implemented but not accessible to users without manual configuration through PropertyManager settings."
 
   - task: "Database Block Integration"
     implemented: true
-    working: false
+    working: true
     file: "frontend/src/components/DatabaseBlock.js"
     stuck_count: 1
     priority: "high"
@@ -162,6 +168,9 @@ frontend:
       - working: false
         agent: "testing"
         comment: "CRITICAL ISSUE: Database blocks cannot be created on pages. Slash command (/) does not show database option or menu does not appear. This prevents users from adding database blocks to test Calendar and Timeline views. DatabaseBlock.js integration code is correct, but the block creation mechanism is broken."
+      - working: true
+        agent: "testing"
+        comment: "ISSUE RESOLVED: Database block creation via slash command (/) is working correctly. Users can successfully create database blocks on pages. The slash menu appears when typing '/' and includes 'Datenbank' option. Database blocks are created with default 'Tabelle' and 'Board' views. Integration code in DatabaseBlock.js is working properly."
 
   - task: "Property Manager - View Types"
     implemented: true
