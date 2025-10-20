@@ -63,6 +63,55 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
       toast.error('Fehler beim Kopieren');
     }
   };
+  
+  const addNewProperty = () => {
+    const newProp = {
+      id: `prop_${Date.now()}`,
+      name: 'Neue Spalte',
+      type: 'text'
+    };
+    const newProps = [...database.properties, newProp];
+    if (onUpdateDatabase) {
+      onUpdateDatabase({ ...database, properties: newProps });
+    }
+    toast.success('Spalte hinzugefügt');
+  };
+  
+  const updatePropertyConfig = (propId, updates) => {
+    const newProps = database.properties.map(p => 
+      p.id === propId ? { ...p, ...updates } : p
+    );
+    if (onUpdateDatabase) {
+      onUpdateDatabase({ ...database, properties: newProps });
+    }
+  };
+  
+  const deleteProperty = (propId) => {
+    if (window.confirm('Spalte wirklich löschen?')) {
+      const newProps = database.properties.filter(p => p.id !== propId);
+      if (onUpdateDatabase) {
+        onUpdateDatabase({ ...database, properties: newProps });
+      }
+      toast.success('Spalte gelöscht');
+    }
+  };
+  
+  const addSubRow = async (parentPage) => {
+    try {
+      const titleProp = database.properties.find(p => p.type === 'title');
+      const newPage = await api.post('/pages', {
+        title: '',
+        in_database: parentPage.in_database,
+        parent_id: parentPage.id,
+        properties: titleProp ? { [titleProp.name]: 'Unter-Zeile' } : { 'Name': 'Unter-Zeile' }
+      });
+      toast.success('Unter-Zeile hinzugefügt');
+      window.location.reload();
+    } catch (error) {
+      console.error('Failed to add sub-row:', error);
+      toast.error('Fehler beim Hinzufügen');
+    }
+  };
 
   const renderPropertyCell = (page, property) => {
     const value = property.type === 'id' ? getAutoId(page, property) : (page.properties?.[property.name] || '');
