@@ -267,6 +267,62 @@ const PropertyManager = ({ database, onUpdateProperties, onUpdateViews }) => {
                         </div>
                       </div>
                     )}
+                    
+                    {/* ID Configuration */}
+                    {property.type === 'id' && (
+                      <div>
+                        <Label className="text-sm mb-2 block">ID-Format</Label>
+                        <div className="space-y-2">
+                          <div className="flex items-center space-x-2">
+                            <Label className="text-xs text-gray-600 w-24">Präfix:</Label>
+                            <Input
+                              value={property.id_prefix || ''}
+                              onChange={(e) =>
+                                updateProperty(property.id, { id_prefix: e.target.value })
+                              }
+                              placeholder="z.B. TASK-"
+                              className="flex-1"
+                            />
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Label className="text-xs text-gray-600 w-24">Start bei:</Label>
+                            <Input
+                              type="number"
+                              value={property.id_start || 1}
+                              onChange={(e) =>
+                                updateProperty(property.id, { id_start: parseInt(e.target.value) || 1 })
+                              }
+                              className="flex-1"
+                            />
+                          </div>
+                          <p className="text-xs text-gray-500">
+                            Vorschau: {property.id_prefix || 'ID-'}{property.id_start || 1}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Number Configuration */}
+                    {property.type === 'number' && (
+                      <div>
+                        <Label className="text-sm mb-2 block">Zahlenformat</Label>
+                        <Select
+                          value={property.number_format || 'number'}
+                          onValueChange={(value) =>
+                            updateProperty(property.id, { number_format: value })
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="number">Zahl</SelectItem>
+                            <SelectItem value="currency">Währung (€)</SelectItem>
+                            <SelectItem value="percent">Prozent (%)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
                   {property.type !== 'title' && (
                     <Button
