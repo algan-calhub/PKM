@@ -25,6 +25,7 @@ const PROPERTY_TYPES = [
   { value: 'email', label: 'E-Mail' },
   { value: 'phone', label: 'Telefon' },
   { value: 'id', label: 'ID/Ticketnummer' },
+  { value: 'formula', label: 'Formel' },
 ];
 
 const COLORS = [
