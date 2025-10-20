@@ -144,9 +144,32 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
           <h3 className="text-xl font-semibold">Datenbank</h3>
         </div>
         <div className="flex items-center space-x-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              // Add new property directly
+              const newProp = {
+                id: `prop_${Date.now()}`,
+                name: 'Neue Spalte',
+                type: 'text'
+              };
+              const newProps = [...(block.database_config?.properties || []), newProp];
+              updateDatabaseConfig({ ...block.database_config, properties: newProps });
+              toast.success('Spalte hinzugefügt');
+            }}
+            data-testid="quick-add-column"
+          >
+            <Plus size={16} className="mr-1" />
+            Spalte
+          </Button>
           <Dialog open={showPropertyManager} onOpenChange={setShowPropertyManager}>
             <DialogTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button
+                variant="outline"
+                size="sm"
+                data-testid="manage-properties-button"
+              >
                 <Settings size={16} className="mr-2" />
                 Einstellungen
               </Button>
