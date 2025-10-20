@@ -201,11 +201,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Calendar View - Month/Week/Day views"
-    - "Timeline View - Gantt-chart style"
-  stuck_tasks:
-    - "Calendar View - Month/Week/Day views"
-    - "Timeline View - Gantt-chart style"
+    - "Data Entry and Real-world Testing"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
