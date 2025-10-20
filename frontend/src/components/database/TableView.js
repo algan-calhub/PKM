@@ -483,7 +483,8 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
                 </tr>
               )}
             </>
-          ))}
+            );
+          })}
           {pages.length === 0 && (
             <tr>
               <td
