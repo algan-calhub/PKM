@@ -113,11 +113,16 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
           { name: 'Not Started', color: 'gray' },
           { name: 'In Progress', color: 'blue' },
           { name: 'Done', color: 'green' },
-        ]}
+        ]},
+        { id: 'prop_3', name: 'Datum', type: 'date' }
       ],
       views: [
         { id: 'view_1', name: 'Tabelle', type: 'table' },
         { id: 'view_2', name: 'Board', type: 'board', group_by: 'prop_2' },
+        { id: 'view_3', name: 'Liste', type: 'list' },
+        { id: 'view_4', name: 'Galerie', type: 'gallery' },
+        { id: 'view_5', name: 'Timeline', type: 'timeline' },
+        { id: 'view_6', name: 'Kalender', type: 'calendar' },
       ],
       page_ids: []
     };
