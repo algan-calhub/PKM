@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { Checkbox } from '../ui/checkbox';
+import { evaluateFormula } from '../../utils/formulaEngine';
 
 const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddProperty, onUpdateDatabase }) => {
   const [editingCell, setEditingCell] = useState(null);
