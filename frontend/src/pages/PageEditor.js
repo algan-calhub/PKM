@@ -110,6 +110,7 @@ const PageEditor = ({ user, onLogout }) => {
   return (
     <div className="flex h-screen bg-white">
       <Sidebar user={user} onLogout={onLogout} currentPageId={pageId} />
+      <TextToolbar />
 
       <div className="flex-1 overflow-y-auto" onClick={handlePageClick}>
         <div className="notion-page" ref={pageContainerRef}>
