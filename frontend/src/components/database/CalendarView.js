@@ -74,29 +74,45 @@ const CalendarView = ({ database, pages, view, onUpdateProperty, onDeletePage })
     }
   };
   
-  return (
-    <div data-testid="calendar-view">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-lg font-semibold">{monthName}</h3>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline" size="sm" onClick={prevMonth}>
-            <ChevronLeft size={16} />
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())}>
-            Heute
-          </Button>
-          <Button variant="outline" size="sm" onClick={nextMonth}>
-            <ChevronRight size={16} />
-          </Button>
-        </div>
-      </div>
-      
+  // Render Month View
+  const renderMonthView = () => {
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startingDayOfWeek = firstDay.getDay();
+    const daysInMonth = lastDay.getDate();
+    
+    const weeks = [];
+    let week = [];
+    
+    // Add empty cells for days before month starts
+    for (let i = 0; i < startingDayOfWeek; i++) {
+      week.push(null);
+    }
+    
+    // Add days of month
+    for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+      week.push(dayNum);
+      if (week.length === 7) {
+        weeks.push(week);
+        week = [];
+      }
+    }
+    
+    // Add remaining empty cells
+    if (week.length > 0) {
+      while (week.length < 7) {
+        week.push(null);
+      }
+      weeks.push(week);
+    }
+    
+    return (
       <div className="border border-gray-200 rounded-lg overflow-hidden">
         {/* Week days header */}
         <div className="grid grid-cols-7 bg-gray-50 border-b border-gray-200">
-          {['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'].map(day => (
-            <div key={day} className="p-2 text-center text-sm font-semibold text-gray-600">
-              {day}
+          {['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'].map(dayName => (
+            <div key={dayName} className="p-2 text-center text-sm font-semibold text-gray-600">
+              {dayName}
             </div>
           ))}
         </div>
@@ -104,10 +120,11 @@ const CalendarView = ({ database, pages, view, onUpdateProperty, onDeletePage })
         {/* Calendar grid */}
         {weeks.map((week, weekIdx) => (
           <div key={weekIdx} className="grid grid-cols-7 border-b border-gray-200 last:border-b-0">
-            {week.map((day, dayIdx) => {
-              const dayPages = day ? getPagesForDate(day) : [];
-              const isToday = day && 
-                day === new Date().getDate() && 
+            {week.map((dayNum, dayIdx) => {
+              const targetDate = dayNum ? new Date(year, month, dayNum) : null;
+              const dayPages = targetDate ? getPagesForDate(targetDate) : [];
+              const isToday = dayNum && 
+                dayNum === new Date().getDate() && 
                 month === new Date().getMonth() && 
                 year === new Date().getFullYear();
               
@@ -115,15 +132,15 @@ const CalendarView = ({ database, pages, view, onUpdateProperty, onDeletePage })
                 <div 
                   key={dayIdx} 
                   className={`min-h-[100px] p-2 border-r border-gray-200 last:border-r-0 ${
-                    !day ? 'bg-gray-50' : 'bg-white hover:bg-gray-50'
+                    !dayNum ? 'bg-gray-50' : 'bg-white hover:bg-gray-50'
                   }`}
                 >
-                  {day && (
+                  {dayNum && (
                     <>
                       <div className={`text-sm font-medium mb-1 ${
                         isToday ? 'bg-blue-500 text-white w-6 h-6 rounded-full flex items-center justify-center' : 'text-gray-700'
                       }`}>
-                        {day}
+                        {dayNum}
                       </div>
                       <div className="space-y-1">
                         {dayPages.map(page => (
@@ -144,6 +161,180 @@ const CalendarView = ({ database, pages, view, onUpdateProperty, onDeletePage })
           </div>
         ))}
       </div>
+    );
+  };
+  
+  // Render Week View
+  const renderWeekView = () => {
+    const startOfWeek = new Date(currentDate);
+    startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+    
+    const weekDays = [];
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(startOfWeek);
+      date.setDate(startOfWeek.getDate() + i);
+      weekDays.push(date);
+    }
+    
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    
+    return (
+      <div className="border border-gray-200 rounded-lg overflow-hidden">
+        {/* Days header */}
+        <div className="grid grid-cols-8 bg-gray-50 border-b border-gray-200">
+          <div className="p-2 text-center text-sm font-semibold text-gray-600 border-r">Zeit</div>
+          {weekDays.map((date, idx) => {
+            const isToday = date.toDateString() === new Date().toDateString();
+            return (
+              <div key={idx} className="p-2 text-center border-r last:border-r-0">
+                <div className="text-xs text-gray-500">
+                  {date.toLocaleDateString('de-DE', { weekday: 'short' })}
+                </div>
+                <div className={`text-sm font-semibold ${isToday ? 'text-blue-600' : 'text-gray-700'}`}>
+                  {date.getDate()}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        
+        {/* Time grid */}
+        <div className="max-h-[600px] overflow-y-auto">
+          {hours.map(hour => (
+            <div key={hour} className="grid grid-cols-8 border-b border-gray-100">
+              <div className="p-2 text-xs text-gray-500 border-r bg-gray-50">
+                {`${String(hour).padStart(2, '0')}:00`}
+              </div>
+              {weekDays.map((date, idx) => {
+                const dayPages = getPagesForDate(date);
+                return (
+                  <div key={idx} className="p-1 min-h-[50px] border-r last:border-r-0 hover:bg-gray-50">
+                    {hour === 0 && dayPages.map(page => (
+                      <div
+                        key={page.id}
+                        onClick={() => navigate(`/page/${page.id}`)}
+                        className="text-xs bg-blue-50 border border-blue-200 rounded px-2 py-1 mb-1 cursor-pointer hover:bg-blue-100 truncate"
+                      >
+                        {page.properties?.[titleProperty?.name] || 'Unbenannt'}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+  
+  // Render Day View
+  const renderDayView = () => {
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    const dayPages = getPagesForDate(currentDate);
+    
+    return (
+      <div className="border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-gray-50 border-b border-gray-200 p-3">
+          <h3 className="text-sm font-semibold text-gray-700">
+            {currentDate.toLocaleDateString('de-DE', { weekday: 'long' })}
+          </h3>
+        </div>
+        
+        <div className="max-h-[600px] overflow-y-auto">
+          {hours.map(hour => (
+            <div key={hour} className="flex border-b border-gray-100">
+              <div className="w-20 p-2 text-xs text-gray-500 border-r bg-gray-50">
+                {`${String(hour).padStart(2, '0')}:00`}
+              </div>
+              <div className="flex-1 p-2 min-h-[60px] hover:bg-gray-50">
+                {hour === 0 && dayPages.map(page => (
+                  <div
+                    key={page.id}
+                    onClick={() => navigate(`/page/${page.id}`)}
+                    className="bg-blue-50 border border-blue-200 rounded px-3 py-2 mb-2 cursor-pointer hover:bg-blue-100"
+                  >
+                    <div className="font-medium text-sm text-gray-900">
+                      {page.properties?.[titleProperty?.name] || 'Unbenannt'}
+                    </div>
+                    {page.properties?.[dateProperty.name] && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        {new Date(page.properties[dateProperty.name]).toLocaleTimeString('de-DE', { 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        
+        {dayPages.length === 0 && (
+          <div className="text-center py-12 text-gray-400">
+            <p>Keine Einträge für diesen Tag</p>
+          </div>
+        )}
+      </div>
+    );
+  };
+  
+  return (
+    <div data-testid="calendar-view">
+      <div className="mb-4 flex items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <h3 className="text-lg font-semibold">{getViewTitle()}</h3>
+          <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
+            <button
+              onClick={() => setViewMode('month')}
+              className={`px-3 py-1 text-sm ${
+                viewMode === 'month' 
+                  ? 'bg-blue-500 text-white' 
+                  : 'bg-white text-gray-700 hover:bg-gray-100'
+              }`}
+            >
+              Monat
+            </button>
+            <button
+              onClick={() => setViewMode('week')}
+              className={`px-3 py-1 text-sm border-l border-r border-gray-300 ${
+                viewMode === 'week' 
+                  ? 'bg-blue-500 text-white' 
+                  : 'bg-white text-gray-700 hover:bg-gray-100'
+              }`}
+            >
+              Woche
+            </button>
+            <button
+              onClick={() => setViewMode('day')}
+              className={`px-3 py-1 text-sm ${
+                viewMode === 'day' 
+                  ? 'bg-blue-500 text-white' 
+                  : 'bg-white text-gray-700 hover:bg-gray-100'
+              }`}
+            >
+              Tag
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button variant="outline" size="sm" onClick={navigatePrevious}>
+            <ChevronLeft size={16} />
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())}>
+            Heute
+          </Button>
+          <Button variant="outline" size="sm" onClick={navigateNext}>
+            <ChevronRight size={16} />
+          </Button>
+        </div>
+      </div>
+      
+      {viewMode === 'month' && renderMonthView()}
+      {viewMode === 'week' && renderWeekView()}
+      {viewMode === 'day' && renderDayView()}
     </div>
   );
 };
