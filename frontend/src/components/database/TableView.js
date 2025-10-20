@@ -305,82 +305,105 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
   };
 
   return (
-    <div className="overflow-x-auto">
-      <table className="database-table w-full" data-testid="database-table">
+    <div className="w-full overflow-visible">
+      <table className="database-table w-full" data-testid="database-table" style={{ tableLayout: 'auto', width: 'max-content', minWidth: '100%' }}>
         <thead>
           <tr>
             {titleProperty && (
-              <th className="text-left font-semibold text-sm" data-testid="header-title">
-                {editingHeader === titleProperty.id ? (
-                  <input
-                    autoFocus
-                    defaultValue={titleProperty.name}
-                    onBlur={(e) => {
-                      // Update property name would go here
-                      setEditingHeader(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') e.target.blur();
-                    }}
-                    className="bg-transparent outline-none border-b border-gray-400"
-                  />
-                ) : (
-                  <span 
-                    className="cursor-pointer hover:bg-gray-100 px-1 py-0.5 rounded inline-block"
-                    onClick={() => setEditingHeader(titleProperty.id)}
-                  >
-                    {titleProperty.name}
-                  </span>
-                )}
+              <th className="text-left font-semibold text-sm relative group" data-testid="header-title">
+                <div className="flex items-center justify-between">
+                  {editingHeader === titleProperty.id ? (
+                    <input
+                      autoFocus
+                      defaultValue={titleProperty.name}
+                      onBlur={(e) => {
+                        updatePropertyConfig(titleProperty.id, { name: e.target.value });
+                        setEditingHeader(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.target.blur();
+                      }}
+                      className="bg-transparent outline-none border-b border-gray-400 flex-1"
+                    />
+                  ) : (
+                    <span className="flex-1">{titleProperty.name}</span>
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button className="p-1 hover:bg-gray-200 rounded opacity-0 group-hover:opacity-100">
+                        <MoreVertical size={14} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start">
+                      <DropdownMenuItem onClick={() => setEditingHeader(titleProperty.id)}>
+                        <Edit2 size={14} className="mr-2" />
+                        Umbenennen
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </th>
             )}
             {otherProperties.map((property) => (
               <th
                 key={property.id}
-                className="text-left font-semibold text-sm"
+                className="text-left font-semibold text-sm relative group"
                 data-testid={`header-${property.name}`}
               >
-                {editingHeader === property.id ? (
-                  <input
-                    autoFocus
-                    defaultValue={property.name}
-                    onBlur={(e) => {
-                      // Update property name would go here
-                      setEditingHeader(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') e.target.blur();
-                    }}
-                    className="bg-transparent outline-none border-b border-gray-400"
-                  />
-                ) : (
-                  <span 
-                    className="cursor-pointer hover:bg-gray-100 px-1 py-0.5 rounded inline-block"
-                    onClick={() => setEditingHeader(property.id)}
-                  >
-                    {property.name}
-                  </span>
-                )}
+                <div className="flex items-center justify-between">
+                  {editingHeader === property.id ? (
+                    <input
+                      autoFocus
+                      defaultValue={property.name}
+                      onBlur={(e) => {
+                        updatePropertyConfig(property.id, { name: e.target.value });
+                        setEditingHeader(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.target.blur();
+                      }}
+                      className="bg-transparent outline-none border-b border-gray-400 flex-1"
+                    />
+                  ) : (
+                    <span className="flex-1">{property.name}</span>
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button className="p-1 hover:bg-gray-200 rounded opacity-0 group-hover:opacity-100">
+                        <MoreVertical size={14} />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-56">
+                      <DropdownMenuItem onClick={() => setEditingHeader(property.id)}>
+                        <Edit2 size={14} className="mr-2" />
+                        Umbenennen
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => {
+                        const newType = window.prompt('Neuer Typ (text, number, select, status, date, checkbox, url, email, phone, id, link, formula):', property.type);
+                        if (newType) updatePropertyConfig(property.id, { type: newType });
+                      }}>
+                        <Type size={14} className="mr-2" />
+                        Typ ändern
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => deleteProperty(property.id)} className="text-red-600">
+                        <Trash2 size={14} className="mr-2" />
+                        Löschen
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </th>
             ))}
-            <th className="w-16">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  if (onAddProperty) {
-                    onAddProperty();
-                  } else {
-                    toast.info('Neue Spalte wird hinzugefügt...');
-                  }
-                }}
-                className="h-8 w-8 p-0"
+            <th className="w-12">
+              <button
+                onClick={addNewProperty}
+                className="p-1 hover:bg-gray-200 rounded"
                 title="Neue Spalte"
               >
-                <Plus size={14} />
-              </Button>
+                <Plus size={16} className="text-gray-500" />
+              </button>
             </th>
-            <th className="w-32">Aktionen</th>
+            <th className="w-12"></th>
           </tr>
         </thead>
         <tbody>
