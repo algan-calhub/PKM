@@ -226,6 +226,24 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
               onDeletePage={deletePage}
             />
           )}
+          {currentView.type === 'timeline' && (
+            <TimelineView
+              database={{ properties: block.database_config.properties }}
+              pages={pages}
+              view={currentView}
+              onUpdateProperty={updatePageProperty}
+              onDeletePage={deletePage}
+            />
+          )}
+          {currentView.type === 'calendar' && (
+            <CalendarView
+              database={{ properties: block.database_config.properties }}
+              pages={pages}
+              view={currentView}
+              onUpdateProperty={updatePageProperty}
+              onDeletePage={deletePage}
+            />
+          )}
         </>
       )}
     </div>
