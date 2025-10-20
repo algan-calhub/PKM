@@ -439,6 +439,8 @@ const PropertyManager = ({ database, onUpdateProperties, onUpdateViews }) => {
                           <SelectItem value="board">Board/Kanban</SelectItem>
                           <SelectItem value="list">Liste</SelectItem>
                           <SelectItem value="gallery">Galerie</SelectItem>
+                          <SelectItem value="timeline">Zeitleiste</SelectItem>
+                          <SelectItem value="calendar">Kalender</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
