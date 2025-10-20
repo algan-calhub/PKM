@@ -55,6 +55,38 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
       toast.error('Fehler beim Kopieren');
     }
   };
+  
+  const addNewProperty = () => {
+    const newProp = {
+      id: `prop_${Date.now()}`,
+      name: 'Neue Spalte',
+      type: 'text'
+    };
+    const newProps = [...database.properties, newProp];
+    if (onUpdateDatabase) {
+      onUpdateDatabase({ ...database, properties: newProps });
+    }
+    toast.success('Spalte hinzugefügt');
+  };
+  
+  const updatePropertyConfig = (propId, updates) => {
+    const newProps = database.properties.map(p => 
+      p.id === propId ? { ...p, ...updates } : p
+    );
+    if (onUpdateDatabase) {
+      onUpdateDatabase({ ...database, properties: newProps });
+    }
+  };
+  
+  const deleteProperty = (propId) => {
+    if (window.confirm('Spalte wirklich löschen?')) {
+      const newProps = database.properties.filter(p => p.id !== propId);
+      if (onUpdateDatabase) {
+        onUpdateDatabase({ ...database, properties: newProps });
+      }
+      toast.success('Spalte gelöscht');
+    }
+  };
 
   const renderPropertyCell = (page, property) => {
     const value = property.type === 'id' ? getAutoId(page, property) : (page.properties?.[property.name] || '');
