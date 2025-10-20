@@ -168,6 +168,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
               pages={pages}
               onUpdateProperty={updatePageProperty}
               onDeletePage={deletePage}
+              onUpdateDatabase={(updatedDb) => updateDatabaseConfig({ ...block.database_config, properties: updatedDb.properties })}
             />
           )}
           {currentView.type === 'board' && (
