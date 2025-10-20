@@ -16,6 +16,7 @@ const PageEditor = ({ user, onLogout }) => {
   const [blocks, setBlocks] = useState([]);
   const [title, setTitle] = useState('');
   const [loading, setLoading] = useState(true);
+  const [draggedBlockId, setDraggedBlockId] = useState(null);
   const pageContainerRef = useRef(null);
 
   useEffect(() => {
