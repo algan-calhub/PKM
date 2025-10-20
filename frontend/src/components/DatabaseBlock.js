@@ -9,10 +9,11 @@ import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 import { api } from '../App';
 import { toast } from 'sonner';
 
-const DatabaseBlock = ({ block, pageId, onUpdate, onDelete }) => {
+const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop }) => {
   const [currentView, setCurrentView] = useState(block.database_config?.views?.[0] || null);
   const [pages, setPages] = useState([]);
   const [showPropertyManager, setShowPropertyManager] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const loadDatabasePages = async () => {
     try {
