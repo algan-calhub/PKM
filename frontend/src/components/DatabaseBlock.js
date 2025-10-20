@@ -23,7 +23,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete }) => {
     }
   };
 
-  useState(() => {
+  useEffect(() => {
     loadDatabasePages();
   }, [block.id]);
 
