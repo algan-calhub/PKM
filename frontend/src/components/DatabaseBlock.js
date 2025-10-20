@@ -132,7 +132,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-2">
         <div className="flex items-center space-x-2">
           <div 
             className="p-1 hover:bg-gray-200 rounded cursor-move opacity-0 group-hover:opacity-100"
@@ -141,51 +141,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
           >
             <GripVertical size={14} className="text-gray-400" />
           </div>
-          <h3 className="text-xl font-semibold">Datenbank</h3>
-        </div>
-        <div className="flex items-center space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              // Add new property directly
-              const newProp = {
-                id: `prop_${Date.now()}`,
-                name: 'Neue Spalte',
-                type: 'text'
-              };
-              const newProps = [...(block.database_config?.properties || []), newProp];
-              updateDatabaseConfig({ ...block.database_config, properties: newProps });
-              toast.success('Spalte hinzugefügt');
-            }}
-            data-testid="quick-add-column"
-          >
-            <Plus size={16} className="mr-1" />
-            Spalte
-          </Button>
-          <Dialog open={showPropertyManager} onOpenChange={setShowPropertyManager}>
-            <DialogTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                data-testid="manage-properties-button"
-              >
-                <Settings size={16} className="mr-2" />
-                Einstellungen
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Datenbank verwalten</DialogTitle>
-              </DialogHeader>
-              <PropertyManager
-                database={{ properties: block.database_config.properties, views: block.database_config.views }}
-                onUpdateProperties={(props) => updateDatabaseConfig({ ...block.database_config, properties: props })}
-                onUpdateViews={(views) => updateDatabaseConfig({ ...block.database_config, views })}
-              />
-            </DialogContent>
-          </Dialog>
-          <Button onClick={addPage} size="sm">Neue Zeile</Button>
+          <h3 className="text-lg font-semibold text-gray-700">Datenbank</h3>
         </div>
       </div>
 
