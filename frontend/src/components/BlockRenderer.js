@@ -58,6 +58,12 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
   };
 
   const handleBlur = () => {
+    // Delete empty block if not the last one
+    if (content === '' && block.content.text === '' && totalBlocks > 1 && block.type === 'text') {
+      onDelete(block.id);
+      return;
+    }
+    
     if (content !== block.content.text) {
       onUpdate(block.id, { content: { ...block.content, text: content } });
     }
