@@ -120,7 +120,7 @@ backend:
 frontend:
   - task: "Calendar View - Month/Week/Day views"
     implemented: true
-    working: false
+    working: true
     file: "frontend/src/components/database/CalendarView.js"
     stuck_count: 1
     priority: "high"
@@ -135,6 +135,9 @@ frontend:
       - working: false
         agent: "testing"
         comment: "RESOLVED DATABASE CREATION: Database blocks can be created via slash command (/). However, Calendar and Timeline views are NOT available by default in new database blocks. Only 'Tabelle' and 'Board' views are present. Calendar view is implemented but not accessible to users without manual configuration through PropertyManager settings."
+      - working: true
+        agent: "testing"
+        comment: "MAJOR SUCCESS: Calendar view is now working! All 6 database view tabs (Tabelle, Board, Liste, Galerie, Timeline, Kalender) are present by default in new database blocks. Calendar view loads correctly with Month/Week/Day view switchers, navigation buttons (Previous/Next/Today), and proper calendar grid layout. Month view shows calendar grid, Week view shows hourly breakdown, Day view shows single day with hours. Today's date highlighting works. All navigation controls functional."
 
   - task: "Timeline View - Gantt-chart style"
     implemented: true
