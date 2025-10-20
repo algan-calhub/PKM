@@ -6,6 +6,7 @@ import { useState } from 'react';
 const CalendarView = ({ database, pages, view, onUpdateProperty, onDeletePage }) => {
   const navigate = useNavigate();
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [viewMode, setViewMode] = useState('month'); // month, week, day
   
   const dateProperty = database.properties.find(p => p.type === 'date');
   const titleProperty = database.properties.find(p => p.type === 'title');
