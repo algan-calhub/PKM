@@ -217,6 +217,8 @@ const PageEditor = ({ user, onLogout }) => {
                   onDelete={deleteBlock}
                   onEnter={() => createBlock('text', index + 1)}
                   onBackspace={() => deleteBlock(block.id)}
+                  onDragStart={() => handleBlockDragStart(block.id)}
+                  onDrop={() => handleBlockDrop(block.id)}
                 />
               )
             ))}
