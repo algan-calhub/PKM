@@ -7,7 +7,8 @@ import TableView from './database/TableView';
 import BoardView from './database/BoardView';
 import ListView from './database/ListView';
 import GalleryView from './database/GalleryView';
-import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
+import TimelineView from './database/TimelineView';
+import CalendarView from './database/CalendarView';
 import { api } from '../App';
 import { toast } from 'sonner';
 
