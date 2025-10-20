@@ -317,6 +317,7 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
               {otherProperties.map((property) => (
                 <td key={property.id} onClick={(e) => e.stopPropagation()}>{renderPropertyCell(page, property)}</td>
               ))}
+              <td></td>
               <td onClick={(e) => e.stopPropagation()}>
                 <Button
                   variant="ghost"
