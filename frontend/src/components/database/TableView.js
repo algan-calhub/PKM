@@ -227,7 +227,27 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
           <tr>
             {titleProperty && (
               <th className="text-left font-semibold text-sm" data-testid="header-title">
-                {titleProperty.name}
+                {editingHeader === titleProperty.id ? (
+                  <input
+                    autoFocus
+                    defaultValue={titleProperty.name}
+                    onBlur={(e) => {
+                      // Update property name would go here
+                      setEditingHeader(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.target.blur();
+                    }}
+                    className="bg-transparent outline-none border-b border-gray-400"
+                  />
+                ) : (
+                  <span 
+                    className="cursor-pointer hover:bg-gray-100 px-1 py-0.5 rounded inline-block"
+                    onClick={() => setEditingHeader(titleProperty.id)}
+                  >
+                    {titleProperty.name}
+                  </span>
+                )}
               </th>
             )}
             {otherProperties.map((property) => (
@@ -236,7 +256,27 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
                 className="text-left font-semibold text-sm"
                 data-testid={`header-${property.name}`}
               >
-                {property.name}
+                {editingHeader === property.id ? (
+                  <input
+                    autoFocus
+                    defaultValue={property.name}
+                    onBlur={(e) => {
+                      // Update property name would go here
+                      setEditingHeader(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.target.blur();
+                    }}
+                    className="bg-transparent outline-none border-b border-gray-400"
+                  />
+                ) : (
+                  <span 
+                    className="cursor-pointer hover:bg-gray-100 px-1 py-0.5 rounded inline-block"
+                    onClick={() => setEditingHeader(property.id)}
+                  >
+                    {property.name}
+                  </span>
+                )}
               </th>
             ))}
             <th className="w-16">Aktionen</th>
