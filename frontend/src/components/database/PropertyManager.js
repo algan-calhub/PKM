@@ -271,33 +271,87 @@ const PropertyManager = ({ database, onUpdateProperties, onUpdateViews }) => {
                     {/* ID Configuration */}
                     {property.type === 'id' && (
                       <div>
-                        <Label className="text-sm mb-2 block">ID-Format</Label>
-                        <div className="space-y-2">
-                          <div className="flex items-center space-x-2">
-                            <Label className="text-xs text-gray-600 w-24">Präfix:</Label>
-                            <Input
-                              value={property.id_prefix || ''}
-                              onChange={(e) =>
-                                updateProperty(property.id, { id_prefix: e.target.value })
+                        <Label className="text-sm mb-2 block">ID-Konfiguration</Label>
+                        <div className="space-y-3">
+                          <div>
+                            <Label className="text-xs text-gray-600">Format:</Label>
+                            <Select
+                              value={property.id_format || 'prefix-number'}
+                              onValueChange={(value) =>
+                                updateProperty(property.id, { id_format: value })
                               }
-                              placeholder="z.B. TASK-"
-                              className="flex-1"
-                            />
+                            >
+                              <SelectTrigger className="mt-1">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="prefix-number">Präfix-Nummer (z.B. TASK-1)</SelectItem>
+                                <SelectItem value="number">Nur Nummer (z.B. 001)</SelectItem>
+                                <SelectItem value="prefix-date">Präfix-Datum (z.B. 2025-001)</SelectItem>
+                                <SelectItem value="uuid">UUID (zufällig)</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
-                          <div className="flex items-center space-x-2">
-                            <Label className="text-xs text-gray-600 w-24">Start bei:</Label>
-                            <Input
-                              type="number"
-                              value={property.id_start || 1}
-                              onChange={(e) =>
-                                updateProperty(property.id, { id_start: parseInt(e.target.value) || 1 })
+                          
+                          {property.id_format !== 'uuid' && (
+                            <>
+                              <div className="flex items-center space-x-2">
+                                <div className="flex-1">
+                                  <Label className="text-xs text-gray-600">Präfix:</Label>
+                                  <Input
+                                    value={property.id_prefix || ''}
+                                    onChange={(e) =>
+                                      updateProperty(property.id, { id_prefix: e.target.value })
+                                    }
+                                    placeholder="z.B. TASK-"
+                                    className="mt-1"
+                                  />
+                                </div>
+                                <div className="flex-1">
+                                  <Label className="text-xs text-gray-600">Start bei:</Label>
+                                  <Input
+                                    type="number"
+                                    value={property.id_start || 1}
+                                    onChange={(e) =>
+                                      updateProperty(property.id, { id_start: parseInt(e.target.value) || 1 })
+                                    }
+                                    className="mt-1"
+                                  />
+                                </div>
+                              </div>
+                              
+                              <div className="flex items-center space-x-2">
+                                <div className="flex-1">
+                                  <Label className="text-xs text-gray-600">Ziffern (Auffüllen):</Label>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max="10"
+                                    value={property.id_padding || 1}
+                                    onChange={(e) =>
+                                      updateProperty(property.id, { id_padding: parseInt(e.target.value) || 1 })
+                                    }
+                                    className="mt-1"
+                                  />
+                                  <p className="text-xs text-gray-500 mt-0.5">z.B. 001 = 3 Ziffern</p>
+                                </div>
+                              </div>
+                            </>
+                          )}
+                          
+                          <div className="bg-gray-50 p-2 rounded border border-gray-200">
+                            <p className="text-xs text-gray-600 mb-1">Vorschau:</p>
+                            <p className="font-mono text-sm">
+                              {property.id_format === 'uuid' 
+                                ? 'a1b2c3d4-e5f6...' 
+                                : property.id_format === 'prefix-date'
+                                ? `${property.id_prefix || 'ID'}${new Date().getFullYear()}-${String(property.id_start || 1).padStart(property.id_padding || 3, '0')}`
+                                : property.id_format === 'number'
+                                ? String(property.id_start || 1).padStart(property.id_padding || 3, '0')
+                                : `${property.id_prefix || 'ID-'}${String(property.id_start || 1).padStart(property.id_padding || 1, '0')}`
                               }
-                              className="flex-1"
-                            />
+                            </p>
                           </div>
-                          <p className="text-xs text-gray-500">
-                            Vorschau: {property.id_prefix || 'ID-'}{property.id_start || 1}
-                          </p>
                         </div>
                       </div>
                     )}
