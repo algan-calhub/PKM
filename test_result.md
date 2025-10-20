@@ -186,10 +186,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Calendar View - Month/Week/Day views"
-    - "Timeline View - Gantt-chart style"
     - "Database Block Integration"
-  stuck_tasks: []
+  stuck_tasks:
+    - "Database Block Integration"
   test_all: false
   test_priority: "high_first"
 
