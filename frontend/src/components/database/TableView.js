@@ -293,14 +293,14 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
               onClick={() => navigate(`/page/${page.id}`)}
             >
               {titleProperty && (
-                <td data-testid={`title-cell-${page.id}`}>
+                <td data-testid={`title-cell-${page.id}`} onClick={(e) => e.stopPropagation()}>
                   {renderPropertyCell(page, titleProperty)}
                 </td>
               )}
               {otherProperties.map((property) => (
-                <td key={property.id}>{renderPropertyCell(page, property)}</td>
+                <td key={property.id} onClick={(e) => e.stopPropagation()}>{renderPropertyCell(page, property)}</td>
               ))}
-              <td>
+              <td onClick={(e) => e.stopPropagation()}>
                 <Button
                   variant="ghost"
                   size="sm"
