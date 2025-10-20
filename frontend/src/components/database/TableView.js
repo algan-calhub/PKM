@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2, Copy, ChevronRight, ChevronDown, MoreVertical, Type } from 'lucide-react';
+import { Plus, Trash2, Edit2, Copy, MoreVertical, Type } from 'lucide-react';
 import { api } from '../../App';
 import { toast } from 'sonner';
 import {
@@ -23,7 +23,6 @@ import { Checkbox } from '../ui/checkbox';
 const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddProperty, onUpdateDatabase }) => {
   const [editingCell, setEditingCell] = useState(null);
   const [editingHeader, setEditingHeader] = useState(null);
-  const [expandedRows, setExpandedRows] = useState({});
   const [propertyMenuOpen, setPropertyMenuOpen] = useState(null);
   const navigate = useNavigate();
 
