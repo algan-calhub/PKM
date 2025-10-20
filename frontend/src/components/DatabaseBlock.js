@@ -79,6 +79,27 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
       console.error('Failed to delete page:', error);
     }
   };
+  
+  const handleDragStart = (e) => {
+    e.dataTransfer.effectAllowed = 'move';
+    if (onDragStart) onDragStart();
+  };
+  
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setIsDragOver(true);
+  };
+  
+  const handleDragLeave = () => {
+    setIsDragOver(false);
+  };
+  
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    if (onDrop) onDrop();
+  };
 
   if (!block.database_config) {
     // Initialize database config
