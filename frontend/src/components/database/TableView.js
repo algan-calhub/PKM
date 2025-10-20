@@ -281,6 +281,22 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
                 )}
               </th>
             ))}
+            <th className="w-16">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  // Open property manager to add column
+                  if (window.confirm('Neue Spalte hinzufügen?\n(Öffnet Einstellungen)')) {
+                    // This would trigger parent to open property manager
+                  }
+                }}
+                className="h-8 w-8 p-0"
+                title="Neue Spalte"
+              >
+                <Plus size={14} />
+              </Button>
+            </th>
             <th className="w-16">Aktionen</th>
           </tr>
         </thead>
