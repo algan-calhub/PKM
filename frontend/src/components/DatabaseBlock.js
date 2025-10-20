@@ -123,9 +123,24 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
   }
 
   return (
-    <div className="my-4" data-block-id={block.id}>
+    <div 
+      className={`my-4 group ${isDragOver ? 'border-t-2 border-blue-500' : ''}`}
+      data-block-id={block.id}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-xl font-semibold">Datenbank</h3>
+        <div className="flex items-center space-x-2">
+          <div 
+            className="p-1 hover:bg-gray-200 rounded cursor-move opacity-0 group-hover:opacity-100"
+            draggable
+            onDragStart={handleDragStart}
+          >
+            <GripVertical size={14} className="text-gray-400" />
+          </div>
+          <h3 className="text-xl font-semibold">Datenbank</h3>
+        </div>
         <div className="flex items-center space-x-2">
           <Dialog open={showPropertyManager} onOpenChange={setShowPropertyManager}>
             <DialogTrigger asChild>
