@@ -30,11 +30,14 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete }) => {
   const addPage = async () => {
     try {
       const titleProp = block.database_config?.properties?.find(p => p.type === 'title');
+      
+      // Create a page with initial block
       const response = await api.post('/pages', {
-        title: 'Unbenannt',
+        title: '',
         in_database: block.id,
-        properties: titleProp ? { [titleProp.name]: '' } : {},
+        properties: titleProp ? { [titleProp.name]: 'Unbenannt' } : { 'Name': 'Unbenannt' },
       });
+      
       setPages([...pages, response.data]);
       toast.success('Zeile hinzugefügt');
     } catch (error) {
