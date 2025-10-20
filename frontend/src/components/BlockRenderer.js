@@ -111,6 +111,27 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
     setIsDragOver(false);
     if (onDrop) onDrop();
   };
+  
+  const handleDragStart = (e) => {
+    e.dataTransfer.effectAllowed = 'move';
+    if (onDragStart) onDragStart();
+  };
+  
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setIsDragOver(true);
+  };
+  
+  const handleDragLeave = () => {
+    setIsDragOver(false);
+  };
+  
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    if (onDrop) onDrop();
+  };
 
   const renderBlock = () => {
     const commonProps = {
