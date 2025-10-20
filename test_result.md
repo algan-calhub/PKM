@@ -150,15 +150,18 @@ frontend:
 
   - task: "Database Block Integration"
     implemented: true
-    working: "unknown"
+    working: false
     file: "frontend/src/components/DatabaseBlock.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "unknown"
         agent: "main"
         comment: "Timeline and Calendar views already integrated in DatabaseBlock.js. View switcher already present."
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL ISSUE: Database blocks cannot be created on pages. Slash command (/) does not show database option or menu does not appear. This prevents users from adding database blocks to test Calendar and Timeline views. DatabaseBlock.js integration code is correct, but the block creation mechanism is broken."
 
   - task: "Property Manager - View Types"
     implemented: true
