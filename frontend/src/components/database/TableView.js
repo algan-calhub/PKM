@@ -20,10 +20,11 @@ import {
 } from '../ui/dropdown-menu';
 import { Checkbox } from '../ui/checkbox';
 
-const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddProperty }) => {
+const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddProperty, onUpdateDatabase }) => {
   const [editingCell, setEditingCell] = useState(null);
   const [editingHeader, setEditingHeader] = useState(null);
   const [expandedRows, setExpandedRows] = useState({});
+  const [propertyMenuOpen, setPropertyMenuOpen] = useState(null);
   const navigate = useNavigate();
 
   const titleProperty = database.properties.find((p) => p.type === 'title');
