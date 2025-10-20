@@ -465,6 +465,10 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
                         <Copy size={14} className="mr-2" />
                         Duplizieren
                       </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => addSubRow(page)}>
+                        <ChevronRight size={14} className="mr-2" />
+                        Unter-Zeile hinzufügen
+                      </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onDeletePage(page.id)} className="text-red-600">
                         <Trash2 size={14} className="mr-2" />
                         Löschen
