@@ -19,7 +19,6 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 import { Checkbox } from '../ui/checkbox';
-import { toast } from 'sonner';
 
 const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddProperty }) => {
   const [editingCell, setEditingCell] = useState(null);
