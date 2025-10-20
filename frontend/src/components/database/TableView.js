@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trash2, Edit2 } from 'lucide-react';
+import { Plus, Trash2, Edit2, Copy, ChevronRight, ChevronDown, MoreVertical } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -10,7 +10,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
 import { Checkbox } from '../ui/checkbox';
+import { toast } from 'sonner';
 
 const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
   const [editingCell, setEditingCell] = useState(null);
