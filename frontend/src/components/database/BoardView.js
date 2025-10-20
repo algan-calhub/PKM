@@ -18,6 +18,12 @@ const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUp
     (p) => p.id === view.group_by || p.name === view.group_by || p.type === 'status'
   );
 
+  useEffect(() => {
+    if (groupByProperty && groupByProperty.options) {
+      setColumns(groupByProperty.options);
+    }
+  }, [groupByProperty]);
+
   if (!groupByProperty || (!groupByProperty.options && groupByProperty.type !== 'status')) {
     return (
       <div className="text-center py-12 text-gray-500">
