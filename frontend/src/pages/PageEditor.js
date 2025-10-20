@@ -99,6 +99,44 @@ const PageEditor = ({ user, onLogout }) => {
       });
     }
   };
+  
+  const handleBlockDragStart = (blockId) => {
+    setDraggedBlockId(blockId);
+  };
+  
+  const handleBlockDrop = async (targetBlockId) => {
+    if (!draggedBlockId || draggedBlockId === targetBlockId) {
+      setDraggedBlockId(null);
+      return;
+    }
+    
+    const draggedIndex = blocks.findIndex(b => b.id === draggedBlockId);
+    const targetIndex = blocks.findIndex(b => b.id === targetBlockId);
+    
+    if (draggedIndex === -1 || targetIndex === -1) return;
+    
+    // Reorder blocks
+    const newBlocks = [...blocks];
+    const [removed] = newBlocks.splice(draggedIndex, 1);
+    newBlocks.splice(targetIndex, 0, removed);
+    
+    setBlocks(newBlocks);
+    setDraggedBlockId(null);
+    
+    // Update order in backend
+    try {
+      const blockIds = newBlocks.map(b => b.id);
+      await api.patch(`/pages/${pageId}`, { 
+        blocks: blockIds 
+      });
+      toast.success('Block verschoben');
+    } catch (error) {
+      console.error('Failed to reorder blocks:', error);
+      toast.error('Fehler beim Verschieben');
+      // Revert on error
+      fetchPage();
+    }
+  };
 
   if (loading) {
     return (
