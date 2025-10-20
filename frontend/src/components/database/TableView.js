@@ -15,6 +15,7 @@ import { Checkbox } from '../ui/checkbox';
 const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
   const [editingCell, setEditingCell] = useState(null);
   const [editingHeader, setEditingHeader] = useState(null);
+  const navigate = useNavigate();
 
   const titleProperty = database.properties.find((p) => p.type === 'title');
   const otherProperties = database.properties.filter((p) => p.type !== 'title');
