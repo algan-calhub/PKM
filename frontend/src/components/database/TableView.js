@@ -286,7 +286,12 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
         </thead>
         <tbody>
           {pages.map((page) => (
-            <tr key={page.id} data-testid={`table-row-${page.id}`}>
+            <tr 
+              key={page.id} 
+              data-testid={`table-row-${page.id}`}
+              className="hover:bg-gray-50 cursor-pointer"
+              onClick={() => navigate(`/page/${page.id}`)}
+            >
               {titleProperty && (
                 <td data-testid={`title-cell-${page.id}`}>
                   {renderPropertyCell(page, titleProperty)}
