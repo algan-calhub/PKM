@@ -96,6 +96,11 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
     if (onDragStart) onDragStart();
   };
   
+  const handleTouchStart = (e) => {
+    // Touch support for mobile/tablet
+    if (onDragStart) onDragStart();
+  };
+  
   const handleDragOver = (e) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
@@ -108,6 +113,12 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
   
   const handleDrop = (e) => {
     e.preventDefault();
+    setIsDragOver(false);
+    if (onDrop) onDrop();
+  };
+  
+  const handleTouchEnd = (e) => {
+    // Touch drop support
     setIsDragOver(false);
     if (onDrop) onDrop();
   };
