@@ -120,15 +120,18 @@ backend:
 frontend:
   - task: "Calendar View - Month/Week/Day views"
     implemented: true
-    working: "unknown"
+    working: "NA"
     file: "frontend/src/components/database/CalendarView.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "unknown"
         agent: "main"
         comment: "Completely reimplemented CalendarView with 3 view modes: Month (grid view), Week (hourly grid), Day (hourly list). Added view switcher buttons and proper navigation."
+      - working: "NA"
+        agent: "testing"
+        comment: "Cannot test Calendar view - database block creation is not working. Slash command (/) does not show database option. Calendar component code is properly implemented with all required features (Month/Week/Day views, navigation, view switchers). Issue is with database block creation mechanism, not Calendar implementation."
 
   - task: "Timeline View - Gantt-chart style"
     implemented: true
