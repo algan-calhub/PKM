@@ -389,7 +389,6 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
                 data-testid={`table-row-${page.id}`}
                 className="hover:bg-gray-50"
               >
-                <td onClick={(e) => e.stopPropagation()}></td>
                 {titleProperty && (
                   <td 
                     data-testid={`title-cell-${page.id}`} 
