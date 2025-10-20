@@ -178,35 +178,33 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
       onMouseLeave={() => setShowMenu(false)}
       data-block-id={block.id}
     >
-      {showMenu && (
-        <div className="absolute -left-12 top-1 flex items-center space-x-1 block-handle">
-          <div className="p-1 hover:bg-gray-200 rounded cursor-move">
-            <GripVertical size={14} className="text-gray-400" />
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="p-1 hover:bg-gray-200 rounded">
-                <MoreHorizontal size={14} className="text-gray-400" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              {BLOCK_TYPES.map((bt) => {
-                const Icon = bt.icon;
-                return (
-                  <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
-                    <Icon size={16} className="mr-2" />
-                    {bt.label}
-                  </DropdownMenuItem>
-                );
-              })}
-              <DropdownMenuItem onClick={() => onDelete(block.id)} className="text-red-600">
-                <Trash2 size={16} className="mr-2" />
-                Löschen
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+      <div className="absolute -left-12 top-1 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="p-1 hover:bg-gray-200 rounded cursor-move">
+          <GripVertical size={14} className="text-gray-400" />
         </div>
-      )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="p-1 hover:bg-gray-200 rounded">
+              <MoreHorizontal size={14} className="text-gray-400" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {BLOCK_TYPES.map((bt) => {
+              const Icon = bt.icon;
+              return (
+                <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
+                  <Icon size={16} className="mr-2" />
+                  {bt.label}
+                </DropdownMenuItem>
+              );
+            })}
+            <DropdownMenuItem onClick={() => onDelete(block.id)} className="text-red-600">
+              <Trash2 size={16} className="mr-2" />
+              Löschen
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
       {renderBlock()}
       {showCommandMenu && filteredCommands.length > 0 && (
         <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-10 w-64 max-h-64 overflow-y-auto">
