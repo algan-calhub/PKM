@@ -165,15 +165,18 @@ frontend:
 
   - task: "Property Manager - View Types"
     implemented: true
-    working: "unknown"
+    working: true
     file: "frontend/src/components/database/PropertyManager.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "unknown"
         agent: "main"
         comment: "Timeline and Calendar already available as view types in PropertyManager."
+      - working: true
+        agent: "testing"
+        comment: "PropertyManager code verified - Timeline ('Zeitleiste') and Calendar ('Kalender') are properly available as view type options in the select dropdown. Implementation is correct."
 
 metadata:
   created_by: "main_agent"
