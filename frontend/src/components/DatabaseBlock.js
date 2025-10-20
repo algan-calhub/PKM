@@ -146,18 +146,43 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
       </div>
 
       {block.database_config.views && block.database_config.views.length > 0 && (
-        <Tabs value={currentView?.id} onValueChange={(viewId) => {
-          const view = block.database_config.views.find(v => v.id === viewId);
-          setCurrentView(view);
-        }}>
-          <TabsList className="mb-4">
+        <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-200">
+          <div className="flex items-center space-x-1">
             {block.database_config.views.map(view => (
-              <TabsTrigger key={view.id} value={view.id}>
+              <button
+                key={view.id}
+                onClick={() => setCurrentView(view)}
+                className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
+                  currentView?.id === view.id
+                    ? 'bg-gray-100 text-gray-900 font-medium'
+                    : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
                 {view.name}
-              </TabsTrigger>
+              </button>
             ))}
-          </TabsList>
-        </Tabs>
+            <Dialog open={showPropertyManager} onOpenChange={setShowPropertyManager}>
+              <DialogTrigger asChild>
+                <button className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-md ml-2">
+                  <Settings size={16} />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Datenbank-Einstellungen</DialogTitle>
+                </DialogHeader>
+                <PropertyManager
+                  database={{ properties: block.database_config.properties, views: block.database_config.views }}
+                  onUpdateProperties={(props) => updateDatabaseConfig({ ...block.database_config, properties: props })}
+                  onUpdateViews={(views) => updateDatabaseConfig({ ...block.database_config, views })}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
+          <div className="flex items-center space-x-2 text-sm text-gray-500">
+            <span>{pages.length} Einträge</span>
+          </div>
+        </div>
       )}
 
       {currentView && (
