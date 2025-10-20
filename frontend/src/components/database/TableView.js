@@ -20,7 +20,10 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
   // Auto-generate ID for ID properties
   const getAutoId = (page, property) => {
     if (property.type === 'id' && !page.properties?.[property.name]) {
-      return `#${page.id.slice(-6).toUpperCase()}`;
+      const prefix = property.id_prefix || 'ID-';
+      const start = property.id_start || 1;
+      const pageIndex = pages.findIndex(p => p.id === page.id);
+      return `${prefix}${start + pageIndex}`;
     }
     return page.properties?.[property.name] || '';
   };
