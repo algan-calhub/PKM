@@ -40,12 +40,13 @@ const BLOCK_TYPES = [
   { type: 'database', label: 'Datenbank', icon: Table },
 ];
 
-const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter, onBackspace }) => {
+const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter, onBackspace, onDragStart, onDrop }) => {
   const [content, setContent] = useState(block.content.text || '');
   const [checked, setChecked] = useState(block.content.checked || false);
   const [isOpen, setIsOpen] = useState(block.content.isOpen !== false);
   const [showMenu, setShowMenu] = useState(false);
   const [showCommandMenu, setShowCommandMenu] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const inputRef = useRef(null);
 
   const handleContentChange = (newContent) => {
