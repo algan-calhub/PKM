@@ -130,15 +130,20 @@ h1, h2, h3, h4, h5, h6 {
 
 .database-table th,
 .database-table td {
-  border: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
   padding: 8px 12px;
   text-align: left;
 }
 
 .database-table th {
-  background: #f9fafb;
+  background: #fafafa;
   font-weight: 600;
   font-size: 14px;
+  color: #6b7280;
+}
+
+.database-table tbody tr:hover {
+  background: #f9fafb;
 }
 
 .kanban-column {
