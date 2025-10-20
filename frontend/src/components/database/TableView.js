@@ -495,10 +495,34 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
                 colSpan={otherProperties.length + 2}
                 className="text-center py-8 text-gray-400"
               >
-                Keine Daten vorhanden. Klicken Sie auf "Neue Zeile", um zu beginnen.
+                Keine Daten vorhanden.
               </td>
             </tr>
           )}
+          <tr className="border-t-2 border-gray-100">
+            <td colSpan={otherProperties.length + 4} className="p-2">
+              <button
+                onClick={async () => {
+                  try {
+                    const titleProp = database.properties.find(p => p.type === 'title');
+                    await api.post('/pages', {
+                      title: '',
+                      in_database: pages[0]?.in_database,
+                      properties: titleProp ? { [titleProp.name]: '' } : {}
+                    });
+                    toast.success('Zeile hinzugefügt');
+                    window.location.reload();
+                  } catch (error) {
+                    toast.error('Fehler beim Hinzufügen');
+                  }
+                }}
+                className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 px-2 py-1 rounded flex items-center space-x-1"
+              >
+                <Plus size={16} />
+                <span className="text-sm">Neue Zeile</span>
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
