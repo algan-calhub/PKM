@@ -225,6 +225,8 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
           className="p-1 hover:bg-gray-200 rounded cursor-move"
           draggable
           onDragStart={handleDragStart}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
           <GripVertical size={14} className="text-gray-400" />
         </div>
