@@ -164,7 +164,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
         </div>
       </div>
 
-      {block.database_config.views.length > 0 && (
+      {block.database_config.views && block.database_config.views.length > 0 && (
         <Tabs value={currentView?.id} onValueChange={(viewId) => {
           const view = block.database_config.views.find(v => v.id === viewId);
           setCurrentView(view);
@@ -179,26 +179,46 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
         </Tabs>
       )}
 
-      {currentView?.type === 'table' && (
-        <TableView
-          database={{ properties: block.database_config.properties }}
-          pages={pages}
-          onUpdateProperty={updatePageProperty}
-          onDeletePage={deletePage}
-        />
-      )}
-      {currentView?.type === 'board' && (
-        <BoardView
-          database={{ properties: block.database_config.properties }}
-          pages={pages}
-          view={currentView}
-          onUpdateProperty={updatePageProperty}
-          onDeletePage={deletePage}
-          onUpdateView={(updatedView) => {
-            const newViews = block.database_config.views.map(v => v.id === updatedView.id ? updatedView : v);
-            updateDatabaseConfig({ ...block.database_config, views: newViews });
-          }}
-        />
+      {currentView && (
+        <>
+          {currentView.type === 'table' && (
+            <TableView
+              database={{ properties: block.database_config.properties }}
+              pages={pages}
+              onUpdateProperty={updatePageProperty}
+              onDeletePage={deletePage}
+            />
+          )}
+          {currentView.type === 'board' && (
+            <BoardView
+              database={{ properties: block.database_config.properties }}
+              pages={pages}
+              view={currentView}
+              onUpdateProperty={updatePageProperty}
+              onDeletePage={deletePage}
+              onUpdateView={(updatedView) => {
+                const newViews = block.database_config.views.map(v => v.id === updatedView.id ? updatedView : v);
+                updateDatabaseConfig({ ...block.database_config, views: newViews });
+              }}
+            />
+          )}
+          {currentView.type === 'list' && (
+            <ListView
+              database={{ properties: block.database_config.properties }}
+              pages={pages}
+              onUpdateProperty={updatePageProperty}
+              onDeletePage={deletePage}
+            />
+          )}
+          {currentView.type === 'gallery' && (
+            <GalleryView
+              database={{ properties: block.database_config.properties }}
+              pages={pages}
+              onUpdateProperty={updatePageProperty}
+              onDeletePage={deletePage}
+            />
+          )}
+        </>
       )}
     </div>
   );
