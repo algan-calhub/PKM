@@ -38,6 +38,29 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
     }
     return page.properties?.[property.name] || '';
   };
+  
+  const toggleExpand = (pageId) => {
+    setExpandedRows(prev => ({
+      ...prev,
+      [pageId]: !prev[pageId]
+    }));
+  };
+  
+  const copyRow = async (page) => {
+    try {
+      // Create duplicate with same properties
+      const newPage = await api.post('/pages', {
+        title: page.title + ' (Kopie)',
+        in_database: page.in_database,
+        properties: { ...page.properties }
+      });
+      toast.success('Zeile kopiert');
+      window.location.reload();
+    } catch (error) {
+      console.error('Copy failed:', error);
+      toast.error('Fehler beim Kopieren');
+    }
+  };
 
   const renderPropertyCell = (page, property) => {
     const value = property.type === 'id' ? getAutoId(page, property) : (page.properties?.[property.name] || '');
