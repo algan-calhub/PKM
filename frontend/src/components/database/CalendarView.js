@@ -21,22 +21,10 @@ const CalendarView = ({ database, pages, view, onUpdateProperty, onDeletePage })
   
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
+  const day = currentDate.getDate();
   
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const startingDayOfWeek = firstDay.getDay();
-  const daysInMonth = lastDay.getDate();
-  
-  const prevMonth = () => {
-    setCurrentDate(new Date(year, month - 1));
-  };
-  
-  const nextMonth = () => {
-    setCurrentDate(new Date(year, month + 1));
-  };
-  
-  const getPagesForDate = (day) => {
-    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const getPagesForDate = (targetDate) => {
+    const dateStr = targetDate.toISOString().split('T')[0];
     return pages.filter(page => {
       const pageDate = page.properties?.[dateProperty.name];
       if (!pageDate) return false;
@@ -44,32 +32,47 @@ const CalendarView = ({ database, pages, view, onUpdateProperty, onDeletePage })
     });
   };
   
-  const weeks = [];
-  let week = [];
-  
-  // Add empty cells for days before month starts
-  for (let i = 0; i < startingDayOfWeek; i++) {
-    week.push(null);
-  }
-  
-  // Add days of month
-  for (let day = 1; day <= daysInMonth; day++) {
-    week.push(day);
-    if (week.length === 7) {
-      weeks.push(week);
-      week = [];
+  const navigatePrevious = () => {
+    if (viewMode === 'month') {
+      setCurrentDate(new Date(year, month - 1, 1));
+    } else if (viewMode === 'week') {
+      const newDate = new Date(currentDate);
+      newDate.setDate(newDate.getDate() - 7);
+      setCurrentDate(newDate);
+    } else {
+      const newDate = new Date(currentDate);
+      newDate.setDate(newDate.getDate() - 1);
+      setCurrentDate(newDate);
     }
-  }
+  };
   
-  // Add remaining empty cells
-  if (week.length > 0) {
-    while (week.length < 7) {
-      week.push(null);
+  const navigateNext = () => {
+    if (viewMode === 'month') {
+      setCurrentDate(new Date(year, month + 1, 1));
+    } else if (viewMode === 'week') {
+      const newDate = new Date(currentDate);
+      newDate.setDate(newDate.getDate() + 7);
+      setCurrentDate(newDate);
+    } else {
+      const newDate = new Date(currentDate);
+      newDate.setDate(newDate.getDate() + 1);
+      setCurrentDate(newDate);
     }
-    weeks.push(week);
-  }
+  };
   
-  const monthName = currentDate.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+  const getViewTitle = () => {
+    if (viewMode === 'month') {
+      return currentDate.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+    } else if (viewMode === 'week') {
+      const startOfWeek = new Date(currentDate);
+      startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+      const endOfWeek = new Date(startOfWeek);
+      endOfWeek.setDate(startOfWeek.getDate() + 6);
+      return `${startOfWeek.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} - ${endOfWeek.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    } else {
+      return currentDate.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+  };
   
   return (
     <div data-testid="calendar-view">
