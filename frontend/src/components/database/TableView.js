@@ -407,25 +407,31 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
           </tr>
         </thead>
         <tbody>
-          {pages.map((page) => (
-            <>
-              <tr 
-                key={page.id} 
-                data-testid={`table-row-${page.id}`}
-                className="hover:bg-gray-50"
-              >
-                <td onClick={(e) => e.stopPropagation()} className="w-8">
-                  <button
-                    onClick={() => toggleExpand(page.id)}
-                    className="p-1 hover:bg-gray-200 rounded"
-                  >
-                    {expandedRows[page.id] ? (
-                      <ChevronDown size={14} className="text-gray-600" />
+          {pages.map((page) => {
+            const hasChildren = pages.some(p => p.parent_id === page.id);
+            return (
+              <>
+                <tr 
+                  key={page.id} 
+                  data-testid={`table-row-${page.id}`}
+                  className="hover:bg-gray-50"
+                >
+                  <td onClick={(e) => e.stopPropagation()} className="w-8">
+                    {hasChildren ? (
+                      <button
+                        onClick={() => toggleExpand(page.id)}
+                        className="p-1 hover:bg-gray-200 rounded"
+                      >
+                        {expandedRows[page.id] ? (
+                          <ChevronDown size={14} className="text-gray-600" />
+                        ) : (
+                          <ChevronRight size={14} className="text-gray-600" />
+                        )}
+                      </button>
                     ) : (
-                      <ChevronRight size={14} className="text-gray-600" />
+                      <div className="w-6"></div>
                     )}
-                  </button>
-                </td>
+                  </td>
                 {titleProperty && (
                   <td 
                     data-testid={`title-cell-${page.id}`} 
