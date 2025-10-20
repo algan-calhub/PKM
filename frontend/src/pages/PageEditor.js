@@ -206,6 +206,8 @@ const PageEditor = ({ user, onLogout }) => {
                   pageId={pageId}
                   onUpdate={updateBlock}
                   onDelete={deleteBlock}
+                  onDragStart={() => handleBlockDragStart(block.id)}
+                  onDrop={() => handleBlockDrop(block.id)}
                 />
               ) : (
                 <BlockRenderer
