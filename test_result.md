@@ -101,3 +101,123 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Implement Timeline and Calendar views for database blocks exactly like Notion. Calendar view must support Month/Week/Day views. Timeline view should be a horizontal Gantt-chart style timeline with multiple time scales."
+
+backend:
+  - task: "Backend API endpoints"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "No backend changes required - using existing page and database APIs"
+
+frontend:
+  - task: "Calendar View - Month/Week/Day views"
+    implemented: true
+    working: "unknown"
+    file: "frontend/src/components/database/CalendarView.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "unknown"
+        agent: "main"
+        comment: "Completely reimplemented CalendarView with 3 view modes: Month (grid view), Week (hourly grid), Day (hourly list). Added view switcher buttons and proper navigation."
+
+  - task: "Timeline View - Gantt-chart style"
+    implemented: true
+    working: "unknown"
+    file: "frontend/src/components/database/TimelineView.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "unknown"
+        agent: "main"
+        comment: "Completely reimplemented TimelineView as horizontal Gantt-chart. Supports 5 time scales (Day/Week/Month/Quarter/Year) with actual functionality. Color-coded by status property. Navigation controls added."
+
+  - task: "Database Block Integration"
+    implemented: true
+    working: "unknown"
+    file: "frontend/src/components/DatabaseBlock.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "unknown"
+        agent: "main"
+        comment: "Timeline and Calendar views already integrated in DatabaseBlock.js. View switcher already present."
+
+  - task: "Property Manager - View Types"
+    implemented: true
+    working: "unknown"
+    file: "frontend/src/components/database/PropertyManager.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "unknown"
+        agent: "main"
+        comment: "Timeline and Calendar already available as view types in PropertyManager."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: true
+
+test_plan:
+  current_focus:
+    - "Calendar View - Month/Week/Day views"
+    - "Timeline View - Gantt-chart style"
+    - "Database Block Integration"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      I have implemented Calendar and Timeline views for database blocks with following features:
+      
+      CALENDAR VIEW (/app/frontend/src/components/database/CalendarView.js):
+      - Month view: Traditional calendar grid with days
+      - Week view: 7-day grid with hourly breakdown
+      - Day view: Single day with hourly slots
+      - View switcher buttons (Monat/Woche/Tag)
+      - Navigation: Previous/Next/Today buttons
+      - Shows entries on their respective dates
+      
+      TIMELINE VIEW (/app/frontend/src/components/database/TimelineView.js):
+      - Horizontal Gantt-chart style layout
+      - 5 time scales: Day (14 days), Week (12 weeks), Month (12 months), Quarter (8 quarters), Year (10 years)
+      - Color-coded bars based on status property
+      - Left column shows task names and status
+      - Right side shows timeline with position bars
+      - Navigation controls for moving through time
+      - Today highlighting
+      
+      TESTING REQUIREMENTS:
+      1. Test user can login and create/access pages
+      2. Test user can create database block on page
+      3. Test adding Date property to database
+      4. Test creating entries with dates
+      5. Test Calendar view:
+         - Switch between Month/Week/Day views
+         - Navigate between time periods
+         - Click on entries to open pages
+         - Verify entries show on correct dates
+      6. Test Timeline view:
+         - Switch between time scales
+         - Navigate timeline
+         - Verify entries positioned correctly
+         - Check color coding by status
+      7. Test view switching between all 6 views (Table/Board/List/Gallery/Timeline/Calendar)
+      
+      Please perform comprehensive E2E testing of these views using Playwright.
