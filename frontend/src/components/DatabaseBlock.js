@@ -187,6 +187,15 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
           </div>
           <div className="flex items-center space-x-2 text-sm text-gray-500">
             <span>{pages.length} Einträge</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={addPage}
+              className="h-7 px-2 text-xs"
+            >
+              <Plus size={14} className="mr-1" />
+              Neu
+            </Button>
           </div>
         </div>
       )}
