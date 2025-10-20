@@ -271,3 +271,39 @@ agent_communication:
       
       RECOMMENDATION:
       Main agent should investigate and fix the database block creation functionality before the Calendar and Timeline views can be properly tested.
+
+  - agent: "testing"
+    message: |
+      TESTING UPDATE - DATABASE CREATION RESOLVED, NEW ISSUE IDENTIFIED:
+      
+      ✅ DATABASE BLOCK CREATION FIXED:
+      - Slash command (/) now works correctly
+      - Database option ("Datenbank") appears in slash menu
+      - Database blocks can be successfully created on pages
+      - Default database includes "Tabelle" and "Board" views
+      
+      ❌ NEW CRITICAL ISSUE - CALENDAR/TIMELINE VIEWS NOT ACCESSIBLE:
+      - Calendar and Timeline views are implemented but NOT available by default
+      - New database blocks only show "Tabelle" and "Board" tabs
+      - Users cannot access Calendar ("Kalender") or Timeline views without manual configuration
+      - PropertyManager settings dialog is difficult to access/configure
+      
+      📋 TESTING RESULTS:
+      - Database block creation: ✅ WORKING
+      - Default view tabs: ✅ Tabelle, Board working
+      - Calendar view tab: ❌ NOT AVAILABLE by default
+      - Timeline view tab: ❌ NOT AVAILABLE by default
+      - View switching: ✅ Works for available views
+      
+      🔍 ROOT CAUSE:
+      Calendar and Timeline views are properly implemented but not included in the default database configuration. 
+      Users need to manually add these views through PropertyManager, which requires:
+      1. Adding a Date property
+      2. Adding Calendar and Timeline view types
+      3. Configuring view settings
+      
+      RECOMMENDATION:
+      Main agent should either:
+      1. Include Calendar and Timeline views in default database configuration, OR
+      2. Improve the PropertyManager UX to make adding these views easier, OR
+      3. Add a simpler way for users to enable Calendar/Timeline views
