@@ -33,8 +33,6 @@ const BoardView = ({ database, pages, view, onUpdateProperty, onDeletePage, onUp
     );
   }
 
-  const columns = groupByProperty.options || [];
-
   const getColumnPages = (columnName) => {
     return pages.filter((page) => {
       const value = page.properties?.[groupByProperty.name];
