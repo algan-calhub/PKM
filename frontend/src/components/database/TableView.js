@@ -409,30 +409,13 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
         </thead>
         <tbody>
           {pages.map((page) => {
-            const hasChildren = pages.some(p => p.parent_id === page.id);
             return (
-              <>
-                <tr 
-                  key={page.id} 
-                  data-testid={`table-row-${page.id}`}
-                  className="hover:bg-gray-50"
-                >
-                  <td onClick={(e) => e.stopPropagation()} className="w-8">
-                    {hasChildren ? (
-                      <button
-                        onClick={() => toggleExpand(page.id)}
-                        className="p-1 hover:bg-gray-200 rounded"
-                      >
-                        {expandedRows[page.id] ? (
-                          <ChevronDown size={14} className="text-gray-600" />
-                        ) : (
-                          <ChevronRight size={14} className="text-gray-600" />
-                        )}
-                      </button>
-                    ) : (
-                      <div className="w-6"></div>
-                    )}
-                  </td>
+              <tr 
+                key={page.id} 
+                data-testid={`table-row-${page.id}`}
+                className="hover:bg-gray-50"
+              >
+                <td onClick={(e) => e.stopPropagation()}></td>
                 {titleProperty && (
                   <td 
                     data-testid={`title-cell-${page.id}`} 
@@ -466,10 +449,6 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
                         <Copy size={14} className="mr-2" />
                         Duplizieren
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => addSubRow(page)}>
-                        <ChevronRight size={14} className="mr-2" />
-                        Unter-Zeile hinzufügen
-                      </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => onDeletePage(page.id)} className="text-red-600">
                         <Trash2 size={14} className="mr-2" />
                         Löschen
@@ -478,16 +457,6 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
                   </DropdownMenu>
                 </td>
               </tr>
-              {expandedRows[page.id] && (
-                <tr className="bg-gray-50">
-                  <td colSpan={otherProperties.length + 4} className="px-12 py-2">
-                    <div className="text-sm text-gray-600 italic">
-                      Sub-Items werden hier angezeigt (in Entwicklung)
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </>
             );
           })}
           {pages.length === 0 && (
