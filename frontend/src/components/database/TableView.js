@@ -19,9 +19,10 @@ import {
 import { Checkbox } from '../ui/checkbox';
 import { toast } from 'sonner';
 
-const TableView = ({ database, pages, onUpdateProperty, onDeletePage }) => {
+const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddProperty }) => {
   const [editingCell, setEditingCell] = useState(null);
   const [editingHeader, setEditingHeader] = useState(null);
+  const [expandedRows, setExpandedRows] = useState({});
   const navigate = useNavigate();
 
   const titleProperty = database.properties.find((p) => p.type === 'title');
