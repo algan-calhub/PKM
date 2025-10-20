@@ -271,6 +271,21 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
           </div>
         );
 
+      case 'formula':
+        // Formula cells are read-only and auto-calculated
+        const formulaResult = property.formula 
+          ? evaluateFormula(property.formula, page, pages, database.properties)
+          : '';
+        return (
+          <div
+            data-testid={`cell-${page.id}-${property.id}`}
+            className="p-2 rounded min-h-[32px] bg-gray-50 text-gray-700 font-mono text-sm"
+            title={`Formel: ${property.formula || 'Keine Formel'}`}
+          >
+            {formulaResult || <span className="text-gray-400 italic">~</span>}
+          </div>
+        );
+
       default:
         return (
           <div className="p-2 text-gray-400" data-testid={`cell-${page.id}-${property.id}`}>
