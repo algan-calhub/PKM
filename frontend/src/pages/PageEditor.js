@@ -147,6 +147,74 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
     );
   }
 
+  // Different layout for SlideIn mode
+  if (isSlideIn) {
+    return (
+      <div className="h-full overflow-y-auto p-6">
+        <TextToolbar />
+        <div className="notion-page max-w-4xl mx-auto" ref={pageContainerRef}>
+          {/* Page Title */}
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            onBlur={updatePage}
+            placeholder="Unbenannte Seite"
+            data-testid="page-title-input"
+            className="w-full text-4xl font-bold mb-2 outline-none bg-transparent placeholder-gray-300"
+          />
+
+          {/* Date info */}
+          {page?.created_at && (
+            <div className="text-sm text-gray-400 mb-6">
+              Erstellt: {new Date(page.created_at).toLocaleDateString('de-DE')}
+              {page.updated_at && page.updated_at !== page.created_at && (
+                <> • Bearbeitet: {new Date(page.updated_at).toLocaleDateString('de-DE')}</>
+              )}
+            </div>
+          )}
+
+          {/* Blocks */}
+          {blocks.map((block, index) => (
+            block.type === 'database' ? (
+              <DatabaseBlock
+                key={block.id}
+                block={block}
+                onUpdate={updateBlock}
+                onDelete={() => deleteBlock(block.id)}
+                onDragStart={() => setDraggedBlockId(block.id)}
+                onDrop={() => handleBlockDrop(block.id)}
+              />
+            ) : (
+              <BlockRenderer
+                key={block.id}
+                block={block}
+                index={index}
+                onUpdate={updateBlock}
+                onDelete={deleteBlock}
+                onAddBlock={addBlock}
+                onDragStart={() => setDraggedBlockId(block.id)}
+                onDrop={() => handleBlockDrop(block.id)}
+              />
+            )
+          ))}
+
+          {/* Empty click area */}
+          <div
+            className="empty-click-area min-h-[200px] cursor-text text-gray-400 text-sm p-4"
+            onClick={() => {
+              if (blocks.length === 0) {
+                addBlock(null, 'text', '', 0);
+              }
+            }}
+          >
+            {blocks.length === 0 && 'Klicken Sie hier oder tippen Sie "/" für Befehle'}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen bg-white">
       <Sidebar user={user} onLogout={onLogout} currentPageId={pageId} />
