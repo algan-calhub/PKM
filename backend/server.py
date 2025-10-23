@@ -344,6 +344,73 @@ async def get_page_blocks(page_id: str, current_user: User = Depends(get_current
     
     return sorted_blocks
 
+# ==================== Folder Endpoints ====================
+
+@api_router.post("/folders", response_model=Folder)
+async def create_folder(
+    name: str = "Neuer Ordner",
+    parent_id: Optional[str] = None,
+    current_user: User = Depends(get_current_user)
+):
+    folder = Folder(
+        name=name,
+        parent_id=parent_id,
+        user_id=current_user.id
+    )
+    await db.folders.insert_one(folder.model_dump())
+    return folder
+
+@api_router.get("/folders", response_model=List[Folder])
+async def get_folders(current_user: User = Depends(get_current_user)):
+    folders = await db.folders.find({"user_id": current_user.id}).to_list(length=None)
+    return [Folder(**folder) for folder in folders]
+
+@api_router.put("/folders/{folder_id}", response_model=Folder)
+async def update_folder(
+    folder_id: str,
+    name: Optional[str] = None,
+    parent_id: Optional[str] = None,
+    current_user: User = Depends(get_current_user)
+):
+    folder = await db.folders.find_one({"id": folder_id, "user_id": current_user.id})
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    if name is not None:
+        update_data["name"] = name
+    if parent_id is not None:
+        update_data["parent_id"] = parent_id
+    
+    await db.folders.update_one({"id": folder_id}, {"$set": update_data})
+    updated_folder = await db.folders.find_one({"id": folder_id})
+    return Folder(**updated_folder)
+
+@api_router.delete("/folders/{folder_id}")
+async def delete_folder(
+    folder_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    # Check if folder exists
+    folder = await db.folders.find_one({"id": folder_id, "user_id": current_user.id})
+    if not folder:
+        raise HTTPException(status_code=404, detail="Folder not found")
+    
+    # Move pages out of folder to root
+    await db.pages.update_many(
+        {"folder_id": folder_id, "user_id": current_user.id},
+        {"$set": {"folder_id": None}}
+    )
+    
+    # Move child folders to parent
+    await db.folders.update_many(
+        {"parent_id": folder_id, "user_id": current_user.id},
+        {"$set": {"parent_id": folder.get("parent_id")}}
+    )
+    
+    await db.folders.delete_one({"id": folder_id})
+    return {"message": "Folder deleted"}
+
 # Include the router in the main app
 app.include_router(api_router)
 
