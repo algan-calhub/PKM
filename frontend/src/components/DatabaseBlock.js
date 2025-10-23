@@ -17,6 +17,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
   const [pages, setPages] = useState([]);
   const [showPropertyManager, setShowPropertyManager] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
 
   const loadDatabasePages = async () => {
     try {
