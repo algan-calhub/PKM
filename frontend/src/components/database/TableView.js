@@ -491,6 +491,12 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
           </tr>
         </tbody>
       </table>
+      
+      {/* Slide-in panel for editing pages */}
+      <SlideInPanel 
+        pageId={slideInPageId} 
+        onClose={() => setSlideInPageId(null)} 
+      />
     </div>
   );
 };
