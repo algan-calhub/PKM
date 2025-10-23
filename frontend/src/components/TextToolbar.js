@@ -36,6 +36,19 @@ const TextToolbar = ({ onFormat }) => {
   }, []);
 
   const applyFormat = (format) => {
+    const selection = window.getSelection();
+    if (!selection.rangeCount) return;
+    
+    const range = selection.getRangeAt(0);
+    const parentElement = range.commonAncestorContainer.parentElement;
+    
+    // Check if we're in a contenteditable element
+    const editableParent = parentElement.closest('[contenteditable="true"]');
+    if (!editableParent) {
+      console.warn('Text formatting only works in contenteditable elements');
+      return;
+    }
+    
     document.execCommand(format, false, null);
     if (onFormat) onFormat(format);
   };
