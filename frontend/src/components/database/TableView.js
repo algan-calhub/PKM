@@ -415,7 +415,7 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
                 {titleProperty && (
                   <td 
                     data-testid={`title-cell-${page.id}`} 
-                    onClick={() => navigate(`/page/${page.id}`)}
+                    onClick={() => setSlideInPageId(page.id)}
                     className="cursor-pointer"
                   >
                     {renderPropertyCell(page, titleProperty)}
