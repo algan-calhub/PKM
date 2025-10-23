@@ -20,11 +20,13 @@ import {
 } from '../ui/dropdown-menu';
 import { Checkbox } from '../ui/checkbox';
 import { evaluateFormula } from '../../utils/formulaEngine';
+import SlideInPanel from '../SlideInPanel';
 
 const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddProperty, onUpdateDatabase }) => {
   const [editingCell, setEditingCell] = useState(null);
   const [editingHeader, setEditingHeader] = useState(null);
   const [propertyMenuOpen, setPropertyMenuOpen] = useState(null);
+  const [slideInPageId, setSlideInPageId] = useState(null);
   const navigate = useNavigate();
 
   const titleProperty = database.properties.find((p) => p.type === 'title');
