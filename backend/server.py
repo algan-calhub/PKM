@@ -74,6 +74,15 @@ class Block(BaseModel):
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 # Page Models
+class Folder(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str = "Neuer Ordner"
+    parent_id: Optional[str] = None  # Parent folder ID or None for root
+    user_id: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
 class Page(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -81,6 +90,7 @@ class Page(BaseModel):
     icon: Optional[str] = None
     cover: Optional[str] = None
     parent_id: Optional[str] = None  # Parent page ID or None for root
+    folder_id: Optional[str] = None  # Folder ID if this page is in a folder
     blocks: List[str] = Field(default_factory=list)  # Block IDs
     properties: Dict[str, Any] = Field(default_factory=dict)  # For database pages
     in_database: Optional[str] = None  # Database block ID if this page is in a database
