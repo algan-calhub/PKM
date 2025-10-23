@@ -214,6 +214,11 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
             type="date"
             defaultValue={value}
             onBlur={(e) => handleUpdate(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                handleUpdate(e.target.value);
+              }
+            }}
             data-testid={`cell-date-${page.id}-${property.id}`}
             className="h-8"
           />
@@ -223,7 +228,7 @@ const TableView = ({ database, pages, onUpdateProperty, onDeletePage, onAddPrope
             data-testid={`cell-${page.id}-${property.id}`}
             className="cursor-pointer hover:bg-gray-50 p-2 rounded min-h-[32px]"
           >
-            {value || <span className="text-gray-400">Empty</span>}
+            {value ? new Date(value).toLocaleDateString('de-DE') : <span className="text-gray-400">Empty</span>}
           </div>
         );
       
