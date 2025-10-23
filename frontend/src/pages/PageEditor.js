@@ -9,8 +9,9 @@ import BlockRenderer from '../components/BlockRenderer';
 import DatabaseBlock from '../components/DatabaseBlock';
 import TextToolbar from '../components/TextToolbar';
 
-const PageEditor = ({ user, onLogout }) => {
-  const { pageId } = useParams();
+const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
+  const { pageId: urlPageId } = useParams();
+  const pageId = pageIdProp || urlPageId; // Use prop if provided, otherwise URL param
   const navigate = useNavigate();
   const [page, setPage] = useState(null);
   const [blocks, setBlocks] = useState([]);
