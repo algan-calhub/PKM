@@ -147,7 +147,30 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
           >
             <GripVertical size={14} className="text-gray-400" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-700">Datenbank</h3>
+          {editingTitle ? (
+            <input
+              autoFocus
+              type="text"
+              defaultValue={block.database_config?.name || 'Datenbank'}
+              onBlur={(e) => {
+                updateDatabaseConfig({ ...block.database_config, name: e.target.value });
+                setEditingTitle(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.target.blur();
+                }
+              }}
+              className="text-lg font-semibold text-gray-700 bg-transparent border-b-2 border-blue-500 outline-none px-1"
+            />
+          ) : (
+            <h3 
+              className="text-lg font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 px-2 py-1 rounded"
+              onClick={() => setEditingTitle(true)}
+            >
+              {block.database_config?.name || 'Datenbank'}
+            </h3>
+          )}
         </div>
       </div>
 
