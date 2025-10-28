@@ -237,7 +237,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Data Entry and Real-world Testing"
+    - "DELETE operations testing completed"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
