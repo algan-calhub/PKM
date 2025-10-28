@@ -161,13 +161,13 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           updateData.folder_id = null;
         }
         await api.patch(`/pages/${draggedItem.id}`, updateData);
-        toast.success('Seite verschoben');
       } else if (draggedItem.type === 'folder' && targetType === 'project') {
         // Move folder to project
         await api.put(`/folders/${draggedItem.id}`, { project_id: targetId });
-        toast.success('Ordner verschoben');
       }
-      fetchData();
+      await new Promise(resolve => setTimeout(resolve, 300));
+      await fetchData();
+      toast.success('Verschoben');
     } catch (error) {
       console.error('Failed to move item:', error);
       toast.error('Fehler beim Verschieben');
