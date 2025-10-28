@@ -596,10 +596,12 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                         folder_id: folder.id,
                         project_id: folder.project_id 
                       });
+                      await new Promise(resolve => setTimeout(resolve, 300));
+                      await fetchData();
                       toast.success('Verschoben');
-                      fetchData();
                       setMoveDialogOpen(false);
                     } catch (error) {
+                      console.error('Move failed:', error);
                       toast.error('Fehler beim Verschieben');
                     }
                   }}
