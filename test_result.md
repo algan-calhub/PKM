@@ -102,20 +102,56 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Implement Timeline and Calendar views for database blocks exactly like Notion. Calendar view must support Month/Week/Day views. Timeline view should be a horizontal Gantt-chart style timeline with multiple time scales."
+user_problem_statement: "Test DELETE operations for pages, folders, and projects to verify they work correctly."
 
 backend:
-  - task: "Backend API endpoints"
+  - task: "DELETE /pages/{id} endpoint"
     implemented: true
-    working: "NA"
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE page operation tested successfully. Created test page, verified existence, deleted it (returned 200), and confirmed deletion with 404 response on subsequent GET request. Page is properly removed from database."
+
+  - task: "DELETE /folders/{id} endpoint"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE folder operation tested successfully. Created test folder, deleted it (returned 200), and verified it no longer appears in folders list. Folder deletion includes proper cleanup of child pages and folders as per backend logic."
+
+  - task: "DELETE /projects/{id} endpoint"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE project operation tested successfully. Created test project, deleted it (returned 200), and verified it no longer appears in projects list. Project deletion includes proper cleanup of associated pages and folders as per backend logic."
+
+  - task: "Authentication with testuser credentials"
+    implemented: true
+    working: true
     file: "backend/server.py"
     stuck_count: 0
     priority: "medium"
     needs_retesting: false
     status_history:
-      - working: "NA"
-        agent: "main"
-        comment: "No backend changes required - using existing page and database APIs"
+      - working: true
+        agent: "testing"
+        comment: "Authentication with testuser/testpass123 credentials working correctly. Login endpoint returns valid JWT token that can be used for authenticated requests."
 
 frontend:
   - task: "Calendar View - Month/Week/Day views"
