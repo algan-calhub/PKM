@@ -134,14 +134,15 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
       onKeyDown: handleKeyDown,
       placeholder: 'Tippen Sie "/" für Befehle...',
       'data-testid': `block-input-${block.id}`,
-      className: 'w-full outline-none bg-transparent',
+      className: 'w-full outline-none bg-transparent resize-none overflow-hidden',
+      rows: 1,
     };
 
     switch (block.type) {
       case 'heading1':
-        return <input {...commonProps} className="w-full text-4xl font-bold outline-none bg-transparent" />;
+        return <textarea {...commonProps} className="w-full text-4xl font-bold outline-none bg-transparent resize-none overflow-hidden" />;
       case 'heading2':
-        return <input {...commonProps} className="w-full text-3xl font-bold outline-none bg-transparent" />;
+        return <textarea {...commonProps} className="w-full text-3xl font-bold outline-none bg-transparent resize-none overflow-hidden" />;
       case 'heading3':
         return <input {...commonProps} className="w-full text-2xl font-semibold outline-none bg-transparent" />;
       case 'todo':
