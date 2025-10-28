@@ -571,10 +571,12 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                       } else if (itemToMove.type === 'folder') {
                         await api.put(`/folders/${itemToMove.id}`, { project_id: project.id });
                       }
+                      await new Promise(resolve => setTimeout(resolve, 300));
+                      await fetchData();
                       toast.success('Verschoben');
-                      fetchData();
                       setMoveDialogOpen(false);
                     } catch (error) {
+                      console.error('Move failed:', error);
                       toast.error('Fehler beim Verschieben');
                     }
                   }}
