@@ -51,6 +51,14 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
 
   const handleContentChange = (newContent) => {
     setContent(newContent);
+    
+    // Auto-resize textarea
+    if (inputRef.current) {
+      inputRef.current.style.height = 'auto';
+      inputRef.current.style.height = inputRef.current.scrollHeight + 'px';
+    }
+    
+    // Show command menu if "/" is typed
     if (newContent.startsWith('/')) {
       setShowCommandMenu(true);
     } else {
