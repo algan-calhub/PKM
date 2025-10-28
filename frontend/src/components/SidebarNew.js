@@ -415,7 +415,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             <LogOut size={16} />
           </Button>
         </div>
-        <div className="relative">
+        <div className="relative mb-3">
           <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
           <Input
             type="text"
@@ -424,6 +424,28 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 h-9 bg-white"
           />
+        </div>
+        
+        {/* Add Buttons at Top */}
+        <div className="space-y-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={createProject}
+            className="w-full justify-start text-xs"
+          >
+            <Plus size={14} className="mr-2" />
+            Neues Projekt
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => createFolder()}
+            className="w-full justify-start text-xs"
+          >
+            <FolderPlus size={14} className="mr-2" />
+            Neuer Ordner
+          </Button>
         </div>
       </div>
 
@@ -435,11 +457,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           </div>
         ) : (
           <>
-            {/* Projects as Top-Level Sections */}
+            {/* Projects - displayed normally */}
             {projects.map(renderProject)}
             
-            {projects.length > 0 && <div className="border-t border-gray-200 my-3"></div>}
-
             {/* Root Folders */}
             {rootFolders.length > 0 && (
               <div className="mb-4">
@@ -447,7 +467,11 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               </div>
             )}
 
-            {/* Root Pages Section */}
+            {(projects.length > 0 || rootFolders.length > 0) && (
+              <div className="border-t border-gray-200 my-3"></div>
+            )}
+
+            {/* Root Pages Section - with grey header like before */}
             <div>
               <div className="flex items-center justify-between mb-2 px-3">
                 <span className="text-xs font-semibold text-gray-500 uppercase">Seiten</span>
@@ -456,28 +480,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 </button>
               </div>
               {rootPages.map(renderPage)}
-            </div>
-
-            {/* Add Buttons at Bottom */}
-            <div className="mt-4 space-y-2 px-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={createProject}
-                className="w-full justify-start text-xs"
-              >
-                <Plus size={14} className="mr-2" />
-                Neues Projekt
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => createFolder()}
-                className="w-full justify-start text-xs"
-              >
-                <FolderPlus size={14} className="mr-2" />
-                Neuer Ordner
-              </Button>
             </div>
           </>
         )}
