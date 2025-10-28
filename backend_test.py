@@ -465,9 +465,156 @@ class NotionCloneAPITester:
         
         return self.tests_passed == self.tests_run
 
+    def test_delete_operations(self):
+        """Test DELETE operations for pages, folders, and projects"""
+        print("\n🗑️ Testing DELETE Operations...")
+        
+        # Login with specific credentials
+        login_data = {
+            "username": "testuser",
+            "password": "testpass123"
+        }
+        
+        login_response = self.run_test(
+            "Login with testuser",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if not login_response or 'access_token' not in login_response:
+            self.log_test("DELETE Operations Setup", False, "Failed to login with testuser/testpass123")
+            return False
+        
+        self.token = login_response['access_token']
+        self.user_id = login_response['user']['id']
+        
+        # Test 1: Create and delete a page
+        print("\n📄 Testing Page DELETE...")
+        page_data = {"title": "Test Delete Page"}
+        
+        page_response = self.run_test(
+            "Create test page for deletion",
+            "POST",
+            "pages",
+            200,
+            data=page_data
+        )
+        
+        if page_response and 'id' in page_response:
+            page_id = page_response['id']
+            
+            # Verify page exists
+            self.run_test(
+                "Verify page exists before deletion",
+                "GET",
+                f"pages/{page_id}",
+                200
+            )
+            
+            # Delete the page
+            delete_response = self.run_test(
+                "Delete page",
+                "DELETE",
+                f"pages/{page_id}",
+                200
+            )
+            
+            # Verify page is deleted (should return 404)
+            self.run_test(
+                "Verify page deleted (should be 404)",
+                "GET",
+                f"pages/{page_id}",
+                404
+            )
+        
+        # Test 2: Create and delete a folder
+        print("\n📁 Testing Folder DELETE...")
+        folder_response = self.run_test(
+            "Create test folder for deletion",
+            "POST",
+            "folders?name=Test Delete Folder",
+            200
+        )
+        
+        if folder_response and 'id' in folder_response:
+            folder_id = folder_response['id']
+            
+            # Delete the folder
+            delete_response = self.run_test(
+                "Delete folder",
+                "DELETE",
+                f"folders/{folder_id}",
+                200
+            )
+            
+            # Verify folder is deleted by checking folders list
+            folders_response = self.run_test(
+                "Get folders after deletion",
+                "GET",
+                "folders",
+                200
+            )
+            
+            if folders_response:
+                folder_exists = any(f.get('id') == folder_id for f in folders_response)
+                self.log_test(
+                    "Verify folder deleted from list",
+                    not folder_exists,
+                    f"Folder still exists: {folder_exists}"
+                )
+        
+        # Test 3: Create and delete a project
+        print("\n📋 Testing Project DELETE...")
+        project_response = self.run_test(
+            "Create test project for deletion",
+            "POST",
+            "projects?name=Test Delete Project",
+            200
+        )
+        
+        if project_response and 'id' in project_response:
+            project_id = project_response['id']
+            
+            # Delete the project
+            delete_response = self.run_test(
+                "Delete project",
+                "DELETE",
+                f"projects/{project_id}",
+                200
+            )
+            
+            # Verify project is deleted by checking projects list
+            projects_response = self.run_test(
+                "Get projects after deletion",
+                "GET",
+                "projects",
+                200
+            )
+            
+            if projects_response:
+                project_exists = any(p.get('id') == project_id for p in projects_response)
+                self.log_test(
+                    "Verify project deleted from list",
+                    not project_exists,
+                    f"Project still exists: {project_exists}"
+                )
+        
+        return True
+
 def main():
     tester = NotionCloneAPITester()
-    success = tester.run_all_tests()
+    
+    # Run the specific DELETE operations test
+    print("🎯 Running DELETE Operations Test...")
+    tester.test_delete_operations()
+    
+    # Print summary
+    print(f"\n📊 Test Summary:")
+    print(f"Tests run: {tester.tests_run}")
+    print(f"Tests passed: {tester.tests_passed}")
+    print(f"Success rate: {(tester.tests_passed/tester.tests_run*100):.1f}%")
     
     # Save detailed results
     with open('/app/backend_test_results.json', 'w') as f:
@@ -479,7 +626,7 @@ def main():
             'results': tester.test_results
         }, f, indent=2)
     
-    return 0 if success else 1
+    return 0 if tester.tests_passed == tester.tests_run else 1
 
 if __name__ == "__main__":
     sys.exit(main())
