@@ -104,10 +104,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     if (!window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) return;
     try {
       await api.delete(`/projects/${projectId}`);
-      // Wait a bit for DB to commit before refreshing
-      await new Promise(resolve => setTimeout(resolve, 300));
-      await fetchData();
       toast.success('Projekt gelöscht');
+      // Force page reload to ensure UI updates
+      window.location.reload();
     } catch (error) {
       console.error('Failed to delete project:', error);
       toast.error('Fehler beim Löschen');
@@ -119,9 +118,8 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     if (!window.confirm('Ordner löschen? Seiten werden verschoben.')) return;
     try {
       await api.delete(`/folders/${folderId}`);
-      await new Promise(resolve => setTimeout(resolve, 300));
-      await fetchData();
       toast.success('Ordner gelöscht');
+      window.location.reload();
     } catch (error) {
       console.error('Failed to delete folder:', error);
       toast.error('Fehler beim Löschen');
@@ -133,10 +131,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     if (!window.confirm('Seite wirklich löschen?')) return;
     try {
       await api.delete(`/pages/${pageId}`);
-      await new Promise(resolve => setTimeout(resolve, 300));
       if (currentPageId === pageId) navigate('/');
-      await fetchData();
       toast.success('Seite gelöscht');
+      window.location.reload();
     } catch (error) {
       console.error('Failed to delete page:', error);
       toast.error('Fehler beim Löschen');
