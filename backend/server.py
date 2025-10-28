@@ -434,6 +434,170 @@ async def delete_folder(
     await db.folders.delete_one({"id": folder_id})
     return {"message": "Folder deleted"}
 
+# ==================== Project Endpoints ====================
+
+@api_router.post("/projects", response_model=Project)
+async def create_project(
+    name: str = "Neues Projekt",
+    description: Optional[str] = None,
+    icon: Optional[str] = "📁",
+    current_user: User = Depends(get_current_user)
+):
+    project = Project(
+        name=name,
+        description=description,
+        icon=icon,
+        user_id=current_user.id
+    )
+    await db.projects.insert_one(project.model_dump())
+    return project
+
+@api_router.get("/projects", response_model=List[Project])
+async def get_projects(current_user: User = Depends(get_current_user)):
+    projects = await db.projects.find({"user_id": current_user.id}).to_list(length=None)
+    return [Project(**project) for project in projects]
+
+@api_router.put("/projects/{project_id}", response_model=Project)
+async def update_project(
+    project_id: str,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
+    icon: Optional[str] = None,
+    current_user: User = Depends(get_current_user)
+):
+    project = await db.projects.find_one({"id": project_id, "user_id": current_user.id})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    if name is not None:
+        update_data["name"] = name
+    if description is not None:
+        update_data["description"] = description
+    if icon is not None:
+        update_data["icon"] = icon
+    
+    await db.projects.update_one({"id": project_id}, {"$set": update_data})
+    updated_project = await db.projects.find_one({"id": project_id})
+    return Project(**updated_project)
+
+@api_router.delete("/projects/{project_id}")
+async def delete_project(
+    project_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    project = await db.projects.find_one({"id": project_id, "user_id": current_user.id})
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Move pages and folders out of project
+    await db.pages.update_many(
+        {"project_id": project_id, "user_id": current_user.id},
+        {"$set": {"project_id": None}}
+    )
+    await db.folders.update_many(
+        {"project_id": project_id, "user_id": current_user.id},
+        {"$set": {"project_id": None}}
+    )
+    
+    await db.projects.delete_one({"id": project_id})
+    return {"message": "Project deleted"}
+
+# ==================== Version History Endpoints ====================
+
+@api_router.post("/pages/{page_id}/versions")
+async def create_version(
+    page_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Create a snapshot/version of the current page state"""
+    page = await db.pages.find_one({"id": page_id, "user_id": current_user.id})
+    if not page:
+        raise HTTPException(status_code=404, detail="Page not found")
+    
+    # Get all blocks for this page
+    blocks = await db.blocks.find({"id": {"$in": page.get("blocks", [])}}).to_list(length=None)
+    
+    # Create version snapshot
+    version = PageVersion(
+        page_id=page_id,
+        version_number=page.get("version_count", 0) + 1,
+        title=page.get("title", ""),
+        content_snapshot={
+            "blocks": blocks,
+            "properties": page.get("properties", {})
+        },
+        user_id=current_user.id
+    )
+    
+    await db.page_versions.insert_one(version.model_dump())
+    
+    # Update version count
+    await db.pages.update_one(
+        {"id": page_id},
+        {"$inc": {"version_count": 1}}
+    )
+    
+    return version
+
+@api_router.get("/pages/{page_id}/versions", response_model=List[PageVersion])
+async def get_page_versions(
+    page_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Get all versions of a page"""
+    versions = await db.page_versions.find(
+        {"page_id": page_id, "user_id": current_user.id}
+    ).sort("version_number", -1).to_list(length=None)
+    
+    return [PageVersion(**v) for v in versions]
+
+@api_router.post("/pages/{page_id}/restore/{version_id}")
+async def restore_version(
+    page_id: str,
+    version_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Restore a page to a previous version"""
+    # Get the version
+    version = await db.page_versions.find_one({"id": version_id, "page_id": page_id, "user_id": current_user.id})
+    if not version:
+        raise HTTPException(status_code=404, detail="Version not found")
+    
+    # Get current page
+    page = await db.pages.find_one({"id": page_id, "user_id": current_user.id})
+    if not page:
+        raise HTTPException(status_code=404, detail="Page not found")
+    
+    # Create a version of current state before restoring
+    await create_version(page_id, current_user)
+    
+    # Delete old blocks
+    await db.blocks.delete_many({"id": {"$in": page.get("blocks", [])}})
+    
+    # Restore blocks from snapshot
+    snapshot = version.get("content_snapshot", {})
+    restored_blocks = snapshot.get("blocks", [])
+    block_ids = []
+    
+    for block_data in restored_blocks:
+        block_data["id"] = str(uuid.uuid4())  # New IDs for restored blocks
+        await db.blocks.insert_one(block_data)
+        block_ids.append(block_data["id"])
+    
+    # Update page
+    await db.pages.update_one(
+        {"id": page_id},
+        {"$set": {
+            "title": version.get("title", ""),
+            "blocks": block_ids,
+            "properties": snapshot.get("properties", {}),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"message": "Version restored successfully", "version_number": version.get("version_number")}
+
 # Include the router in the main app
 app.include_router(api_router)
 
