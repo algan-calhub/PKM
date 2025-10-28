@@ -223,10 +223,13 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
 
       <div className="flex-1 overflow-y-auto" onClick={handlePageClick}>
         <div className="notion-page" ref={pageContainerRef}>
-          <Button variant="ghost" onClick={() => navigate('/')} data-testid="back-to-workspace" className="mb-4">
-            <ArrowLeft size={16} className="mr-2" />
-            Zurück
-          </Button>
+          <div className="flex items-center justify-between mb-4">
+            <Button variant="ghost" onClick={() => navigate('/')} data-testid="back-to-workspace">
+              <ArrowLeft size={16} className="mr-2" />
+              Zurück
+            </Button>
+            <VersionHistory pageId={pageId} />
+          </div>
 
           <input
             type="text"
