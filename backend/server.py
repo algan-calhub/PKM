@@ -79,9 +79,30 @@ class Folder(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     name: str = "Neuer Ordner"
     parent_id: Optional[str] = None  # Parent folder ID or None for root
+    project_id: Optional[str] = None  # Project ID if this folder is in a project
     user_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class Project(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str = "Neues Projekt"
+    description: Optional[str] = None
+    icon: Optional[str] = "📁"
+    user_id: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class PageVersion(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    page_id: str
+    version_number: int
+    title: str
+    content_snapshot: Dict[str, Any] = Field(default_factory=dict)  # Snapshot of blocks and content
+    user_id: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class Page(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -91,9 +112,11 @@ class Page(BaseModel):
     cover: Optional[str] = None
     parent_id: Optional[str] = None  # Parent page ID or None for root
     folder_id: Optional[str] = None  # Folder ID if this page is in a folder
+    project_id: Optional[str] = None  # Project ID if this page is in a project
     blocks: List[str] = Field(default_factory=list)  # Block IDs
     properties: Dict[str, Any] = Field(default_factory=dict)  # For database pages
     in_database: Optional[str] = None  # Database block ID if this page is in a database
+    version_count: int = 0  # Number of versions saved
     user_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
