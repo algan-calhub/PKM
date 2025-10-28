@@ -213,6 +213,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               if (e.key === 'Enter') updateName(page.id, 'page', editingName);
               if (e.key === 'Escape') setEditingId(null);
             }}
+            onFocus={(e) => e.target.select()}
             className="flex-1 bg-transparent outline-none"
             onClick={(e) => e.stopPropagation()}
           />
