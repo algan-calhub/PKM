@@ -3,7 +3,7 @@ import { api } from '../App';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { Plus, FileText, Table } from 'lucide-react';
-import Sidebar from '../components/Sidebar';
+import Sidebar from '../components/SidebarNew';
 import { useState, useEffect } from 'react';
 
 const WorkspacePage = ({ user, onLogout }) => {
