@@ -144,7 +144,7 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
       case 'heading2':
         return <textarea {...commonProps} className="w-full text-3xl font-bold outline-none bg-transparent resize-none overflow-hidden" />;
       case 'heading3':
-        return <input {...commonProps} className="w-full text-2xl font-semibold outline-none bg-transparent" />;
+        return <textarea {...commonProps} className="w-full text-2xl font-semibold outline-none bg-transparent resize-none overflow-hidden" />;
       case 'todo':
         return (
           <div className="flex items-start space-x-2">
@@ -157,21 +157,21 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
               }}
               className="mt-1 w-4 h-4 rounded border-gray-300"
             />
-            <input {...commonProps} className={`flex-1 outline-none bg-transparent ${checked ? 'line-through text-gray-400' : ''}`} />
+            <textarea {...commonProps} className={`flex-1 outline-none bg-transparent resize-none overflow-hidden ${checked ? 'line-through text-gray-400' : ''}`} />
           </div>
         );
       case 'bullet':
         return (
           <div className="flex items-start space-x-2">
             <span className="mt-1.5">•</span>
-            <input {...commonProps} className="flex-1 outline-none bg-transparent" />
+            <textarea {...commonProps} className="flex-1 outline-none bg-transparent resize-none overflow-hidden" />
           </div>
         );
       case 'number':
         return (
           <div className="flex items-start space-x-2">
             <span className="mt-0.5">{index + 1}.</span>
-            <input {...commonProps} className="flex-1 outline-none bg-transparent" />
+            <textarea {...commonProps} className="flex-1 outline-none bg-transparent resize-none overflow-hidden" />
           </div>
         );
       case 'toggle':
