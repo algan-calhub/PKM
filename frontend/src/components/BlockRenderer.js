@@ -179,14 +179,14 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
           <div>
             <div className="flex items-start space-x-2 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
               <ChevronRight size={18} className={`mt-1 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
-              <input {...commonProps} onClick={(e) => e.stopPropagation()} className="flex-1 outline-none bg-transparent font-medium" />
+              <textarea {...commonProps} onClick={(e) => e.stopPropagation()} className="flex-1 outline-none bg-transparent font-medium resize-none overflow-hidden" />
             </div>
           </div>
         );
       case 'quote':
         return (
           <div className="border-l-4 border-gray-300 pl-4">
-            <input {...commonProps} className="w-full outline-none bg-transparent italic text-gray-700" />
+            <textarea {...commonProps} className="w-full outline-none bg-transparent italic text-gray-700 resize-none overflow-hidden" />
           </div>
         );
       case 'divider':
@@ -195,17 +195,17 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
         return (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start space-x-3">
             <AlertCircle size={20} className="text-blue-600 flex-shrink-0 mt-0.5" />
-            <input {...commonProps} className="flex-1 outline-none bg-transparent" />
+            <textarea {...commonProps} className="flex-1 outline-none bg-transparent resize-none overflow-hidden" />
           </div>
         );
       case 'code':
         return (
           <div className="bg-gray-100 rounded-lg p-3 font-mono text-sm">
-            <textarea {...commonProps} className="w-full outline-none bg-transparent resize-none" rows={3} />
+            <textarea {...commonProps} className="w-full outline-none bg-transparent resize-none" rows={5} />
           </div>
         );
       default:
-        return <input {...commonProps} />;
+        return <textarea {...commonProps} />;
     }
   };
 
