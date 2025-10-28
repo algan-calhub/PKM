@@ -1,0 +1,476 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../App';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { toast } from 'sonner';
+import {
+  Plus,
+  FileText,
+  LogOut,
+  Search,
+  MoreHorizontal,
+  Trash2,
+  ChevronRight,
+  ChevronDown,
+  Folder as FolderIcon,
+  FolderPlus,
+  Edit2,
+} from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
+
+const SidebarNew = ({ user, onLogout, currentPageId }) => {
+  const navigate = useNavigate();
+  const [projects, setProjects] = useState([]);
+  const [folders, setFolders] = useState([]);
+  const [pages, setPages] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [expandedProjects, setExpandedProjects] = useState({});
+  const [expandedFolders, setExpandedFolders] = useState({});
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [editingName, setEditingName] = useState('');
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [projectsRes, foldersRes, pagesRes] = await Promise.all([
+        api.get('/projects'),
+        api.get('/folders'),
+        api.get('/pages'),
+      ]);
+      setProjects(projectsRes.data);
+      setFolders(foldersRes.data);
+      setPages(pagesRes.data);
+    } catch (error) {
+      console.error('Failed to fetch data:', error);
+    }
+  };
+
+  const createProject = async () => {
+    try {
+      const response = await api.post('/projects', { name: 'Neues Projekt' });
+      setProjects([...projects, response.data]);
+      toast.success('Projekt erstellt');
+    } catch (error) {
+      console.error('Failed to create project:', error);
+      toast.error('Fehler beim Erstellen');
+    }
+  };
+
+  const createFolder = async (projectId = null) => {
+    try {
+      const response = await api.post('/folders', {
+        name: 'Neuer Ordner',
+        project_id: projectId,
+      });
+      setFolders([...folders, response.data]);
+      toast.success('Ordner erstellt');
+    } catch (error) {
+      console.error('Failed to create folder:', error);
+      toast.error('Fehler beim Erstellen');
+    }
+  };
+
+  const createPage = async (folderId = null, projectId = null) => {
+    try {
+      const response = await api.post('/pages', {
+        title: 'Unbenannte Seite',
+        folder_id: folderId,
+        project_id: projectId,
+      });
+      const newPage = response.data;
+      setPages([...pages, newPage]);
+      navigate(`/page/${newPage.id}`);
+      toast.success('Seite erstellt');
+    } catch (error) {
+      console.error('Failed to create page:', error);
+      toast.error('Fehler beim Erstellen der Seite');
+    }
+  };
+
+  const deleteProject = async (projectId, e) => {
+    e.stopPropagation();
+    if (!window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) return;
+    try {
+      await api.delete(`/projects/${projectId}`);
+      setProjects(projects.filter((p) => p.id !== projectId));
+      fetchData(); // Refresh to update moved items
+      toast.success('Projekt gelöscht');
+    } catch (error) {
+      console.error('Failed to delete project:', error);
+      toast.error('Fehler beim Löschen');
+    }
+  };
+
+  const deleteFolder = async (folderId, e) => {
+    e.stopPropagation();
+    if (!window.confirm('Ordner löschen? Seiten werden verschoben.')) return;
+    try {
+      await api.delete(`/folders/${folderId}`);
+      setFolders(folders.filter((f) => f.id !== folderId));
+      fetchData();
+      toast.success('Ordner gelöscht');
+    } catch (error) {
+      console.error('Failed to delete folder:', error);
+      toast.error('Fehler beim Löschen');
+    }
+  };
+
+  const deletePage = async (pageId, e) => {
+    e.stopPropagation();
+    if (!window.confirm('Seite wirklich löschen?')) return;
+    try {
+      await api.delete(`/pages/${pageId}`);
+      setPages(pages.filter((p) => p.id !== pageId));
+      if (currentPageId === pageId) navigate('/');
+      toast.success('Seite gelöscht');
+    } catch (error) {
+      console.error('Failed to delete page:', error);
+      toast.error('Fehler beim Löschen');
+    }
+  };
+
+  const handleDragStart = (item, type) => {
+    setDraggedItem({ ...item, type });
+  };
+
+  const handleDrop = async (targetId, targetType) => {
+    if (!draggedItem) return;
+
+    try {
+      if (draggedItem.type === 'page') {
+        // Move page to folder or project
+        const updateData = {};
+        if (targetType === 'folder') {
+          updateData.folder_id = targetId;
+        } else if (targetType === 'project') {
+          updateData.project_id = targetId;
+          updateData.folder_id = null;
+        }
+        await api.patch(`/pages/${draggedItem.id}`, updateData);
+        toast.success('Seite verschoben');
+      } else if (draggedItem.type === 'folder' && targetType === 'project') {
+        // Move folder to project
+        await api.put(`/folders/${draggedItem.id}`, { project_id: targetId });
+        toast.success('Ordner verschoben');
+      }
+      fetchData();
+    } catch (error) {
+      console.error('Failed to move item:', error);
+      toast.error('Fehler beim Verschieben');
+    }
+    setDraggedItem(null);
+  };
+
+  const updateName = async (id, type, newName) => {
+    try {
+      if (type === 'project') {
+        await api.put(`/projects/${id}`, { name: newName });
+      } else if (type === 'folder') {
+        await api.put(`/folders/${id}`, { name: newName });
+      } else if (type === 'page') {
+        await api.patch(`/pages/${id}`, { title: newName });
+      }
+      fetchData();
+      setEditingId(null);
+      toast.success('Umbenannt');
+    } catch (error) {
+      console.error('Failed to rename:', error);
+      toast.error('Fehler beim Umbenennen');
+    }
+  };
+
+  const renderPage = (page) => (
+    <div
+      key={page.id}
+      draggable
+      onDragStart={() => handleDragStart(page, 'page')}
+      onClick={() => navigate(`/page/${page.id}`)}
+      className={`group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100 ${
+        currentPageId === page.id ? 'bg-blue-50 text-blue-700' : 'text-gray-700'
+      }`}
+    >
+      <div className="flex items-center flex-1 min-w-0">
+        <FileText size={14} className="mr-2 flex-shrink-0" />
+        {editingId === page.id ? (
+          <input
+            autoFocus
+            value={editingName}
+            onChange={(e) => setEditingName(e.target.value)}
+            onBlur={() => updateName(page.id, 'page', editingName)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') updateName(page.id, 'page', editingName);
+              if (e.key === 'Escape') setEditingId(null);
+            }}
+            className="flex-1 bg-transparent outline-none"
+            onClick={(e) => e.stopPropagation()}
+          />
+        ) : (
+          <span className="truncate text-sm">{page.title || 'Unbenannte Seite'}</span>
+        )}
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+          <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded">
+            <MoreHorizontal size={14} />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              setEditingId(page.id);
+              setEditingName(page.title);
+            }}
+          >
+            <Edit2 size={14} className="mr-2" />
+            Umbenennen
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={(e) => deletePage(page.id, e)} className="text-red-600">
+            <Trash2 size={14} className="mr-2" />
+            Löschen
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+
+  const renderFolder = (folder) => {
+    const folderPages = pages.filter((p) => p.folder_id === folder.id);
+    const isExpanded = expandedFolders[folder.id];
+
+    return (
+      <div key={folder.id} className="ml-2">
+        <div
+          draggable
+          onDragStart={() => handleDragStart(folder, 'folder')}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={() => handleDrop(folder.id, 'folder')}
+          className="group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100"
+        >
+          <div
+            className="flex items-center flex-1"
+            onClick={() => setExpandedFolders({ ...expandedFolders, [folder.id]: !isExpanded })}
+          >
+            {isExpanded ? <ChevronDown size={14} className="mr-1" /> : <ChevronRight size={14} className="mr-1" />}
+            <FolderIcon size={14} className="mr-2 text-yellow-600" />
+            {editingId === folder.id ? (
+              <input
+                autoFocus
+                value={editingName}
+                onChange={(e) => setEditingName(e.target.value)}
+                onBlur={() => updateName(folder.id, 'folder', editingName)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') updateName(folder.id, 'folder', editingName);
+                  if (e.key === 'Escape') setEditingId(null);
+                }}
+                className="flex-1 bg-transparent outline-none text-sm"
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <span className="text-sm font-medium">{folder.name}</span>
+            )}
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+              <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded">
+                <MoreHorizontal size={14} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createPage(folder.id); }}>
+                <Plus size={14} className="mr-2" />
+                Seite hinzufügen
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEditingId(folder.id);
+                  setEditingName(folder.name);
+                }}
+              >
+                <Edit2 size={14} className="mr-2" />
+                Umbenennen
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => deleteFolder(folder.id, e)} className="text-red-600">
+                <Trash2 size={14} className="mr-2" />
+                Löschen
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        {isExpanded && (
+          <div className="ml-4">
+            {folderPages.map(renderPage)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderProject = (project) => {
+    const projectFolders = folders.filter((f) => f.project_id === project.id);
+    const projectPages = pages.filter((p) => p.project_id === project.id && !p.folder_id);
+    const isExpanded = expandedProjects[project.id];
+
+    return (
+      <div key={project.id} className="mb-2">
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={() => handleDrop(project.id, 'project')}
+          className="group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100"
+        >
+          <div
+            className="flex items-center flex-1"
+            onClick={() => setExpandedProjects({ ...expandedProjects, [project.id]: !isExpanded })}
+          >
+            {isExpanded ? <ChevronDown size={16} className="mr-1" /> : <ChevronRight size={16} className="mr-1" />}
+            <span className="mr-2">{project.icon || '📁'}</span>
+            {editingId === project.id ? (
+              <input
+                autoFocus
+                value={editingName}
+                onChange={(e) => setEditingName(e.target.value)}
+                onBlur={() => updateName(project.id, 'project', editingName)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') updateName(project.id, 'project', editingName);
+                  if (e.key === 'Escape') setEditingId(null);
+                }}
+                className="flex-1 bg-transparent outline-none font-semibold"
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <span className="font-semibold">{project.name}</span>
+            )}
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+              <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded">
+                <MoreHorizontal size={16} />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createFolder(project.id); }}>
+                <FolderPlus size={14} className="mr-2" />
+                Ordner hinzufügen
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createPage(null, project.id); }}>
+                <Plus size={14} className="mr-2" />
+                Seite hinzufügen
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEditingId(project.id);
+                  setEditingName(project.name);
+                }}
+              >
+                <Edit2 size={14} className="mr-2" />
+                Umbenennen
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => deleteProject(project.id, e)} className="text-red-600">
+                <Trash2 size={14} className="mr-2" />
+                Löschen
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        {isExpanded && (
+          <div className="ml-4 space-y-1">
+            {projectFolders.map(renderFolder)}
+            {projectPages.map(renderPage)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Root items (no project/folder)
+  const rootFolders = folders.filter((f) => !f.project_id);
+  const rootPages = pages.filter((p) => !p.project_id && !p.folder_id);
+
+  const filteredPages = searchQuery
+    ? pages.filter((p) => p.title?.toLowerCase().includes(searchQuery.toLowerCase()))
+    : null;
+
+  return (
+    <div className="w-64 bg-gray-50 border-r border-gray-200 flex flex-col h-screen">
+      {/* Header */}
+      <div className="p-4 border-b border-gray-200">
+        <div className="flex items-center justify-between mb-3">
+          <span className="font-semibold text-gray-900">{user?.username}</span>
+          <Button variant="ghost" size="sm" onClick={onLogout} className="h-8 w-8 p-0">
+            <LogOut size={16} />
+          </Button>
+        </div>
+        <div className="relative">
+          <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+          <Input
+            type="text"
+            placeholder="Suchen..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 h-9 bg-white"
+          />
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto p-3">
+        {searchQuery ? (
+          <div className="space-y-1">
+            {filteredPages?.map(renderPage)}
+          </div>
+        ) : (
+          <>
+            {/* Projects */}
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-2 px-3">
+                <span className="text-xs font-semibold text-gray-500 uppercase">Projekte</span>
+                <button onClick={createProject} className="text-gray-500 hover:text-gray-700">
+                  <Plus size={14} />
+                </button>
+              </div>
+              {projects.map(renderProject)}
+            </div>
+
+            {/* Root Folders */}
+            {rootFolders.length > 0 && (
+              <div className="mb-4">
+                <div className="flex items-center justify-between mb-2 px-3">
+                  <span className="text-xs font-semibold text-gray-500 uppercase">Ordner</span>
+                  <button onClick={() => createFolder()} className="text-gray-500 hover:text-gray-700">
+                    <Plus size={14} />
+                  </button>
+                </div>
+                {rootFolders.map(renderFolder)}
+              </div>
+            )}
+
+            {/* Root Pages */}
+            <div>
+              <div className="flex items-center justify-between mb-2 px-3">
+                <span className="text-xs font-semibold text-gray-500 uppercase">Seiten</span>
+                <button onClick={() => createPage()} className="text-gray-500 hover:text-gray-700">
+                  <Plus size={14} />
+                </button>
+              </div>
+              {rootPages.map(renderPage)}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default SidebarNew;
