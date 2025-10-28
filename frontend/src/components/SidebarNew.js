@@ -323,18 +323,19 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     const isExpanded = expandedProjects[project.id];
 
     return (
-      <div key={project.id} className="mb-2">
+      <div key={project.id} className="mb-4">
+        {/* Project Header - looks like a section */}
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => handleDrop(project.id, 'project')}
-          className="group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100"
+          className="group flex items-center justify-between px-3 py-2 rounded-md bg-gray-100 cursor-pointer hover:bg-gray-200"
         >
           <div
             className="flex items-center flex-1"
             onClick={() => setExpandedProjects({ ...expandedProjects, [project.id]: !isExpanded })}
           >
-            {isExpanded ? <ChevronDown size={16} className="mr-1" /> : <ChevronRight size={16} className="mr-1" />}
-            <span className="mr-2">{project.icon || '📁'}</span>
+            {isExpanded ? <ChevronDown size={14} className="mr-2" /> : <ChevronRight size={14} className="mr-2" />}
+            <span className="mr-2 text-lg">{project.icon || '📁'}</span>
             {editingId === project.id ? (
               <input
                 autoFocus
@@ -345,17 +346,17 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   if (e.key === 'Enter') updateName(project.id, 'project', editingName);
                   if (e.key === 'Escape') setEditingId(null);
                 }}
-                className="flex-1 bg-transparent outline-none font-semibold"
+                className="flex-1 bg-transparent outline-none text-xs font-semibold uppercase"
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (
-              <span className="font-semibold">{project.name}</span>
+              <span className="text-xs font-semibold uppercase text-gray-600">{project.name}</span>
             )}
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded">
-                <MoreHorizontal size={16} />
+              <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-300 rounded">
+                <MoreHorizontal size={14} />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
@@ -384,8 +385,10 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
+        {/* Project Content */}
         {isExpanded && (
-          <div className="ml-4 space-y-1">
+          <div className="ml-2 mt-1 space-y-1">
             {projectFolders.map(renderFolder)}
             {projectPages.map(renderPage)}
           </div>
