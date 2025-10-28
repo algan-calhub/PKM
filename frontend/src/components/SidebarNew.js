@@ -507,6 +507,89 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           </>
         )}
       </div>
+
+      {/* Move Dialog */}
+      {moveDialogOpen && itemToMove && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setMoveDialogOpen(false)}>
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-semibold mb-4">Verschieben nach...</h3>
+            <div className="space-y-2 max-h-96 overflow-y-auto">
+              {/* Root option */}
+              <button
+                onClick={async () => {
+                  try {
+                    if (itemToMove.type === 'page') {
+                      await api.patch(`/pages/${itemToMove.id}`, { folder_id: null, project_id: null });
+                    } else if (itemToMove.type === 'folder') {
+                      await api.put(`/folders/${itemToMove.id}`, { project_id: null });
+                    }
+                    toast.success('Verschoben');
+                    fetchData();
+                    setMoveDialogOpen(false);
+                  } catch (error) {
+                    toast.error('Fehler beim Verschieben');
+                  }
+                }}
+                className="w-full text-left px-4 py-2 rounded hover:bg-gray-100"
+              >
+                📄 Root (Seiten)
+              </button>
+
+              {/* Projects */}
+              {projects.map((project) => (
+                <button
+                  key={project.id}
+                  onClick={async () => {
+                    try {
+                      if (itemToMove.type === 'page') {
+                        await api.patch(`/pages/${itemToMove.id}`, { project_id: project.id, folder_id: null });
+                      } else if (itemToMove.type === 'folder') {
+                        await api.put(`/folders/${itemToMove.id}`, { project_id: project.id });
+                      }
+                      toast.success('Verschoben');
+                      fetchData();
+                      setMoveDialogOpen(false);
+                    } catch (error) {
+                      toast.error('Fehler beim Verschieben');
+                    }
+                  }}
+                  className="w-full text-left px-4 py-2 rounded hover:bg-gray-100"
+                >
+                  {project.icon || '📁'} {project.name}
+                </button>
+              ))}
+
+              {/* Folders (only for pages) */}
+              {itemToMove.type === 'page' && folders.map((folder) => (
+                <button
+                  key={folder.id}
+                  onClick={async () => {
+                    try {
+                      await api.patch(`/pages/${itemToMove.id}`, { 
+                        folder_id: folder.id,
+                        project_id: folder.project_id 
+                      });
+                      toast.success('Verschoben');
+                      fetchData();
+                      setMoveDialogOpen(false);
+                    } catch (error) {
+                      toast.error('Fehler beim Verschieben');
+                    }
+                  }}
+                  className="w-full text-left px-4 py-2 rounded hover:bg-gray-100"
+                >
+                  📂 {folder.name} {folder.project_id && `(${projects.find(p => p.id === folder.project_id)?.name})`}
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex justify-end">
+              <Button variant="outline" size="sm" onClick={() => setMoveDialogOpen(false)}>
+                Abbrechen
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
