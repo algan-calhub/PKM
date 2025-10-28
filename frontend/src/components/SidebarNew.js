@@ -412,7 +412,13 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   <Edit2 size={14} className="mr-2" />
                   Umbenennen
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={(e) => deleteProject(project.id, e)} className="text-red-600">
+                <DropdownMenuItem 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteProject(project.id, e);
+                  }} 
+                  className="text-red-600"
+                >
                   <Trash2 size={14} className="mr-2" />
                   Löschen
                 </DropdownMenuItem>
