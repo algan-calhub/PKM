@@ -71,7 +71,8 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // Shift+Enter creates a new block
+    if (e.key === 'Enter' && e.shiftKey) {
       e.preventDefault();
       handleBlur();
       onEnter();
@@ -79,6 +80,7 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
       e.preventDefault();
       onBackspace();
     }
+    // Normal Enter allows line break within the block (default textarea behavior)
   };
 
   const handleCommandSelect = (type) => {
