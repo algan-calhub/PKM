@@ -313,6 +313,16 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 <Edit2 size={14} className="mr-2" />
                 Umbenennen
               </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setItemToMove({ ...folder, type: 'folder' });
+                  setMoveDialogOpen(true);
+                }}
+              >
+                <FolderIcon size={14} className="mr-2" />
+                Verschieben
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={(e) => deleteFolder(folder.id, e)} className="text-red-600">
                 <Trash2 size={14} className="mr-2" />
                 Löschen
