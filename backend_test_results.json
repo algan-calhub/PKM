@@ -1,188 +1,73 @@
 {
-  "timestamp": "2025-10-19T23:23:14.626523",
-  "total_tests": 36,
-  "passed_tests": 36,
+  "timestamp": "2025-10-28T23:54:47.740407",
+  "total_tests": 13,
+  "passed_tests": 13,
   "success_rate": 100.0,
   "results": [
     {
-      "name": "User Registration",
+      "name": "Login with testuser",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "User Login",
+      "name": "Create test page for deletion",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Get Current User",
+      "name": "Verify page exists before deletion",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Create Page",
+      "name": "Delete page",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Get All Pages",
+      "name": "Verify page deleted (should be 404)",
+      "success": true,
+      "details": "Status: 404"
+    },
+    {
+      "name": "Create test folder for deletion",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Get Specific Page",
+      "name": "Delete folder",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Update Page",
+      "name": "Get folders after deletion",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Create text Block",
+      "name": "Verify folder deleted from list",
+      "success": true,
+      "details": "Folder still exists: False"
+    },
+    {
+      "name": "Create test project for deletion",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Create heading1 Block",
+      "name": "Delete project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Create heading2 Block",
+      "name": "Get projects after deletion",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Create todo Block",
+      "name": "Verify project deleted from list",
       "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Create bullet Block",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Create quote Block",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Create code Block",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Get Page Blocks",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Get Specific Block",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Update Block",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Create Database",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Get All Databases",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Get Specific Database",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Update Database",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Create Database Page",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Create Second Database Page",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Get Database Pages",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Update Database Page Properties",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Block 123fd5f5",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Block e79a2ed0",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Block 6a092345",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Block 8e9708d3",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Block 016d8ef2",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Block 34615bc1",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Block b3146ce5",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Database Page 8c944fdf",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Database Page bc85285c",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Database",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Delete Page",
-      "success": true,
-      "details": "Status: 200"
+      "details": "Project still exists: False"
     }
   ]
 }
