@@ -8,6 +8,7 @@ import Sidebar from '../components/Sidebar';
 import BlockRenderer from '../components/BlockRenderer';
 import DatabaseBlock from '../components/DatabaseBlock';
 import TextToolbar from '../components/TextToolbar';
+import VersionHistory from '../components/VersionHistory';
 
 const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
   const { pageId: urlPageId } = useParams();
