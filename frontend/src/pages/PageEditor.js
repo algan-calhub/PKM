@@ -4,7 +4,7 @@ import { api } from '../App';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
-import Sidebar from '../components/Sidebar';
+import Sidebar from '../components/SidebarNew';
 import BlockRenderer from '../components/BlockRenderer';
 import DatabaseBlock from '../components/DatabaseBlock';
 import TextToolbar from '../components/TextToolbar';
