@@ -432,31 +432,19 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           </div>
         ) : (
           <>
-            {/* Projects */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-2 px-3">
-                <span className="text-xs font-semibold text-gray-500 uppercase">Projekte</span>
-                <button onClick={createProject} className="text-gray-500 hover:text-gray-700">
-                  <Plus size={14} />
-                </button>
-              </div>
-              {projects.map(renderProject)}
-            </div>
+            {/* Projects as Top-Level Sections */}
+            {projects.map(renderProject)}
+            
+            {projects.length > 0 && <div className="border-t border-gray-200 my-3"></div>}
 
             {/* Root Folders */}
             {rootFolders.length > 0 && (
               <div className="mb-4">
-                <div className="flex items-center justify-between mb-2 px-3">
-                  <span className="text-xs font-semibold text-gray-500 uppercase">Ordner</span>
-                  <button onClick={() => createFolder()} className="text-gray-500 hover:text-gray-700">
-                    <Plus size={14} />
-                  </button>
-                </div>
                 {rootFolders.map(renderFolder)}
               </div>
             )}
 
-            {/* Root Pages */}
+            {/* Root Pages Section */}
             <div>
               <div className="flex items-center justify-between mb-2 px-3">
                 <span className="text-xs font-semibold text-gray-500 uppercase">Seiten</span>
@@ -465,6 +453,28 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 </button>
               </div>
               {rootPages.map(renderPage)}
+            </div>
+
+            {/* Add Buttons at Bottom */}
+            <div className="mt-4 space-y-2 px-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={createProject}
+                className="w-full justify-start text-xs"
+              >
+                <Plus size={14} className="mr-2" />
+                Neues Projekt
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => createFolder()}
+                className="w-full justify-start text-xs"
+              >
+                <FolderPlus size={14} className="mr-2" />
+                Neuer Ordner
+              </Button>
             </div>
           </>
         )}
