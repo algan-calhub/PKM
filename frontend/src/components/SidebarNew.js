@@ -323,19 +323,15 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     const isExpanded = expandedProjects[project.id];
 
     return (
-      <div key={project.id} className="mb-2">
-        {/* Project Header - looks like a folder/page */}
+      <div key={project.id} className="mb-4">
+        {/* Project Header - LIKE "SEITEN" (grey section header) */}
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => handleDrop(project.id, 'project')}
-          className="group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100"
+          className="flex items-center justify-between mb-2 px-3"
         >
-          <div
-            className="flex items-center flex-1"
-            onClick={() => setExpandedProjects({ ...expandedProjects, [project.id]: !isExpanded })}
-          >
-            {isExpanded ? <ChevronDown size={14} className="mr-2" /> : <ChevronRight size={14} className="mr-2" />}
-            <span className="mr-2 text-base">{project.icon || '📁'}</span>
+          <div className="flex items-center flex-1 cursor-pointer" onClick={() => setExpandedProjects({ ...expandedProjects, [project.id]: !isExpanded })}>
+            {isExpanded ? <ChevronDown size={12} className="mr-2 text-gray-500" /> : <ChevronRight size={12} className="mr-2 text-gray-500" />}
             {editingId === project.id ? (
               <input
                 autoFocus
@@ -346,49 +342,54 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   if (e.key === 'Enter') updateName(project.id, 'project', editingName);
                   if (e.key === 'Escape') setEditingId(null);
                 }}
-                className="flex-1 bg-transparent outline-none text-sm font-medium"
+                className="flex-1 bg-transparent outline-none text-xs font-semibold uppercase text-gray-600"
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (
-              <span className="text-sm font-medium text-gray-900">{project.name}</span>
+              <span className="text-xs font-semibold text-gray-500 uppercase">{project.name}</span>
             )}
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded">
-                <MoreHorizontal size={14} />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createFolder(project.id); }}>
-                <FolderPlus size={14} className="mr-2" />
-                Ordner hinzufügen
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createPage(null, project.id); }}>
-                <Plus size={14} className="mr-2" />
-                Seite hinzufügen
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingId(project.id);
-                  setEditingName(project.name);
-                }}
-              >
-                <Edit2 size={14} className="mr-2" />
-                Umbenennen
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={(e) => deleteProject(project.id, e)} className="text-red-600">
-                <Trash2 size={14} className="mr-2" />
-                Löschen
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center space-x-1">
+            <button onClick={(e) => { e.stopPropagation(); createPage(null, project.id); }} className="text-gray-500 hover:text-gray-700">
+              <Plus size={14} />
+            </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                <button className="text-gray-500 hover:text-gray-700 p-1">
+                  <MoreHorizontal size={14} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createFolder(project.id); }}>
+                  <FolderPlus size={14} className="mr-2" />
+                  Ordner hinzufügen
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createPage(null, project.id); }}>
+                  <Plus size={14} className="mr-2" />
+                  Seite hinzufügen
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingId(project.id);
+                    setEditingName(project.name);
+                  }}
+                >
+                  <Edit2 size={14} className="mr-2" />
+                  Umbenennen
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={(e) => deleteProject(project.id, e)} className="text-red-600">
+                  <Trash2 size={14} className="mr-2" />
+                  Löschen
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
         {/* Project Content */}
         {isExpanded && (
-          <div className="ml-6 mt-1 space-y-1">
+          <div className="space-y-1">
             {projectFolders.map(renderFolder)}
             {projectPages.map(renderPage)}
           </div>
