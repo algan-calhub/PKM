@@ -264,7 +264,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Pages project_id and folder_id storage and retrieval testing completed"
+    - "Sidebar UI updates after CRUD operations"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
