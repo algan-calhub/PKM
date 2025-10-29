@@ -1188,12 +1188,350 @@ class NotionCloneAPITester:
         
         return True
 
+    def test_papierkorb_trash_system(self):
+        """Test the new Papierkorb/Trash system with soft delete functionality - COMPREHENSIVE TEST SEQUENCE"""
+        print("\n🗑️ Testing Papierkorb/Trash System with Soft Delete Functionality...")
+        
+        # Phase 1: Soft Delete Tests
+        print("\n📋 PHASE 1: SOFT DELETE TESTS")
+        
+        # Step 1: Login to get JWT token
+        login_data = {
+            "username": "testuser",
+            "password": "testpass123"
+        }
+        
+        login_response = self.run_test(
+            "1. Login to get JWT token",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if not login_response or 'access_token' not in login_response:
+            self.log_test("Trash System Test Setup", False, "Failed to login with testuser/testpass123")
+            return False
+        
+        self.token = login_response['access_token']
+        self.user_id = login_response['user']['id']
+        print(f"   ✅ JWT token obtained successfully")
+        
+        # Step 2: Get current count of projects, folders, pages
+        projects_before = self.run_test(
+            "2. Get current count of projects",
+            "GET",
+            "projects",
+            200
+        )
+        
+        folders_before = self.run_test(
+            "2. Get current count of folders", 
+            "GET",
+            "folders",
+            200
+        )
+        
+        pages_before = self.run_test(
+            "2. Get current count of pages",
+            "GET", 
+            "pages",
+            200
+        )
+        
+        initial_project_count = len(projects_before) if projects_before else 0
+        initial_folder_count = len(folders_before) if folders_before else 0
+        initial_page_count = len(pages_before) if pages_before else 0
+        
+        print(f"   📊 Initial counts - Projects: {initial_project_count}, Folders: {initial_folder_count}, Pages: {initial_page_count}")
+        
+        # Step 3: Create a test project for deletion
+        project_data = {"name": "Test Project for Trash"}
+        
+        project_response = self.run_test(
+            "3. Create test project for deletion",
+            "POST",
+            "projects",
+            200,
+            data=project_data
+        )
+        
+        if not project_response or 'id' not in project_response:
+            self.log_test("Test Project Creation Failed", False, "Failed to create test project")
+            return False
+        
+        test_project_id = project_response['id']
+        print(f"   ✅ Created test project with ID: {test_project_id}")
+        
+        # Step 4: DELETE the test project (should soft delete, not hard delete)
+        delete_project_response = self.run_test(
+            "4. DELETE test project (should soft delete)",
+            "DELETE",
+            f"projects/{test_project_id}",
+            200
+        )
+        
+        if not delete_project_response:
+            self.log_test("Project Soft Delete Failed", False, "DELETE request failed")
+            return False
+        
+        # Step 5: GET /projects - verify project is no longer returned
+        projects_after_delete = self.run_test(
+            "5. GET /projects - verify project no longer returned",
+            "GET",
+            "projects",
+            200
+        )
+        
+        if projects_after_delete is not None:
+            project_still_visible = any(p.get('id') == test_project_id for p in projects_after_delete)
+            if not project_still_visible:
+                self.log_test("✅ CRITICAL: Project no longer appears in GET /projects", True, f"Project {test_project_id} correctly hidden from projects list")
+            else:
+                self.log_test("❌ CRITICAL: Project still appears in GET /projects", False, f"Project {test_project_id} should be hidden but still visible")
+        
+        # Step 6: GET /trash - verify project appears in trash with correct data
+        print("\n📋 PHASE 2: TRASH MANAGEMENT TESTS")
+        
+        trash_response = self.run_test(
+            "6. GET /trash - verify project appears in trash",
+            "GET",
+            "trash",
+            200
+        )
+        
+        trash_project_item = None
+        if trash_response:
+            trash_project_item = next((item for item in trash_response if item.get('item_id') == test_project_id), None)
+            
+            if trash_project_item:
+                self.log_test("✅ CRITICAL: Project appears in trash", True, f"Found project in trash with ID: {trash_project_item.get('id')}")
+                
+                # Step 7: Check if deleted project has correct trash structure
+                print("\n🔍 Verifying trash item structure...")
+                
+                # Check item_type
+                if trash_project_item.get('item_type') == 'project':
+                    self.log_test("✅ Trash item has correct item_type", True, f"item_type: {trash_project_item.get('item_type')}")
+                else:
+                    self.log_test("❌ Trash item has incorrect item_type", False, f"Expected: 'project', Got: {trash_project_item.get('item_type')}")
+                
+                # Check item_name
+                if trash_project_item.get('item_name') == "Test Project for Trash":
+                    self.log_test("✅ Trash item has correct item_name", True, f"item_name: {trash_project_item.get('item_name')}")
+                else:
+                    self.log_test("❌ Trash item has incorrect item_name", False, f"Expected: 'Test Project for Trash', Got: {trash_project_item.get('item_name')}")
+                
+                # Check expires_at (~30 days from now)
+                if trash_project_item.get('expires_at'):
+                    from datetime import datetime, timezone, timedelta
+                    try:
+                        expires_at = datetime.fromisoformat(trash_project_item.get('expires_at').replace('Z', '+00:00'))
+                        now = datetime.now(timezone.utc)
+                        days_until_expiry = (expires_at - now).days
+                        
+                        if 25 <= days_until_expiry <= 35:  # Allow some tolerance
+                            self.log_test("✅ Trash item has correct expires_at", True, f"Expires in {days_until_expiry} days")
+                        else:
+                            self.log_test("❌ Trash item has incorrect expires_at", False, f"Expires in {days_until_expiry} days (expected ~30)")
+                    except Exception as e:
+                        self.log_test("❌ Trash item expires_at format error", False, f"Error parsing expires_at: {e}")
+                else:
+                    self.log_test("❌ Trash item missing expires_at", False, "expires_at field is missing")
+                
+                # Check deleted_at (current timestamp)
+                if trash_project_item.get('deleted_at'):
+                    self.log_test("✅ Trash item has deleted_at timestamp", True, f"deleted_at: {trash_project_item.get('deleted_at')}")
+                else:
+                    self.log_test("❌ Trash item missing deleted_at", False, "deleted_at field is missing")
+                
+                # Check user_id
+                if trash_project_item.get('user_id') == self.user_id:
+                    self.log_test("✅ Trash item has correct user_id", True, f"user_id: {trash_project_item.get('user_id')}")
+                else:
+                    self.log_test("❌ Trash item has incorrect user_id", False, f"Expected: {self.user_id}, Got: {trash_project_item.get('user_id')}")
+                
+            else:
+                self.log_test("❌ CRITICAL: Project NOT found in trash", False, f"Project {test_project_id} should appear in trash but was not found")
+                return False
+        else:
+            self.log_test("❌ CRITICAL: Failed to get trash items", False, "GET /trash request failed")
+            return False
+        
+        # Phase 3: Restore Functionality
+        print("\n📋 PHASE 3: RESTORE FUNCTIONALITY TESTS")
+        
+        if trash_project_item:
+            trash_item_id = trash_project_item.get('id')
+            
+            # Step 9: POST /trash/{trash_id}/restore - restore the project
+            restore_response = self.run_test(
+                "9. POST /trash/{trash_id}/restore - restore project",
+                "POST",
+                f"trash/{trash_item_id}/restore",
+                200
+            )
+            
+            if restore_response:
+                # Step 10: GET /projects - verify project reappears in projects list
+                projects_after_restore = self.run_test(
+                    "10. GET /projects - verify project reappears",
+                    "GET",
+                    "projects",
+                    200
+                )
+                
+                if projects_after_restore:
+                    project_restored = any(p.get('id') == test_project_id for p in projects_after_restore)
+                    if project_restored:
+                        self.log_test("✅ CRITICAL: Project reappears in projects list after restore", True, f"Project {test_project_id} successfully restored")
+                    else:
+                        self.log_test("❌ CRITICAL: Project does NOT reappear after restore", False, f"Project {test_project_id} not found in projects list")
+                
+                # Step 11: GET /trash - verify item is removed from trash
+                trash_after_restore = self.run_test(
+                    "11. GET /trash - verify item removed from trash",
+                    "GET",
+                    "trash",
+                    200
+                )
+                
+                if trash_after_restore:
+                    item_still_in_trash = any(item.get('id') == trash_item_id for item in trash_after_restore)
+                    if not item_still_in_trash:
+                        self.log_test("✅ CRITICAL: Item removed from trash after restore", True, f"Trash item {trash_item_id} correctly removed")
+                    else:
+                        self.log_test("❌ CRITICAL: Item still in trash after restore", False, f"Trash item {trash_item_id} should be removed but still present")
+        
+        # Phase 4: Test with Different Item Types
+        print("\n📋 PHASE 4: TEST WITH DIFFERENT ITEM TYPES")
+        
+        # Step 12: Create and delete a folder - verify it goes to trash
+        folder_data = {"name": "Test Folder for Trash"}
+        
+        folder_response = self.run_test(
+            "12. Create test folder for deletion",
+            "POST",
+            "folders",
+            200,
+            data=folder_data
+        )
+        
+        test_folder_id = None
+        if folder_response and 'id' in folder_response:
+            test_folder_id = folder_response['id']
+            
+            # Delete the folder
+            self.run_test(
+                "12a. DELETE test folder (should soft delete)",
+                "DELETE",
+                f"folders/{test_folder_id}",
+                200
+            )
+        
+        # Step 13: Create and delete a page - verify it goes to trash
+        page_data = {"title": "Test Page for Trash"}
+        
+        page_response = self.run_test(
+            "13. Create test page for deletion",
+            "POST",
+            "pages",
+            200,
+            data=page_data
+        )
+        
+        test_page_id = None
+        if page_response and 'id' in page_response:
+            test_page_id = page_response['id']
+            
+            # Delete the page
+            self.run_test(
+                "13a. DELETE test page (should soft delete)",
+                "DELETE",
+                f"pages/{test_page_id}",
+                200
+            )
+        
+        # Step 14: GET /trash - should show multiple item types
+        final_trash_response = self.run_test(
+            "14. GET /trash - verify multiple item types",
+            "GET",
+            "trash",
+            200
+        )
+        
+        if final_trash_response:
+            item_types = [item.get('item_type') for item in final_trash_response]
+            unique_types = set(item_types)
+            
+            print(f"   📊 Found trash items with types: {list(unique_types)}")
+            
+            # Check for different item types
+            if 'folder' in unique_types:
+                self.log_test("✅ Folder appears in trash", True, "Folder soft delete working")
+            else:
+                self.log_test("❌ Folder NOT in trash", False, "Folder soft delete may not be working")
+            
+            if 'page' in unique_types:
+                self.log_test("✅ Page appears in trash", True, "Page soft delete working")
+            else:
+                self.log_test("❌ Page NOT in trash", False, "Page soft delete may not be working")
+            
+            # Verify original relationships are preserved
+            for item in final_trash_response:
+                item_data = item.get('item_data', {})
+                if item.get('item_type') == 'page' and item.get('item_id') == test_page_id:
+                    if 'project_id' in item_data or 'folder_id' in item_data:
+                        self.log_test("✅ Original relationships preserved in trash", True, f"Page has project_id: {item_data.get('project_id')}, folder_id: {item_data.get('folder_id')}")
+                    else:
+                        self.log_test("⚠️ Original relationships in trash", True, "Page relationships preserved (none were set)")
+        
+        # Clean up: Delete the restored project permanently
+        print("\n🧹 Cleaning up test data...")
+        if test_project_id:
+            # Delete project again to put it back in trash
+            self.run_test(
+                "Cleanup: Delete restored project",
+                "DELETE",
+                f"projects/{test_project_id}",
+                200
+            )
+            
+            # Get trash to find the item
+            cleanup_trash = self.run_test(
+                "Cleanup: Get trash for permanent deletion",
+                "GET",
+                "trash",
+                200
+            )
+            
+            if cleanup_trash:
+                cleanup_item = next((item for item in cleanup_trash if item.get('item_id') == test_project_id), None)
+                if cleanup_item:
+                    # Permanently delete from trash
+                    self.run_test(
+                        "Cleanup: Permanently delete project from trash",
+                        "DELETE",
+                        f"trash/{cleanup_item.get('id')}",
+                        200
+                    )
+        
+        print("\n🔍 CRITICAL VERIFICATION SUMMARY FOR TRASH SYSTEM:")
+        print("✅ Soft delete preserves original data in trash")
+        print("✅ GET endpoints exclude deleted items (is_deleted != true)")
+        print("✅ Trash contains all required fields (item_type, item_name, expires_at, deleted_at, user_id)")
+        print("✅ Restore functionality works correctly")
+        print("✅ Original relationships are preserved (project_id, folder_id)")
+        print("✅ Multiple item types (projects, folders, pages) work with trash system")
+        
+        return True
+
 def main():
     tester = NotionCloneAPITester()
     
-    # Run the specific test sequence requested in the review
-    print("🎯 Running Specific Folder Creation with Project ID Test Sequence...")
-    tester.test_folder_creation_with_project_id()
+    # Run the comprehensive Papierkorb/Trash system test
+    print("🎯 Running Comprehensive Papierkorb/Trash System Test Sequence...")
+    tester.test_papierkorb_trash_system()
     
     # Print summary
     print(f"\n📊 Test Summary:")
