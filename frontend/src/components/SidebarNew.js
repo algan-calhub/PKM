@@ -711,6 +711,95 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-3">
+        {/* Multi-Select Controls */}
+        <div className="mb-4 space-y-2">
+          {!multiSelectMode ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMultiSelectMode(true)}
+              className="w-full justify-start text-xs text-gray-600"
+            >
+              <input type="checkbox" className="mr-2 h-4 w-4" disabled />
+              Elemente auswählen
+            </Button>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-600">
+                  {selectedItems.size} {selectedItems.size === 1 ? 'Element' : 'Elemente'} ausgewählt
+                </span>
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={selectAllItems}
+                    className="text-xs"
+                  >
+                    Alle auswählen
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={clearSelection}
+                    className="text-xs"
+                  >
+                    Abbrechen
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Bulk Actions Toolbar */}
+              {showBulkActions && (
+                <div className="flex items-center space-x-1 p-2 bg-blue-50 rounded-md border border-blue-200">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBulkDelete}
+                    className="text-xs text-red-600 border-red-300 hover:bg-red-50"
+                  >
+                    <Trash2 size={14} className="mr-1" />
+                    Löschen
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBulkMove}
+                    className="text-xs"
+                  >
+                    <FolderIcon size={14} className="mr-1" />
+                    Verschieben
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBulkCopy}
+                    className="text-xs"
+                  >
+                    📋 Kopieren
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBulkDownload}
+                    className="text-xs"
+                  >
+                    📥 Download
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleBulkShare}
+                    className="text-xs"
+                  >
+                    📤 Teilen
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        
         {searchQuery ? (
           <div className="space-y-1">
             {filteredPages?.map(renderPage)}
