@@ -573,7 +573,7 @@ async def delete_project(project_id: str, current_user: User = Depends(get_curre
 @api_router.get("/trash", response_model=List[TrashItem])
 async def get_trash(current_user: User = Depends(get_current_user)):
     """Get all items in trash for current user"""
-    trash_items = await db.trash.find({"user_id": current_user.id}).to_list(length=None)
+    trash_items = await db.trash.find({"user_id": current_user.id}, {"_id": 0}).to_list(length=None)
     return [TrashItem(**item) for item in trash_items]
 
 @api_router.post("/trash/{trash_id}/restore")
