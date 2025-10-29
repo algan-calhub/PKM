@@ -1,8 +1,8 @@
 {
-  "timestamp": "2025-10-29T17:05:06.997319",
-  "total_tests": 10,
-  "passed_tests": 8,
-  "success_rate": 80.0,
+  "timestamp": "2025-10-29T17:08:04.067257",
+  "total_tests": 30,
+  "passed_tests": 29,
+  "success_rate": 96.66666666666667,
   "results": [
     {
       "name": "1. Login to get JWT token",
@@ -42,17 +42,117 @@
     {
       "name": "\u2705 CRITICAL: Project no longer appears in GET /projects",
       "success": true,
-      "details": "Project 3551dd41-d461-4500-90cd-b08b051370fa correctly hidden from projects list"
+      "details": "Project 9753aee4-be77-4516-9ea6-af8d3c2c9cf7 correctly hidden from projects list"
     },
     {
       "name": "6. GET /trash - verify project appears in trash",
-      "success": false,
-      "details": "Status: 500, Expected: 200, Response: Internal Server Error"
+      "success": true,
+      "details": "Status: 200"
     },
     {
-      "name": "\u274c CRITICAL: Failed to get trash items",
+      "name": "\u2705 CRITICAL: Project appears in trash",
+      "success": true,
+      "details": "Found project in trash with ID: 126ddf4d-4292-4612-9692-ef30bcad30e4"
+    },
+    {
+      "name": "\u2705 Trash item has correct item_type",
+      "success": true,
+      "details": "item_type: project"
+    },
+    {
+      "name": "\u274c Trash item has incorrect item_name",
       "success": false,
-      "details": "GET /trash request failed"
+      "details": "Expected: 'Test Project for Trash', Got: Neues Projekt"
+    },
+    {
+      "name": "\u2705 Trash item has correct expires_at",
+      "success": true,
+      "details": "Expires in 29 days"
+    },
+    {
+      "name": "\u2705 Trash item has deleted_at timestamp",
+      "success": true,
+      "details": "deleted_at: 2025-10-29T17:08:03.544335+00:00"
+    },
+    {
+      "name": "\u2705 Trash item has correct user_id",
+      "success": true,
+      "details": "user_id: 7ba755e4-327a-482d-96c6-4ba0202b7cb3"
+    },
+    {
+      "name": "9. POST /trash/{trash_id}/restore - restore project",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "10. GET /projects - verify project reappears",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "\u2705 CRITICAL: Project reappears in projects list after restore",
+      "success": true,
+      "details": "Project 9753aee4-be77-4516-9ea6-af8d3c2c9cf7 successfully restored"
+    },
+    {
+      "name": "11. GET /trash - verify item removed from trash",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "12. Create test folder for deletion",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "12a. DELETE test folder (should soft delete)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "13. Create test page for deletion",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "13a. DELETE test page (should soft delete)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "14. GET /trash - verify multiple item types",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "\u2705 Folder appears in trash",
+      "success": true,
+      "details": "Folder soft delete working"
+    },
+    {
+      "name": "\u2705 Page appears in trash",
+      "success": true,
+      "details": "Page soft delete working"
+    },
+    {
+      "name": "\u2705 Original relationships preserved in trash",
+      "success": true,
+      "details": "Page has project_id: None, folder_id: None"
+    },
+    {
+      "name": "Cleanup: Delete restored project",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "Cleanup: Get trash for permanent deletion",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "Cleanup: Permanently delete project from trash",
+      "success": true,
+      "details": "Status: 200"
     }
   ]
 }
