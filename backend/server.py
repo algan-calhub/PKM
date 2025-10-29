@@ -160,6 +160,18 @@ class PageUpdate(BaseModel):
     project_id: Optional[str] = None
     properties: Optional[Dict[str, Any]] = None
 
+class TrashItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    item_id: str  # Original item ID
+    item_type: str  # 'page', 'folder', 'project'
+    item_name: str  # Name for display
+    item_data: Dict[str, Any]  # Full item data for restoration
+    user_id: str
+    deleted_at: str
+    expires_at: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
 class BlockCreate(BaseModel):
     type: str
     content: Dict[str, Any] = Field(default_factory=dict)
