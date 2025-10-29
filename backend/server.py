@@ -547,26 +547,24 @@ async def update_project(
     return Project(**updated_project)
 
 @api_router.delete("/projects/{project_id}")
-async def delete_project(
-    project_id: str,
-    current_user: User = Depends(get_current_user)
-):
-    project = await db.projects.find_one({"id": project_id, "user_id": current_user.id})
-    if not project:
+async def delete_project(project_id: str, current_user: User = Depends(get_current_user)):
+    # Use soft delete instead of hard delete
+    success = await soft_delete_item(db.projects, project_id, "project", current_user.id)
+    if not success:
         raise HTTPException(status_code=404, detail="Project not found")
     
-    # Move pages and folders out of project
-    await db.pages.update_many(
-        {"project_id": project_id, "user_id": current_user.id},
-        {"$set": {"project_id": None}}
-    )
+    # Move folders and pages to root when project is deleted
     await db.folders.update_many(
         {"project_id": project_id, "user_id": current_user.id},
         {"$set": {"project_id": None}}
     )
     
-    await db.projects.delete_one({"id": project_id})
-    return {"message": "Project deleted"}
+    await db.pages.update_many(
+        {"project_id": project_id, "user_id": current_user.id},
+        {"$set": {"project_id": None}}
+    )
+    
+    return {"success": True}
 
 # ==================== Version History Endpoints ====================
 
