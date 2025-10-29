@@ -406,18 +406,20 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   Umbenennen
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onSelect={async (e) => {
-                    e.preventDefault();
-                    if (window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) {
-                      try {
-                        await api.delete(`/projects/${project.id}`);
-                        toast.success('Projekt gelöscht');
-                        await fetchData();
-                      } catch (error) {
-                        console.error('Failed to delete project:', error);
-                        toast.error('Fehler beim Löschen');
+                  onSelect={(e) => {
+                    // Don't prevent default - let menu close naturally
+                    setTimeout(async () => {
+                      if (window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) {
+                        try {
+                          await api.delete(`/projects/${project.id}`);
+                          toast.success('Projekt gelöscht');
+                          await fetchData();
+                        } catch (error) {
+                          console.error('Failed to delete project:', error);
+                          toast.error('Fehler beim Löschen');
+                        }
                       }
-                    }
+                    }, 0);
                   }} 
                   className="text-red-600"
                 >
