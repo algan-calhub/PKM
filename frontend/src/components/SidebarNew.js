@@ -413,20 +413,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   Umbenennen
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onSelect={(e) => {
-                    // Don't prevent default - let menu close naturally
-                    setTimeout(async () => {
-                      if (window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) {
-                        try {
-                          await api.delete(`/projects/${project.id}`);
-                          toast.success('Projekt gelöscht');
-                          await fetchData();
-                        } catch (error) {
-                          console.error('Failed to delete project:', error);
-                          toast.error('Fehler beim Löschen');
-                        }
-                      }
-                    }, 0);
+                  onSelect={() => {
+                    setItemToDelete({ id: project.id, type: 'project', name: project.name });
+                    setDeleteDialogOpen(true);
                   }} 
                   className="text-red-600"
                 >
