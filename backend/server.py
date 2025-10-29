@@ -405,9 +405,7 @@ async def get_folders(current_user: User = Depends(get_current_user)):
 @api_router.put("/folders/{folder_id}", response_model=Folder)
 async def update_folder(
     folder_id: str,
-    name: Optional[str] = None,
-    parent_id: Optional[str] = None,
-    project_id: Optional[str] = None,
+    folder_data: FolderUpdate,
     current_user: User = Depends(get_current_user)
 ):
     folder = await db.folders.find_one({"id": folder_id, "user_id": current_user.id})
@@ -415,12 +413,12 @@ async def update_folder(
         raise HTTPException(status_code=404, detail="Folder not found")
     
     update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
-    if name is not None:
-        update_data["name"] = name
-    if parent_id is not None:
-        update_data["parent_id"] = parent_id
-    if project_id is not None:
-        update_data["project_id"] = project_id
+    if folder_data.name is not None:
+        update_data["name"] = folder_data.name
+    if folder_data.parent_id is not None:
+        update_data["parent_id"] = folder_data.parent_id
+    if folder_data.project_id is not None:
+        update_data["project_id"] = folder_data.project_id
     
     await db.folders.update_one({"id": folder_id}, {"$set": update_data})
     updated_folder = await db.folders.find_one({"id": folder_id})
