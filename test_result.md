@@ -285,9 +285,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "DELETE functionality debugging"
+    - "React 19 Radix UI compatibility fix for dropdown menus"
   stuck_tasks:
-    - "DELETE functionality in frontend"
+    - "DELETE functionality in frontend - Radix UI dropdown menus broken"
   test_all: false
   test_priority: "high_first"
 
