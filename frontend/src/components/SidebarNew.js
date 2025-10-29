@@ -17,12 +17,6 @@ import {
   FolderPlus,
   Edit2,
 } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu';
 
 const SidebarNew = ({ user, onLogout, currentPageId }) => {
   const navigate = useNavigate();
