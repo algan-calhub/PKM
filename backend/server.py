@@ -134,6 +134,8 @@ class PageUpdate(BaseModel):
     title: Optional[str] = None
     icon: Optional[str] = None
     cover: Optional[str] = None
+    folder_id: Optional[str] = None
+    project_id: Optional[str] = None
     properties: Optional[Dict[str, Any]] = None
 
 class BlockCreate(BaseModel):
