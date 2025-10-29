@@ -351,7 +351,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             {isExpanded ? <ChevronDown size={12} className="mr-2 text-gray-500" /> : <ChevronRight size={12} className="mr-2 text-gray-500" />}
             {editingId === project.id ? (
               <input
-                autoFocus
+                ref={editInputRef}
                 value={editingName}
                 onChange={(e) => setEditingName(e.target.value)}
                 onBlur={() => updateName(project.id, 'project', editingName)}
@@ -359,7 +359,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   if (e.key === 'Enter') updateName(project.id, 'project', editingName);
                   if (e.key === 'Escape') setEditingId(null);
                 }}
-                onFocus={(e) => e.target.select()}
                 className="flex-1 bg-transparent outline-none text-xs font-semibold uppercase text-gray-600"
                 onClick={(e) => e.stopPropagation()}
               />
