@@ -90,9 +90,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         project_id: projectId,
       });
       const newPage = response.data;
-      setPages([...pages, newPage]);
       navigate(`/page/${newPage.id}`);
       toast.success('Seite erstellt');
+      await fetchData(); // Re-fetch to ensure UI updates
     } catch (error) {
       console.error('Failed to create page:', error);
       toast.error('Fehler beim Erstellen der Seite');
