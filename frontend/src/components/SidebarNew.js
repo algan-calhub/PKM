@@ -683,7 +683,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         ) : (
           <>
             {/* Projects - displayed normally */}
-            {projects.map(renderProject)}
+            {/* {projects.map(renderProject)} */}
             
             {/* Root Folders */}
             {rootFolders.length > 0 && (
