@@ -53,6 +53,34 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     }
   }, [editingId]);
 
+  const handleDelete = async () => {
+    if (!itemToDelete) return;
+    
+    try {
+      const { id, type } = itemToDelete;
+      
+      if (type === 'project') {
+        await api.delete(`/projects/${id}`);
+        toast.success('Projekt gelöscht');
+      } else if (type === 'folder') {
+        await api.delete(`/folders/${id}`);
+        toast.success('Ordner gelöscht');
+      } else if (type === 'page') {
+        await api.delete(`/pages/${id}`);
+        if (currentPageId === id) navigate('/');
+        toast.success('Seite gelöscht');
+      }
+      
+      await fetchData();
+    } catch (error) {
+      console.error('Failed to delete:', error);
+      toast.error('Fehler beim Löschen');
+    } finally {
+      setDeleteDialogOpen(false);
+      setItemToDelete(null);
+    }
+  };
+
   const fetchData = async () => {
     try {
       const [projectsRes, foldersRes, pagesRes] = await Promise.all([
