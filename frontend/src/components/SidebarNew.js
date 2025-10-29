@@ -105,8 +105,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     try {
       await api.delete(`/projects/${projectId}`);
       toast.success('Projekt gelöscht');
-      // Force page reload to ensure UI updates
-      window.location.reload();
+      await fetchData(); // Re-fetch instead of reload
     } catch (error) {
       console.error('Failed to delete project:', error);
       toast.error('Fehler beim Löschen');
