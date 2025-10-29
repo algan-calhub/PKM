@@ -296,13 +296,23 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       } ${multiSelectMode && selectedItems.has(`page-${page.id}`) ? 'bg-blue-100' : ''}`}
     >
       <div className="flex items-center flex-1 min-w-0">
+        {/* Multi-select checkbox */}
         {multiSelectMode && (
           <input
             type="checkbox"
             checked={selectedItems.has(`page-${page.id}`)}
-            onChange={() => {}}
-            className="mr-2 h-4 w-4"
-            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => {
+              e.stopPropagation();
+              const newSelected = new Set(selectedItems);
+              const key = `page-${page.id}`;
+              if (newSelected.has(key)) {
+                newSelected.delete(key);
+              } else {
+                newSelected.add(key);
+              }
+              setSelectedItems(newSelected);
+            }}
+            className="mr-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
           />
         )}
         <FileText size={14} className="mr-2 flex-shrink-0" />
