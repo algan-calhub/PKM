@@ -314,26 +314,12 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           onDrop={() => handleDrop(folder.id, 'folder')}
           className="group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100"
         >
-          <div className="flex items-center flex-1">
-            {/* Multi-select checkbox */}
-            {multiSelectMode && (
-              <input
-                type="checkbox"
-                checked={isItemSelected(folder.id, 'folder')}
-                onChange={(e) => {
-                  e.stopPropagation();
-                  toggleItemSelection(folder.id, 'folder');
-                }}
-                className="mr-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-            )}
-            
-            <div 
-              className="flex items-center flex-1"
-              onClick={() => setExpandedFolders({ ...expandedFolders, [folder.id]: !isExpanded })}
-            >
-              {isExpanded ? <ChevronDown size={14} className="mr-1" /> : <ChevronRight size={14} className="mr-1" />}
-              <FolderIcon size={14} className="mr-2 text-yellow-600" />
+          <div
+            className="flex items-center flex-1"
+            onClick={() => setExpandedFolders({ ...expandedFolders, [folder.id]: !isExpanded })}
+          >
+            {isExpanded ? <ChevronDown size={14} className="mr-1" /> : <ChevronRight size={14} className="mr-1" />}
+            <FolderIcon size={14} className="mr-2 text-yellow-600" />
             {editingId === folder.id ? (
               <input
                 ref={editInputRef}
