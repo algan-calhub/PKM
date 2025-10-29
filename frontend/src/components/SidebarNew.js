@@ -109,6 +109,58 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     }
   };
 
+  const handleBulkDelete = async () => {
+    if (selectedItems.size === 0) return;
+    
+    const selectedData = [];
+    selectedItems.forEach(key => {
+      const [type, id] = key.split('-');
+      let item;
+      
+      if (type === 'project') {
+        item = projects.find(p => p.id === id);
+        if (item) selectedData.push({ ...item, type: 'project' });
+      } else if (type === 'folder') {
+        item = folders.find(f => f.id === id);
+        if (item) selectedData.push({ ...item, type: 'folder' });
+      } else if (type === 'page') {
+        item = pages.find(p => p.id === id);
+        if (item) selectedData.push({ ...item, type: 'page' });
+      }
+    });
+    
+    const itemNames = selectedData.map(item => 
+      item.name || item.title || 'Unbenannt'
+    ).slice(0, 3).join(', ');
+    const displayText = selectedData.length > 3 
+      ? `${itemNames} und ${selectedData.length - 3} weitere` 
+      : itemNames;
+    
+    if (!window.confirm(`${selectedData.length} Elemente löschen: ${displayText}?`)) {
+      return;
+    }
+    
+    try {
+      for (const item of selectedData) {
+        if (item.type === 'project') {
+          await api.delete(`/projects/${item.id}`);
+        } else if (item.type === 'folder') {
+          await api.delete(`/folders/${item.id}`);
+        } else if (item.type === 'page') {
+          await api.delete(`/pages/${item.id}`);
+        }
+      }
+      
+      toast.success(`${selectedData.length} Elemente wurden gelöscht`);
+      setSelectedItems(new Set());
+      setMultiSelectMode(false);
+      await fetchData();
+    } catch (error) {
+      console.error('Bulk delete failed:', error);
+      toast.error('Fehler beim Löschen der Elemente');
+    }
+  };
+
   const fetchData = async () => {
     try {
       const [projectsRes, foldersRes, pagesRes] = await Promise.all([
