@@ -519,7 +519,7 @@ async def create_project(
 
 @api_router.get("/projects", response_model=List[Project])
 async def get_projects(current_user: User = Depends(get_current_user)):
-    projects = await db.projects.find({"user_id": current_user.id}).to_list(length=None)
+    projects = await db.projects.find({"user_id": current_user.id, "is_deleted": {"$ne": True}}).to_list(length=None)
     return [Project(**project) for project in projects]
 
 @api_router.put("/projects/{project_id}", response_model=Project)
