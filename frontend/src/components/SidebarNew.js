@@ -432,9 +432,10 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 className="flex-1 bg-transparent outline-none text-sm"
                 onClick={(e) => e.stopPropagation()}
               />
-            ) : (
-              <span className="truncate text-sm font-medium">{folder.name}</span>
-            )}
+              ) : (
+                <span className="truncate text-sm font-medium">{folder.name}</span>
+              )}
+            </div>
           </div>
           <div className="relative">
             <button 
