@@ -95,6 +95,21 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     }
   };
 
+  const isItemSelected = (id, type) => {
+    return selectedItems.some(item => item.id === id && item.type === type);
+  };
+
+  const toggleItemSelection = (id, type) => {
+    setSelectedItems(prev => {
+      const isSelected = prev.some(item => item.id === id && item.type === type);
+      if (isSelected) {
+        return prev.filter(item => !(item.id === id && item.type === type));
+      } else {
+        return [...prev, { id, type }];
+      }
+    });
+  };
+
   const createProject = async () => {
     try {
       const response = await api.post('/projects', { name: 'Neues Projekt' });
