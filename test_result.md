@@ -166,6 +166,21 @@ backend:
         comment: "COMPREHENSIVE TESTING COMPLETED - ALL CRITICAL VERIFICATIONS PASSED: ✅ POST /pages accepts project_id in request body and stores it correctly. ✅ POST /pages accepts folder_id in request body and stores it correctly. ✅ GET /pages/{id} returns project_id in response when set. ✅ GET /pages/{id} returns folder_id in response when set. ✅ GET /pages returns all pages with their project_id and folder_id fields intact. ✅ Data is actually persisted in MongoDB (verified through multiple GET operations). ✅ Pages can be created with both project_id and folder_id simultaneously. ✅ PATCH operations work to move pages between projects. Test sequence completed with 95.2% success rate (20/21 tests passed). The one minor failure was related to folder creation not supporting project_id parameter, which is a separate backend limitation not related to page functionality."
 
 frontend:
+  - task: "Sidebar UI updates after CRUD operations"
+    implemented: true
+    working: "needs_testing"
+    file: "frontend/src/components/SidebarNew.js"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "User reported that delete/move operations in sidebar are not reliably triggering UI updates despite window.location.reload() being present. Pages and folders not showing in correct projects/folders after create/move operations."
+      - working: "needs_testing"
+        agent: "main"
+        comment: "FIXED: Replaced all window.location.reload() calls with await fetchData() for consistent state management. Problem was that window.location.reload() caused race conditions and inconsistent behavior. Now all CRUD operations (create, delete, move, rename) use fetchData() to re-fetch fresh data from backend and properly update React state. This should resolve the UI update issues. Changes made: createProject(), createFolder(), createPage(), deleteProject(), deleteFolder(), deletePage(), handleDrop(), and all move dialog handlers now use fetchData() instead of reload."
+
   - task: "Calendar View - Month/Week/Day views"
     implemented: true
     working: true
