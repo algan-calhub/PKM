@@ -59,9 +59,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
 
   const createProject = async () => {
     try {
-      const response = await api.post('/projects', { name: 'Neues Projekt' });
-      setProjects([...projects, response.data]);
+      await api.post('/projects', { name: 'Neues Projekt' });
       toast.success('Projekt erstellt');
+      await fetchData(); // Re-fetch to ensure UI updates
     } catch (error) {
       console.error('Failed to create project:', error);
       toast.error('Fehler beim Erstellen');
