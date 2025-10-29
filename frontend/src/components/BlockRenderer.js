@@ -91,6 +91,16 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
     // Normal Enter allows line break within the block (default textarea behavior)
   };
 
+  const handleBlur = () => {
+    // Auto-delete empty blocks when user clicks away
+    if (content.trim() === '' && index > 0) {
+      onDelete(block.id);
+    } else {
+      // Save content
+      onUpdate(block.id, { content: { ...block.content, text: content } });
+    }
+  };
+
   const handleCommandSelect = (type) => {
     setShowCommandMenu(false);
     setContent('');
