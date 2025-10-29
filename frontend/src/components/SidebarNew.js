@@ -37,6 +37,8 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   const [editingName, setEditingName] = useState('');
   const [moveDialogOpen, setMoveDialogOpen] = useState(false);
   const [itemToMove, setItemToMove] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState(null);
   const editInputRef = useRef(null);
 
   useEffect(() => {
