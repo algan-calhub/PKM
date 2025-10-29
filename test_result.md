@@ -180,9 +180,9 @@ backend:
 frontend:
   - task: "Sidebar UI updates after CRUD operations"
     implemented: true
-    working: true
+    working: false
     file: "frontend/src/components/SidebarNew.js"
-    stuck_count: 2
+    stuck_count: 3
     priority: "high"
     needs_retesting: false
     status_history:
@@ -198,6 +198,9 @@ frontend:
       - working: true
         agent: "testing"
         comment: "COMPREHENSIVE TESTING COMPLETED - MAJOR SUCCESS! ✅ RENAME FUNCTIONALITY: Fully working - 'Umbenennen' option appears in dropdown menus, input field appears immediately with text focused/selected, can type immediately without additional clicks, 'Umbenannt' toast messages appear, UI updates correctly. ✅ CREATE + IMMEDIATE RENAME: Perfect implementation - when creating new folders via 'Neuer Ordner' button, input field appears immediately in edit mode with text selected and focused, users can type new name immediately, Enter key saves changes, folders appear with new names in sidebar (verified 'Mein Ordner' creation). ✅ UI UPDATES: Sidebar updates correctly after all operations, fetchData() implementation working properly. ❌ DELETE FUNCTIONALITY: Still has issues - while 'Löschen' options appear in menus and can be clicked, no DELETE API requests are made to backend (0 detected), no confirmation dialogs appear, no toast messages shown. The delete handlers may have JavaScript errors or the window.confirm() calls are not working properly in the browser environment. However, RENAME and CREATE operations are working perfectly."
+      - working: false
+        agent: "testing"
+        comment: "FINAL COMPREHENSIVE DELETE TESTING - ROOT CAUSE IDENTIFIED: ✅ AUTHENTICATION & NAVIGATION: Login successful, sidebar renders correctly, 13 'NEUES PROJEKT' items visible. ✅ DELETE DIALOG IMPLEMENTATION: Confirmed React confirmation dialog is properly implemented with correct title 'Projekt löschen?', content text 'Ordner und Seiten werden zur Root-Ebene verschoben', and 'Abbrechen'/'Löschen' buttons. ❌ CRITICAL ISSUE - RADIX UI DROPDOWN MENUS BROKEN: Radix UI dropdown components are not working due to React 19 compatibility issues. Analysis shows: radixTriggers: 0, hasRadixCSS: False, dropdownMenus: 0. The 3-dot menu buttons are present and clickable, but Radix UI DropdownMenuContent components fail to render. This prevents users from accessing the 'Löschen' option to trigger the delete confirmation dialog. The delete functionality backend and dialog implementation are correct - the issue is specifically that React 19 breaks Radix UI dropdown menu rendering, making the delete option inaccessible to users."
 
   - task: "Calendar View - Month/Week/Day views"
     implemented: true
