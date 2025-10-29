@@ -485,29 +485,19 @@ async def update_folder(
     return Folder(**updated_folder)
 
 @api_router.delete("/folders/{folder_id}")
-async def delete_folder(
-    folder_id: str,
-    current_user: User = Depends(get_current_user)
-):
-    # Check if folder exists
-    folder = await db.folders.find_one({"id": folder_id, "user_id": current_user.id})
-    if not folder:
+async def delete_folder(folder_id: str, current_user: User = Depends(get_current_user)):
+    # Use soft delete instead of hard delete
+    success = await soft_delete_item(db.folders, folder_id, "folder", current_user.id)
+    if not success:
         raise HTTPException(status_code=404, detail="Folder not found")
     
-    # Move pages out of folder to root
+    # Move pages in this folder to root
     await db.pages.update_many(
         {"folder_id": folder_id, "user_id": current_user.id},
         {"$set": {"folder_id": None}}
     )
     
-    # Move child folders to parent
-    await db.folders.update_many(
-        {"parent_id": folder_id, "user_id": current_user.id},
-        {"$set": {"parent_id": folder.get("parent_id")}}
-    )
-    
-    await db.folders.delete_one({"id": folder_id})
-    return {"message": "Folder deleted"}
+    return {"success": True}
 
 # ==================== Project Endpoints ====================
 
