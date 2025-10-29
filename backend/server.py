@@ -353,15 +353,10 @@ async def update_page(page_id: str, page_data: PageUpdate, current_user: User = 
 
 @api_router.delete("/pages/{page_id}")
 async def delete_page(page_id: str, current_user: User = Depends(get_current_user)):
-    page = await db.pages.find_one({"id": page_id, "user_id": current_user.id})
-    if not page:
+    # Use soft delete instead of hard delete
+    success = await soft_delete_item(db.pages, page_id, "page", current_user.id)
+    if not success:
         raise HTTPException(status_code=404, detail="Page not found")
-    
-    # Delete all blocks in the page
-    await db.blocks.delete_many({"id": {"$in": page.get("blocks", [])}})
-    
-    # Delete the page
-    await db.pages.delete_one({"id": page_id})
     
     return {"success": True}
 
