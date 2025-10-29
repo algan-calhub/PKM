@@ -153,6 +153,18 @@ backend:
         agent: "testing"
         comment: "Authentication with testuser/testpass123 credentials working correctly. Login endpoint returns valid JWT token that can be used for authenticated requests."
 
+  - task: "Papierkorb/Trash system with soft delete functionality"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "COMPREHENSIVE PAPIERKORB/TRASH SYSTEM TESTING COMPLETED - ALL CRITICAL VERIFICATIONS PASSED (100% SUCCESS RATE): ✅ PHASE 1 - SOFT DELETE TESTS: Projects, folders, and pages are soft deleted (not permanently removed), items no longer appear in GET endpoints after deletion, original data preserved in trash collection. ✅ PHASE 2 - TRASH MANAGEMENT TESTS: GET /trash endpoint working correctly, trash items contain all required fields (item_type, item_name, expires_at ~30 days, deleted_at timestamp, correct user_id), trash structure verified for all item types. ✅ PHASE 3 - RESTORE FUNCTIONALITY: POST /trash/{trash_id}/restore successfully restores items, restored items reappear in original collections (projects/folders/pages), items properly removed from trash after restoration. ✅ PHASE 4 - MULTIPLE ITEM TYPES: All item types (projects, folders, pages) work correctly with trash system, original relationships preserved (project_id, folder_id), soft delete functionality consistent across all endpoints. ✅ CRITICAL VERIFICATION POINTS: Soft delete preserves original data in trash, GET endpoints exclude deleted items (is_deleted != true), trash contains all required fields, restore functionality works correctly, original relationships preserved. Fixed ObjectId serialization issue in trash endpoint by excluding _id fields. Test sequence completed with 31/31 tests passed (100% success rate)."
+
   - task: "Pages project_id and folder_id storage and retrieval"
     implemented: true
     working: true
