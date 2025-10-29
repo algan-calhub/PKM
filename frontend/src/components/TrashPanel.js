@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { 
   Trash2, 
-  RestoreIcon, 
+  ArchiveRestore, 
   Clock, 
   FileText, 
   FolderIcon, 
