@@ -280,7 +280,8 @@ metadata:
 test_plan:
   current_focus:
     - "Sidebar UI updates after CRUD operations"
-  stuck_tasks: []
+  stuck_tasks:
+    - "Sidebar UI updates after CRUD operations"
   test_all: false
   test_priority: "high_first"
 
