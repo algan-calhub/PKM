@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test DELETE operations for pages, folders, and projects to verify they work correctly."
+user_problem_statement: "Test the backend API to verify that pages are correctly storing and retrieving project_id and folder_id fields."
 
 backend:
   - task: "DELETE /pages/{id} endpoint"
