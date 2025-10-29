@@ -529,21 +529,19 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     );
   };
 
-  const renderProject = (project) => {
+  function renderProject(project) {
     const projectFolders = folders.filter((f) => f.project_id === project.id);
     const projectPages = pages.filter((p) => p.project_id === project.id && !p.folder_id);
     const isExpanded = expandedProjects[project.id];
 
     return (
       <div key={project.id} className="mb-4">
-        {/* Project Header - LIKE "SEITEN" (grey section header) */}
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => handleDrop(project.id, 'project')}
           className="flex items-center justify-between mb-2 px-3"
         >
           <div className="flex items-center flex-1">
-            {/* Multi-select checkbox */}
             {multiSelectMode && (
               <input
                 type="checkbox"
@@ -647,7 +645,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           </div>
         </div>
 
-        {/* Project Content */}
         {isExpanded && (
           <div className="space-y-1">
             {projectFolders.map(renderFolder)}
@@ -656,7 +653,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         )}
       </div>
     );
-  };
+  }
 
   // Root items (no project/folder)
   const rootFolders = folders.filter((f) => !f.project_id);
