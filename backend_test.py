@@ -1192,8 +1192,8 @@ def main():
     tester = NotionCloneAPITester()
     
     # Run the specific test sequence requested in the review
-    print("🎯 Running Specific Pages Project ID and Folder ID Test Sequence...")
-    tester.test_pages_project_folder_id_storage_retrieval()
+    print("🎯 Running Specific Folder Creation with Project ID Test Sequence...")
+    tester.test_folder_creation_with_project_id()
     
     # Print summary
     print(f"\n📊 Test Summary:")
