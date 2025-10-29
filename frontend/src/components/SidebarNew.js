@@ -248,21 +248,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             Verschieben
           </DropdownMenuItem>
           <DropdownMenuItem
-            onSelect={(e) => {
-              // Don't prevent default - let menu close naturally
-              setTimeout(async () => {
-                if (window.confirm('Seite wirklich löschen?')) {
-                  try {
-                    await api.delete(`/pages/${page.id}`);
-                    if (currentPageId === page.id) navigate('/');
-                    toast.success('Seite gelöscht');
-                    await fetchData();
-                  } catch (error) {
-                    console.error('Failed to delete page:', error);
-                    toast.error('Fehler beim Löschen');
-                  }
-                }
-              }, 0);
+            onSelect={() => {
+              setItemToDelete({ id: page.id, type: 'page', name: page.title });
+              setDeleteDialogOpen(true);
             }} 
             className="text-red-600"
           >
