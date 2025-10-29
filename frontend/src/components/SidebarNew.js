@@ -327,49 +327,68 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               <span className="text-sm font-medium">{folder.name}</span>
             )}
           </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded">
-                <MoreHorizontal size={14} />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); createPage(folder.id); }}>
-                <Plus size={14} className="mr-2" />
-                Seite hinzufügen
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingId(folder.id);
-                  setEditingName(folder.name);
-                }}
-              >
-                <Edit2 size={14} className="mr-2" />
-                Umbenennen
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setItemToMove({ ...folder, type: 'folder' });
-                  setMoveDialogOpen(true);
-                }}
-              >
-                <FolderIcon size={14} className="mr-2" />
-                Verschieben
-              </DropdownMenuItem>
-              <DropdownMenuItem 
-                onSelect={() => {
-                  setItemToDelete({ id: folder.id, type: 'folder', name: folder.name });
-                  setDeleteDialogOpen(true);
-                }} 
-                className="text-red-600"
-              >
-                <Trash2 size={14} className="mr-2" />
-                Löschen
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="relative">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenDropdown(openDropdown === `folder-${folder.id}` ? null : `folder-${folder.id}`);
+              }}
+              className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded"
+            >
+              <MoreHorizontal size={14} />
+            </button>
+            {openDropdown === `folder-${folder.id}` && (
+              <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenDropdown(null);
+                    createPage(folder.id);
+                  }}
+                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
+                >
+                  <Plus size={14} className="mr-2" />
+                  Seite hinzufügen
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenDropdown(null);
+                    setEditingId(folder.id);
+                    setEditingName(folder.name);
+                  }}
+                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
+                >
+                  <Edit2 size={14} className="mr-2" />
+                  Umbenennen
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenDropdown(null);
+                    setItemToMove({ ...folder, type: 'folder' });
+                    setMoveDialogOpen(true);
+                  }}
+                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
+                >
+                  <FolderIcon size={14} className="mr-2" />
+                  Verschieben
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenDropdown(null);
+                    setItemToDelete({ id: folder.id, type: 'folder', name: folder.name });
+                    setDeleteDialogOpen(true);
+                  }}
+                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center text-red-600"
+                >
+                  <Trash2 size={14} className="mr-2" />
+                  Löschen
+                </button>
+              </div>
+            )}
+          </div>
         </div>
         {isExpanded && (
           <div className="ml-4">
