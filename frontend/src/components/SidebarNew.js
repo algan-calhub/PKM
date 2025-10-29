@@ -195,12 +195,35 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       key={page.id}
       draggable
       onDragStart={() => handleDragStart(page, 'page')}
-      onClick={() => navigate(`/page/${page.id}`)}
+      onClick={(e) => {
+        if (multiSelectMode) {
+          e.preventDefault();
+          const newSelected = new Set(selectedItems);
+          const itemKey = `page-${page.id}`;
+          if (newSelected.has(itemKey)) {
+            newSelected.delete(itemKey);
+          } else {
+            newSelected.add(itemKey);
+          }
+          setSelectedItems(newSelected);
+        } else {
+          navigate(`/page/${page.id}`);
+        }
+      }}
       className={`group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100 ${
         currentPageId === page.id ? 'bg-blue-50 text-blue-700' : 'text-gray-700'
-      }`}
+      } ${multiSelectMode && selectedItems.has(`page-${page.id}`) ? 'bg-blue-100' : ''}`}
     >
       <div className="flex items-center flex-1 min-w-0">
+        {multiSelectMode && (
+          <input
+            type="checkbox"
+            checked={selectedItems.has(`page-${page.id}`)}
+            onChange={() => {}}
+            className="mr-2 h-4 w-4"
+            onClick={(e) => e.stopPropagation()}
+          />
+        )}
         <FileText size={14} className="mr-2 flex-shrink-0" />
         {editingId === page.id ? (
           <input
