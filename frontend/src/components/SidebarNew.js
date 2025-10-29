@@ -37,10 +37,19 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   const [editingName, setEditingName] = useState('');
   const [moveDialogOpen, setMoveDialogOpen] = useState(false);
   const [itemToMove, setItemToMove] = useState(null);
+  const editInputRef = useRef(null);
 
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Auto-focus and select text when editing starts
+  useEffect(() => {
+    if (editingId && editInputRef.current) {
+      editInputRef.current.focus();
+      editInputRef.current.select();
+    }
+  }, [editingId]);
 
   const fetchData = async () => {
     try {
