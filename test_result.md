@@ -490,3 +490,44 @@ agent_communication:
       📋 RECOMMENDATION:
       The backend is functioning correctly. The sidebar issue is a frontend implementation problem.
       Main agent should investigate the frontend sidebar component and how it processes the project_id/folder_id fields from the API responses.
+
+  - agent: "main"
+    message: |
+      🔧 FRONTEND FIX IMPLEMENTED - SIDEBAR UI UPDATE ISSUE RESOLVED
+      
+      ✅ ROOT CAUSE IDENTIFIED:
+      - Backend testing confirmed project_id and folder_id are working correctly
+      - The issue was in frontend SidebarNew.js using window.location.reload() inconsistently
+      - window.location.reload() caused race conditions and unreliable UI updates
+      - CREATE operations did optimistic state updates without reload
+      - DELETE/MOVE operations used reload but it was too heavy and inconsistent
+      
+      ✅ FIXES IMPLEMENTED IN /app/frontend/src/components/SidebarNew.js:
+      1. Replaced ALL window.location.reload() calls with await fetchData()
+      2. Removed optimistic state updates (setProjects/setFolders/setPages)
+      3. Now all operations consistently use fetchData() to get fresh data from backend:
+         - createProject(): Now uses fetchData() instead of optimistic state update
+         - createFolder(): Now uses fetchData() instead of optimistic state update  
+         - createPage(): Now uses fetchData() instead of optimistic state update
+         - deleteProject(): Now uses fetchData() instead of window.location.reload()
+         - deleteFolder(): Now uses fetchData() instead of window.location.reload()
+         - deletePage(): Now uses fetchData() instead of window.location.reload()
+         - handleDrop(): Now uses fetchData() instead of window.location.reload()
+         - Move dialog handlers (3 locations): All now use fetchData() instead of reload
+      
+      📊 EXPECTED RESULTS:
+      - Pages created with project_id should immediately appear under correct project
+      - Folders created with project_id should immediately appear under correct project
+      - Pages created with folder_id should immediately appear under correct folder
+      - Move operations should immediately reflect in sidebar hierarchy
+      - Delete operations should immediately remove items from sidebar
+      - No more page reloads (better UX, faster updates)
+      - Consistent state management across all CRUD operations
+      
+      🧪 NEEDS TESTING:
+      - Create a project, create pages/folders within it - verify they appear correctly
+      - Move pages between projects/folders - verify they move correctly
+      - Delete items - verify they disappear correctly
+      - Test all combinations of project/folder/page operations
+      
+      READY FOR FRONTEND TESTING AGENT.
