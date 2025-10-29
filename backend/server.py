@@ -385,15 +385,13 @@ async def get_page_blocks(page_id: str, current_user: User = Depends(get_current
 
 @api_router.post("/folders", response_model=Folder)
 async def create_folder(
-    name: str = "Neuer Ordner",
-    parent_id: Optional[str] = None,
-    project_id: Optional[str] = None,
+    folder_data: FolderCreate,
     current_user: User = Depends(get_current_user)
 ):
     folder = Folder(
-        name=name,
-        parent_id=parent_id,
-        project_id=project_id,
+        name=folder_data.name,
+        parent_id=folder_data.parent_id,
+        project_id=folder_data.project_id,
         user_id=current_user.id
     )
     await db.folders.insert_one(folder.model_dump())
