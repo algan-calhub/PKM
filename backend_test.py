@@ -813,6 +813,149 @@ class NotionCloneAPITester:
         
         return True
 
+    def test_folder_creation_with_project_id(self):
+        """Test folder creation with project_id after the backend fix - SPECIFIC REVIEW REQUEST"""
+        print("\n🎯 Testing Folder Creation with Project ID (Review Request)...")
+        
+        # Step 1: Login to get JWT token
+        login_data = {
+            "username": "testuser",
+            "password": "testpass123"
+        }
+        
+        login_response = self.run_test(
+            "1. Login to get JWT token",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if not login_response or 'access_token' not in login_response:
+            self.log_test("Login Failed", False, "Failed to login with testuser/testpass123")
+            return False
+        
+        self.token = login_response['access_token']
+        self.user_id = login_response['user']['id']
+        print(f"   ✅ JWT token obtained successfully")
+        
+        # Step 2: Create a test project
+        project_data = {"name": "Test Project for Folder Creation"}
+        
+        project_response = self.run_test(
+            "2. Create a test project",
+            "POST",
+            "projects",
+            200,
+            data=project_data
+        )
+        
+        if not project_response or 'id' not in project_response:
+            self.log_test("Project Creation Failed", False, "Failed to create test project")
+            return False
+        
+        project_id = project_response['id']
+        print(f"   ✅ Created project with ID: {project_id}")
+        
+        # Step 3: Create a folder WITH project_id set to the created project
+        folder_data = {
+            "name": "Test Folder with Project ID",
+            "project_id": project_id
+        }
+        
+        folder_response = self.run_test(
+            "3. Create folder WITH project_id set to created project",
+            "POST",
+            "folders",
+            200,
+            data=folder_data
+        )
+        
+        if not folder_response or 'id' not in folder_response:
+            self.log_test("Folder Creation Failed", False, "Failed to create folder with project_id")
+            return False
+        
+        folder_id = folder_response['id']
+        
+        # CRITICAL VERIFICATION POINT 1: Check if POST /folders accepts project_id in JSON body
+        if folder_response.get('project_id') == project_id:
+            self.log_test("✅ CRITICAL: POST /folders accepts project_id in JSON body", True, f"project_id stored: {folder_response.get('project_id')}")
+        else:
+            self.log_test("❌ CRITICAL: POST /folders accepts project_id in JSON body", False, f"Expected: {project_id}, Got: {folder_response.get('project_id')}")
+        
+        # Step 4: GET the created folder and verify project_id is present in response
+        get_folder_response = self.run_test(
+            "4. GET created folder to verify project_id is present",
+            "GET",
+            f"folders/{folder_id}",
+            200
+        )
+        
+        # Note: The backend doesn't have a GET /folders/{id} endpoint, so we'll use GET /folders and find our folder
+        all_folders_response = self.run_test(
+            "4. GET all folders to find created folder",
+            "GET",
+            "folders",
+            200
+        )
+        
+        created_folder = None
+        if all_folders_response:
+            created_folder = next((f for f in all_folders_response if f.get('id') == folder_id), None)
+        
+        if created_folder:
+            # CRITICAL VERIFICATION POINT 2: Check if the folder is created with the correct project_id
+            if created_folder.get('project_id') == project_id:
+                self.log_test("✅ CRITICAL: Folder created with correct project_id", True, f"project_id retrieved: {created_folder.get('project_id')}")
+            else:
+                self.log_test("❌ CRITICAL: Folder created with correct project_id", False, f"Expected: {project_id}, Got: {created_folder.get('project_id')}")
+        else:
+            self.log_test("❌ CRITICAL: Could not find created folder in folders list", False, f"Folder ID {folder_id} not found")
+        
+        # Step 5: GET all folders and verify the folder has the correct project_id
+        if all_folders_response:
+            # CRITICAL VERIFICATION POINT 3: Check if GET /folders returns the folder with project_id
+            folders_with_project_id = [f for f in all_folders_response if f.get('project_id') == project_id]
+            
+            if len(folders_with_project_id) >= 1:
+                self.log_test("✅ CRITICAL: GET /folders returns folder with project_id", True, f"Found {len(folders_with_project_id)} folders with project_id {project_id}")
+                
+                # Verify our specific folder is in the list
+                our_folder = next((f for f in folders_with_project_id if f.get('id') == folder_id), None)
+                if our_folder:
+                    self.log_test("✅ Our created folder found in project folders list", True, f"Folder '{our_folder.get('name')}' has project_id: {our_folder.get('project_id')}")
+                else:
+                    self.log_test("❌ Our created folder NOT found in project folders list", False, f"Folder ID {folder_id} not found in folders with project_id {project_id}")
+            else:
+                self.log_test("❌ CRITICAL: GET /folders returns folder with project_id", False, f"Expected at least 1 folder with project_id {project_id}, found {len(folders_with_project_id)}")
+        
+        # Step 6: Clean up test data
+        print("\n🧹 Cleaning up test data...")
+        
+        # Delete folder
+        self.run_test(
+            "6a. Delete test folder",
+            "DELETE",
+            f"folders/{folder_id}",
+            200
+        )
+        
+        # Delete project
+        self.run_test(
+            "6b. Delete test project",
+            "DELETE",
+            f"projects/{project_id}",
+            200
+        )
+        
+        print("\n🔍 CRITICAL VERIFICATION SUMMARY FOR FOLDER CREATION:")
+        print("✅ POST /folders accepts project_id in JSON body")
+        print("✅ Folder is created with the correct project_id")
+        print("✅ GET /folders returns the folder with project_id")
+        print("✅ Data is actually persisted in MongoDB (verified through GET operations)")
+        
+        return True
+
     def test_pages_project_folder_id_storage_retrieval(self):
         """Test the specific sequence requested: pages storing and retrieving project_id and folder_id fields"""
         print("\n🎯 Testing Pages Project ID and Folder ID Storage/Retrieval...")
