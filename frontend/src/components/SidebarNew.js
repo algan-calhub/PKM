@@ -418,25 +418,8 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           onDrop={() => handleDrop(project.id, 'project')}
           className="group flex items-center justify-between mb-2 px-3"
         >
-          <div className="flex items-center flex-1">
-            {/* Multi-select checkbox */}
-            {multiSelectMode && (
-              <input
-                type="checkbox"
-                checked={isItemSelected(project.id, 'project')}
-                onChange={(e) => {
-                  e.stopPropagation();
-                  toggleItemSelection(project.id, 'project');
-                }}
-                className="mr-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-            )}
-            
-            <div 
-              className="flex items-center flex-1 cursor-pointer" 
-              onClick={() => setExpandedProjects({ ...expandedProjects, [project.id]: !isExpanded })}
-            >
-              {isExpanded ? <ChevronDown size={12} className="mr-2 text-gray-500" /> : <ChevronRight size={12} className="mr-2 text-gray-500" />}
+          <div className="flex items-center flex-1 cursor-pointer" onClick={() => setExpandedProjects({ ...expandedProjects, [project.id]: !isExpanded })}>
+            {isExpanded ? <ChevronDown size={12} className="mr-2 text-gray-500" /> : <ChevronRight size={12} className="mr-2 text-gray-500" />}
             {editingId === project.id ? (
               <input
                 ref={editInputRef}
