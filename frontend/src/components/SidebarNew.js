@@ -410,10 +410,18 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   <Edit2 size={14} className="mr-2" />
                   Umbenennen
                 </DropdownMenuItem>
-                <DropdownMenuItem 
-                  onClick={(e) => {
+                <DropdownMenuItem
+                  onClick={async (e) => {
                     e.stopPropagation();
-                    deleteProject(project.id, e);
+                    if (!window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) return;
+                    try {
+                      await api.delete(`/projects/${project.id}`);
+                      toast.success('Projekt gelöscht');
+                      await fetchData();
+                    } catch (error) {
+                      console.error('Failed to delete project:', error);
+                      toast.error('Fehler beim Löschen');
+                    }
                   }} 
                   className="text-red-600"
                 >
