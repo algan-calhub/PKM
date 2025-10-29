@@ -454,7 +454,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (
-              <span className="text-sm font-medium">{folder.name}</span>
+              <span className="truncate text-sm font-medium">{folder.name}</span>
             )}
           </div>
           <div className="relative">
