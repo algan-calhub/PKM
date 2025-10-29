@@ -118,7 +118,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     try {
       await api.delete(`/folders/${folderId}`);
       toast.success('Ordner gelöscht');
-      window.location.reload();
+      await fetchData(); // Re-fetch instead of reload
     } catch (error) {
       console.error('Failed to delete folder:', error);
       toast.error('Fehler beim Löschen');
