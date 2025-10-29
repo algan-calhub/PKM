@@ -419,7 +419,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             >
               {isExpanded ? <ChevronDown size={14} className="mr-1" /> : <ChevronRight size={14} className="mr-1" />}
               <FolderIcon size={14} className="mr-2 text-yellow-600" />
-            {editingId === folder.id ? (
+              {editingId === folder.id ? (
               <input
                 ref={editInputRef}
                 value={editingName}
