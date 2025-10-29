@@ -282,9 +282,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Sidebar UI updates after CRUD operations"
+    - "DELETE functionality debugging"
   stuck_tasks:
-    - "Sidebar UI updates after CRUD operations"
+    - "DELETE functionality in frontend"
   test_all: false
   test_priority: "high_first"
 
