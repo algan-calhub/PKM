@@ -1,101 +1,111 @@
 {
-  "timestamp": "2025-10-29T00:20:01.224548",
-  "total_tests": 19,
-  "passed_tests": 15,
-  "success_rate": 78.94736842105263,
+  "timestamp": "2025-10-29T00:20:42.811785",
+  "total_tests": 21,
+  "passed_tests": 20,
+  "success_rate": 95.23809523809523,
   "results": [
     {
-      "name": "1. Login with testuser/testpass123",
+      "name": "1. Login to get JWT token",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "2. Create a project",
+      "name": "2. Create a test project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "3. Create page in project",
+      "name": "3. Create test page WITH project_id",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "3a. Verify page response includes project_id",
+      "name": "\u2705 CRITICAL: POST /pages accepts project_id in request body",
       "success": true,
-      "details": "project_id: 8da7761a-2e87-4768-9013-990aa33ecb9b"
+      "details": "project_id stored: 845360c3-5b88-452e-803f-073ab936fe37"
     },
     {
-      "name": "4. Get all pages",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "4a. Verify page has project_id in GET response",
-      "success": true,
-      "details": "project_id: 8da7761a-2e87-4768-9013-990aa33ecb9b"
-    },
-    {
-      "name": "5. Create folder in project (query params)",
+      "name": "4. GET created page to verify project_id",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "5a. Backend Issue: Folder creation doesn't support project_id",
+      "name": "\u2705 CRITICAL: GET /pages/{id} returns project_id in response",
+      "success": true,
+      "details": "project_id retrieved: 845360c3-5b88-452e-803f-073ab936fe37"
+    },
+    {
+      "name": "5. Create test folder",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "5a. Backend Limitation: Folder creation doesn't support project_id",
       "success": false,
-      "details": "Backend endpoint missing project_id parameter. Got: None"
+      "details": "Backend needs to be updated to support project_id in folder creation"
     },
     {
-      "name": "5b. Try to update folder with project_id via PUT",
-      "success": false,
-      "details": "Exception: cannot access local variable 'response' where it is not associated with a value"
-    },
-    {
-      "name": "5c. Folder update with project_id failed",
-      "success": false,
-      "details": "Expected: 8da7761a-2e87-4768-9013-990aa33ecb9b, Got: No response"
-    },
-    {
-      "name": "6. Get all folders",
+      "name": "6. Create page WITH both project_id AND folder_id",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "6a. Verify folder has project_id in GET response",
-      "success": false,
-      "details": "Folder not found or project_id mismatch. Found: None"
+      "name": "\u2705 CRITICAL: POST /pages accepts folder_id in request body",
+      "success": true,
+      "details": "folder_id stored: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
     },
     {
-      "name": "7. Create page without project_id",
+      "name": "\u2705 Page created with both project_id and folder_id",
+      "success": true,
+      "details": "project_id: 845360c3-5b88-452e-803f-073ab936fe37, folder_id: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
+    },
+    {
+      "name": "7. GET page with both IDs to verify storage",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "7a. PATCH page to move to project",
+      "name": "\u2705 CRITICAL: GET /pages/{id} returns folder_id in response",
+      "success": true,
+      "details": "folder_id retrieved: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
+    },
+    {
+      "name": "\u2705 GET page returns both project_id and folder_id",
+      "success": true,
+      "details": "project_id: 845360c3-5b88-452e-803f-073ab936fe37, folder_id: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
+    },
+    {
+      "name": "8. GET all pages to verify project_id filtering",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "7b. Verify PATCH response includes project_id",
+      "name": "\u2705 CRITICAL: GET /pages returns pages with project_id",
       "success": true,
-      "details": "project_id: 8da7761a-2e87-4768-9013-990aa33ecb9b"
+      "details": "Found 2 pages with project_id 845360c3-5b88-452e-803f-073ab936fe37"
     },
     {
-      "name": "7c. GET page to verify project_id is set",
+      "name": "\u2705 CRITICAL: GET /pages returns pages with folder_id",
       "success": true,
-      "details": "Status: 200"
+      "details": "Found 1 pages with folder_id"
     },
     {
-      "name": "7d. Verify moved page has project_id",
-      "success": true,
-      "details": "project_id: 8da7761a-2e87-4768-9013-990aa33ecb9b"
-    },
-    {
-      "name": "Get all pages for database verification",
+      "name": "9a. Delete test page",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Get all folders for database verification",
+      "name": "9b. Delete page with both IDs",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "9c. Delete test folder",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "9d. Delete test project",
       "success": true,
       "details": "Status: 200"
     }
