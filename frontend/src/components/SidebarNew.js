@@ -257,7 +257,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             <FolderIcon size={14} className="mr-2 text-yellow-600" />
             {editingId === folder.id ? (
               <input
-                autoFocus
+                ref={editInputRef}
                 value={editingName}
                 onChange={(e) => setEditingName(e.target.value)}
                 onBlur={() => updateName(folder.id, 'folder', editingName)}
@@ -265,7 +265,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   if (e.key === 'Enter') updateName(folder.id, 'folder', editingName);
                   if (e.key === 'Escape') setEditingId(null);
                 }}
-                onFocus={(e) => e.target.select()}
                 className="flex-1 bg-transparent outline-none text-sm"
                 onClick={(e) => e.stopPropagation()}
               />
