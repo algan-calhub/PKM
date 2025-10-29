@@ -541,7 +541,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                     }
                     toast.success('Verschoben');
                     setMoveDialogOpen(false);
-                    window.location.reload();
+                    await fetchData(); // Re-fetch instead of reload
                   } catch (error) {
                     console.error('Move failed:', error);
                     toast.error('Fehler beim Verschieben');
