@@ -39,6 +39,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   const [itemToMove, setItemToMove] = useState(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
+  const [openDropdown, setOpenDropdown] = useState(null); // Track which dropdown is open
   const editInputRef = useRef(null);
 
   useEffect(() => {
