@@ -561,7 +561,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               onClick={() => setExpandedProjects({ ...expandedProjects, [project.id]: !isExpanded })}
             >
               {isExpanded ? <ChevronDown size={12} className="mr-2 text-gray-500" /> : <ChevronRight size={12} className="mr-2 text-gray-500" />}
-            {editingId === project.id ? (
+              {editingId === project.id ? (
               <input
                 ref={editInputRef}
                 value={editingName}
