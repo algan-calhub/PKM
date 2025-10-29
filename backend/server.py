@@ -399,6 +399,7 @@ async def update_folder(
     folder_id: str,
     name: Optional[str] = None,
     parent_id: Optional[str] = None,
+    project_id: Optional[str] = None,
     current_user: User = Depends(get_current_user)
 ):
     folder = await db.folders.find_one({"id": folder_id, "user_id": current_user.id})
@@ -410,6 +411,8 @@ async def update_folder(
         update_data["name"] = name
     if parent_id is not None:
         update_data["parent_id"] = parent_id
+    if project_id is not None:
+        update_data["project_id"] = project_id
     
     await db.folders.update_one({"id": folder_id}, {"$set": update_data})
     updated_folder = await db.folders.find_one({"id": folder_id})
