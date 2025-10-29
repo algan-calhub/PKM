@@ -586,7 +586,8 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               onClick={(e) => {
                 e.stopPropagation();
                 if (window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) {
-                  handleDelete();
+                  setItemToDelete({ id: project.id, type: 'project', name: project.name });
+                  setDeleteDialogOpen(true);
                 }
               }}
               className="opacity-0 group-hover:opacity-100 p-1 text-red-500 hover:bg-red-50 rounded"
