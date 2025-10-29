@@ -216,19 +216,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       }`}
     >
       <div className="flex items-center flex-1 min-w-0">
-        {/* Multi-select checkbox */}
-        {multiSelectMode && (
-          <input
-            type="checkbox"
-            checked={isItemSelected(page.id, 'page')}
-            onChange={(e) => {
-              e.stopPropagation();
-              toggleItemSelection(page.id, 'page');
-            }}
-            onClick={(e) => e.stopPropagation()}
-            className="mr-2 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-          />
-        )}
         <FileText size={14} className="mr-2 flex-shrink-0" />
         {editingId === page.id ? (
           <input
