@@ -208,6 +208,17 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
                 />
               </DialogContent>
             </Dialog>
+            <button 
+              onClick={() => {
+                if (window.confirm('Datenbank löschen? Alle Einträge gehen verloren.')) {
+                  onDelete();
+                }
+              }}
+              className="opacity-0 group-hover:opacity-100 p-1.5 text-red-500 hover:bg-red-50 rounded-md transition-opacity ml-2"
+              title="Datenbank löschen"
+            >
+              <Trash2 size={16} />
+            </button>
           </div>
           <div className="flex items-center space-x-2 text-sm text-gray-500">
             <span>{pages.length} Einträge</span>
