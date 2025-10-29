@@ -702,13 +702,25 @@ class NotionCloneAPITester:
         if folder_response and 'id' in folder_response:
             folder_id = folder_response['id']
             
-            # Verify response includes project_id
-            if folder_response.get('project_id') == project_id:
-                self.log_test("5a. Verify folder response includes project_id", True, f"project_id: {folder_response.get('project_id')}")
+            # The backend doesn't support project_id in folder creation endpoint
+            # This is expected to fail - it's a backend implementation issue
+            self.log_test("5a. Backend Issue: Folder creation doesn't support project_id", False, f"Backend endpoint missing project_id parameter. Got: {folder_response.get('project_id')}")
+            
+            # Try to update the folder with project_id using PUT endpoint
+            update_response = self.run_test(
+                "5b. Try to update folder with project_id via PUT",
+                "PUT",
+                f"folders/{folder_id}?project_id={project_id}",
+                200
+            )
+            
+            if update_response and update_response.get('project_id') == project_id:
+                self.log_test("5c. Folder updated with project_id via PUT", True, f"project_id: {update_response.get('project_id')}")
+                folder_id = update_response['id']  # Keep the updated folder
             else:
-                self.log_test("5a. Verify folder response includes project_id", False, f"Expected: {project_id}, Got: {folder_response.get('project_id')}")
+                self.log_test("5c. Folder update with project_id failed", False, f"Expected: {project_id}, Got: {update_response.get('project_id') if update_response else 'No response'}")
         else:
-            self.log_test("Folder in Project Creation", False, "Failed to create folder in project")
+            self.log_test("Folder Creation", False, "Failed to create folder")
             folder_id = None
         
         # Step 6: Get all folders and verify project_id
