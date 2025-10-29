@@ -565,10 +565,10 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             <input 
               type="checkbox" 
               checked={multiSelectMode}
-              onChange={() => {}}
-              className="mr-2 h-4 w-4" 
+              readOnly
+              className="mr-2 h-4 w-4 pointer-events-none" 
             />
-            {multiSelectMode ? 'Multi-Auswahl beenden' : 'Multi-Auswahl aktivieren'}
+            {multiSelectMode ? 'Auswahl beenden' : 'Mehrere auswählen'}
           </Button>
           
           {/* Selection counter and bulk actions */}
@@ -588,7 +588,8 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   Löschen
                 </Button>
                 <Button size="sm" variant="outline" className="text-xs h-6">
-                  📁 Verschieben
+                  <FolderIcon size={12} className="mr-1" />
+                  Verschieben
                 </Button>
                 <Button size="sm" variant="outline" className="text-xs h-6">
                   📋 Kopieren
@@ -597,26 +598,39 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             </div>
           )}
         </div>
-        
-        {/* Add Buttons at Top */}
+
+        {/* Creation buttons */}
         <div className="space-y-2">
+          {/* Row 1: Project and Folder */}
+          <div className="flex space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={createProject}
+              className="flex-1 justify-start text-xs h-8"
+            >
+              <Plus size={12} className="mr-1" />
+              Projekt
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => createFolder()}
+              className="flex-1 justify-start text-xs h-8"
+            >
+              <FolderPlus size={12} className="mr-1" />
+              Ordner
+            </Button>
+          </div>
+          {/* Row 2: Page */}
           <Button
             variant="outline"
             size="sm"
-            onClick={createProject}
-            className="w-full justify-start text-xs"
+            onClick={() => createPage()}
+            className="w-full justify-start text-xs h-8"
           >
-            <Plus size={14} className="mr-2" />
-            Neues Projekt
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => createFolder()}
-            className="w-full justify-start text-xs"
-          >
-            <FolderPlus size={14} className="mr-2" />
-            Neuer Ordner
+            <FileText size={12} className="mr-1" />
+            Neue Seite
           </Button>
         </div>
       </div>
