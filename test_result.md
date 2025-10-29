@@ -180,11 +180,11 @@ backend:
 frontend:
   - task: "Sidebar UI updates after CRUD operations"
     implemented: true
-    working: "needs_testing"
+    working: false
     file: "frontend/src/components/SidebarNew.js"
-    stuck_count: 1
+    stuck_count: 2
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "user"
@@ -192,6 +192,9 @@ frontend:
       - working: "needs_testing"
         agent: "main"
         comment: "FIXED: Replaced all window.location.reload() calls with await fetchData() for consistent state management. Problem was that window.location.reload() caused race conditions and inconsistent behavior. Now all CRUD operations (create, delete, move, rename) use fetchData() to re-fetch fresh data from backend and properly update React state. This should resolve the UI update issues. Changes made: createProject(), createFolder(), createPage(), deleteProject(), deleteFolder(), deletePage(), handleDrop(), and all move dialog handlers now use fetchData() instead of reload."
+      - working: false
+        agent: "testing"
+        comment: "CRITICAL DELETE FUNCTIONALITY FAILURE: Comprehensive testing reveals that delete operations are completely broken in the frontend. ✅ WORKING: Dropdown menus appear correctly with 'Löschen' options visible. ❌ BROKEN: When clicking 'Löschen', NO confirmation dialog appears, NO DELETE API requests are made to backend, NO toast messages shown, and items remain in sidebar. Console shows multiple API request failures (net::ERR_ABORTED). The delete click handlers are either not properly attached to DOM elements, failing silently due to JavaScript errors, or the window.confirm() calls are being blocked. User report confirmed: 'auf der ganzen seite funktioniert das löschen nicht' (delete doesn't work anywhere on the entire page). This is a critical frontend JavaScript issue preventing all delete operations."
 
   - task: "Calendar View - Month/Week/Day views"
     implemented: true
