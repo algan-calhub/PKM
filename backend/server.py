@@ -185,6 +185,47 @@ class BlockUpdate(BaseModel):
     database_config: Optional[DatabaseConfig] = None
 
 # Helper Functions
+# Utility functions for soft delete
+def get_expires_at(days=30):
+    """Calculate expiration date (default 30 days from now)"""
+    return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+
+async def soft_delete_item(collection, item_id, item_type, user_id):
+    """Move item to trash and mark as deleted"""
+    # Get the original item
+    item = await collection.find_one({"id": item_id, "user_id": user_id})
+    if not item:
+        return False
+    
+    # Create trash entry
+    deleted_at = datetime.now(timezone.utc).isoformat()
+    expires_at = get_expires_at(30)
+    
+    trash_item = TrashItem(
+        item_id=item_id,
+        item_type=item_type,
+        item_name=item.get('name', item.get('title', 'Unnamed')),
+        item_data=item,
+        user_id=user_id,
+        deleted_at=deleted_at,
+        expires_at=expires_at
+    )
+    
+    # Insert into trash collection
+    await db.trash.insert_one(trash_item.model_dump())
+    
+    # Mark original as deleted
+    await collection.update_one(
+        {"id": item_id},
+        {"$set": {
+            "is_deleted": True,
+            "deleted_at": deleted_at,
+            "expires_at": expires_at,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return True
 def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
