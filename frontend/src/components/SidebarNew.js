@@ -582,67 +582,17 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             <button onClick={(e) => { e.stopPropagation(); createPage(null, project.id); }} className="text-gray-500 hover:text-gray-700">
               <Plus size={14} />
             </button>
-            <div className="relative">
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpenDropdown(openDropdown === `project-${project.id}` ? null : `project-${project.id}`);
-                }} 
-                className="text-gray-500 hover:text-gray-700 p-1"
-              >
-                <MoreHorizontal size={14} />
-              </button>
-              {openDropdown === `project-${project.id}` && (
-                <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenDropdown(null);
-                      createFolder(project.id);
-                    }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
-                  >
-                    <FolderPlus size={14} className="mr-2" />
-                    Ordner hinzufügen
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenDropdown(null);
-                      createPage(null, project.id);
-                    }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
-                  >
-                    <Plus size={14} className="mr-2" />
-                    Seite hinzufügen
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenDropdown(null);
-                      setEditingId(project.id);
-                      setEditingName(project.name);
-                    }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
-                  >
-                    <Edit2 size={14} className="mr-2" />
-                    Umbenennen
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenDropdown(null);
-                      setItemToDelete({ id: project.id, type: 'project', name: project.name });
-                      setDeleteDialogOpen(true);
-                    }}
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center text-red-600"
-                  >
-                    <Trash2 size={14} className="mr-2" />
-                    Löschen
-                  </button>
-                </div>
-              )}
-            </div>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                if (window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) {
+                  handleDelete();
+                }
+              }}
+              className="opacity-0 group-hover:opacity-100 p-1 text-red-500 hover:bg-red-50 rounded"
+            >
+              <Trash2 size={14} />
+            </button>
           </div>
         </div>
 
