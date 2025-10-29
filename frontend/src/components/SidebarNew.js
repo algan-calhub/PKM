@@ -330,20 +330,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 Verschieben
               </DropdownMenuItem>
               <DropdownMenuItem 
-                onSelect={(e) => {
-                  // Don't prevent default - let menu close naturally
-                  setTimeout(async () => {
-                    if (window.confirm('Ordner löschen? Seiten werden verschoben.')) {
-                      try {
-                        await api.delete(`/folders/${folder.id}`);
-                        toast.success('Ordner gelöscht');
-                        await fetchData();
-                      } catch (error) {
-                        console.error('Failed to delete folder:', error);
-                        toast.error('Fehler beim Löschen');
-                      }
-                    }
-                  }, 0);
+                onSelect={() => {
+                  setItemToDelete({ id: folder.id, type: 'folder', name: folder.name });
+                  setDeleteDialogOpen(true);
                 }} 
                 className="text-red-600"
               >
