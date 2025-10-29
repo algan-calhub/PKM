@@ -316,7 +316,7 @@ async def create_page(page_data: PageCreate, current_user: User = Depends(get_cu
 
 @api_router.get("/pages", response_model=List[Page])
 async def get_pages(parent_id: Optional[str] = None, in_database: Optional[str] = None, current_user: User = Depends(get_current_user)):
-    query = {"user_id": current_user.id}
+    query = {"user_id": current_user.id, "is_deleted": {"$ne": True}}
     
     if in_database:
         query["in_database"] = in_database
