@@ -4,6 +4,7 @@ import { api } from '../App';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { toast } from 'sonner';
+import TrashPanel from './TrashPanel';
 import {
   Plus,
   FileText,
