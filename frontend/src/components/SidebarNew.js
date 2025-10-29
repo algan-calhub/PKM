@@ -99,46 +99,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     }
   };
 
-  const deleteProject = async (projectId, e) => {
-    e.stopPropagation();
-    if (!window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) return;
-    try {
-      await api.delete(`/projects/${projectId}`);
-      toast.success('Projekt gelöscht');
-      await fetchData(); // Re-fetch instead of reload
-    } catch (error) {
-      console.error('Failed to delete project:', error);
-      toast.error('Fehler beim Löschen');
-    }
-  };
-
-  const deleteFolder = async (folderId, e) => {
-    e.stopPropagation();
-    if (!window.confirm('Ordner löschen? Seiten werden verschoben.')) return;
-    try {
-      await api.delete(`/folders/${folderId}`);
-      toast.success('Ordner gelöscht');
-      await fetchData(); // Re-fetch instead of reload
-    } catch (error) {
-      console.error('Failed to delete folder:', error);
-      toast.error('Fehler beim Löschen');
-    }
-  };
-
-  const deletePage = async (pageId, e) => {
-    e.stopPropagation();
-    if (!window.confirm('Seite wirklich löschen?')) return;
-    try {
-      await api.delete(`/pages/${pageId}`);
-      if (currentPageId === pageId) navigate('/');
-      toast.success('Seite gelöscht');
-      await fetchData(); // Re-fetch instead of reload
-    } catch (error) {
-      console.error('Failed to delete page:', error);
-      toast.error('Fehler beim Löschen');
-    }
-  };
-
   const handleDragStart = (item, type) => {
     setDraggedItem({ ...item, type });
   };
