@@ -48,20 +48,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     }
   }, [editingId]);
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (openDropdown) {
-        setOpenDropdown(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [openDropdown]);
-
   const handleDelete = async () => {
     if (!itemToDelete) return;
     
