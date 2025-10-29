@@ -578,7 +578,12 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 {selectedItems.size} Element{selectedItems.size !== 1 ? 'e' : ''} ausgewählt
               </div>
               <div className="flex space-x-1">
-                <Button size="sm" variant="outline" className="text-xs h-6">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="text-xs h-6"
+                  onClick={handleBulkDelete}
+                >
                   <Trash2 size={12} className="mr-1" />
                   Löschen
                 </Button>
