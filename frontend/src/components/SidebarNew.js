@@ -307,12 +307,37 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           onDragStart={() => handleDragStart(folder, 'folder')}
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => handleDrop(folder.id, 'folder')}
-          className="group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100"
+          className={`group flex items-center justify-between px-3 py-2 rounded-md cursor-pointer hover:bg-gray-100 ${
+            multiSelectMode && selectedItems.has(`folder-${folder.id}`) ? 'bg-blue-100' : ''
+          }`}
         >
           <div
             className="flex items-center flex-1"
-            onClick={() => setExpandedFolders({ ...expandedFolders, [folder.id]: !isExpanded })}
+            onClick={(e) => {
+              if (multiSelectMode) {
+                e.preventDefault();
+                const newSelected = new Set(selectedItems);
+                const itemKey = `folder-${folder.id}`;
+                if (newSelected.has(itemKey)) {
+                  newSelected.delete(itemKey);
+                } else {
+                  newSelected.add(itemKey);
+                }
+                setSelectedItems(newSelected);
+              } else {
+                setExpandedFolders({ ...expandedFolders, [folder.id]: !isExpanded });
+              }
+            }}
           >
+            {multiSelectMode && (
+              <input
+                type="checkbox"
+                checked={selectedItems.has(`folder-${folder.id}`)}
+                onChange={() => {}}
+                className="mr-2 h-4 w-4"
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
             {isExpanded ? <ChevronDown size={14} className="mr-1" /> : <ChevronRight size={14} className="mr-1" />}
             <FolderIcon size={14} className="mr-2 text-yellow-600" />
             {editingId === folder.id ? (
