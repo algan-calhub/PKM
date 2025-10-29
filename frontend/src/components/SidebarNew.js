@@ -169,7 +169,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         <FileText size={14} className="mr-2 flex-shrink-0" />
         {editingId === page.id ? (
           <input
-            autoFocus
+            ref={editInputRef}
             value={editingName}
             onChange={(e) => setEditingName(e.target.value)}
             onBlur={() => updateName(page.id, 'page', editingName)}
@@ -177,7 +177,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               if (e.key === 'Enter') updateName(page.id, 'page', editingName);
               if (e.key === 'Escape') setEditingId(null);
             }}
-            onFocus={(e) => e.target.select()}
             className="flex-1 bg-transparent outline-none"
             onClick={(e) => e.stopPropagation()}
           />
