@@ -698,6 +698,23 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           </div>
         </div>
       )}
+
+      {/* Trash Panel */}
+      <TrashPanel 
+        isOpen={trashPanelOpen} 
+        onClose={() => setTrashPanelOpen(false)} 
+      />
+
+      {/* Trash Button at Bottom */}
+      <div className="absolute bottom-4 left-4 right-4">
+        <button
+          onClick={() => setTrashPanelOpen(true)}
+          className="w-full flex items-center space-x-2 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+        >
+          <Trash2 size={16} />
+          <span className="text-sm">Papierkorb</span>
+        </button>
+      </div>
     </div>
   );
 };
