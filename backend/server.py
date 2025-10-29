@@ -459,7 +459,7 @@ async def create_folder(
 
 @api_router.get("/folders", response_model=List[Folder])
 async def get_folders(current_user: User = Depends(get_current_user)):
-    folders = await db.folders.find({"user_id": current_user.id}).to_list(length=None)
+    folders = await db.folders.find({"user_id": current_user.id, "is_deleted": {"$ne": True}}).to_list(length=None)
     return [Folder(**folder) for folder in folders]
 
 @api_router.put("/folders/{folder_id}", response_model=Folder)
