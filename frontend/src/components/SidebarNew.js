@@ -540,7 +540,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => handleDrop(project.id, 'project')}
-          className="flex items-center justify-between mb-2 px-3"
+          className="group flex items-center justify-between mb-2 px-3"
         >
           <div className="flex items-center flex-1">
             {/* Multi-select checkbox */}
