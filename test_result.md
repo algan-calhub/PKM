@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test the backend API to verify that pages are correctly storing and retrieving project_id and folder_id fields."
+user_problem_statement: "Fix sidebar UI update issue where newly created/moved pages and folders are not correctly displayed in their assigned projects or folders. Backend is verified to work correctly."
 
 backend:
   - task: "DELETE /pages/{id} endpoint"
