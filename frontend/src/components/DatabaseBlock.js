@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
-import { Settings, GripVertical, Plus } from 'lucide-react';
+import { Settings, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import PropertyManager from './database/PropertyManager';
 import TableView from './database/TableView';
