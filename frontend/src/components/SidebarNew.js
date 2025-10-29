@@ -36,6 +36,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   const [itemToDelete, setItemToDelete] = useState(null);
   const [openDropdown, setOpenDropdown] = useState(null); // Track which dropdown is open
   const [trashPanelOpen, setTrashPanelOpen] = useState(false);
+  const [multiSelectMode, setMultiSelectMode] = useState(false);
+  const [selectedItems, setSelectedItems] = useState(new Set()); // Set of selected item IDs
+  const [showBulkActions, setShowBulkActions] = useState(false);
   const editInputRef = useRef(null);
 
   useEffect(() => {
