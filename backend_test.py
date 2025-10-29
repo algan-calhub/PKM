@@ -603,6 +603,206 @@ class NotionCloneAPITester:
         
         return True
 
+    def test_project_folder_id_functionality(self):
+        """Test project_id and folder_id functionality as requested"""
+        print("\n🎯 Testing Project ID and Folder ID Functionality...")
+        
+        # Step 1: Login with testuser credentials
+        login_data = {
+            "username": "testuser",
+            "password": "testpass123"
+        }
+        
+        login_response = self.run_test(
+            "1. Login with testuser/testpass123",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if not login_response or 'access_token' not in login_response:
+            self.log_test("Project/Folder ID Test Setup", False, "Failed to login with testuser/testpass123")
+            return False
+        
+        self.token = login_response['access_token']
+        self.user_id = login_response['user']['id']
+        
+        # Step 2: Create a project
+        project_data = {"name": "Test Project"}
+        
+        project_response = self.run_test(
+            "2. Create a project",
+            "POST",
+            "projects",
+            200,
+            data=project_data
+        )
+        
+        if not project_response or 'id' not in project_response:
+            self.log_test("Project Creation", False, "Failed to create project")
+            return False
+        
+        project_id = project_response['id']
+        print(f"   Created project with ID: {project_id}")
+        
+        # Step 3: Create a page IN that project
+        page_data = {
+            "title": "Page in Project",
+            "project_id": project_id
+        }
+        
+        page_response = self.run_test(
+            "3. Create page in project",
+            "POST",
+            "pages",
+            200,
+            data=page_data
+        )
+        
+        if not page_response or 'id' not in page_response:
+            self.log_test("Page in Project Creation", False, "Failed to create page in project")
+            return False
+        
+        page_id = page_response['id']
+        
+        # Verify response includes project_id
+        if page_response.get('project_id') == project_id:
+            self.log_test("3a. Verify page response includes project_id", True, f"project_id: {page_response.get('project_id')}")
+        else:
+            self.log_test("3a. Verify page response includes project_id", False, f"Expected: {project_id}, Got: {page_response.get('project_id')}")
+        
+        # Step 4: Get all pages and verify project_id
+        pages_response = self.run_test(
+            "4. Get all pages",
+            "GET",
+            "pages",
+            200
+        )
+        
+        if pages_response:
+            created_page = next((p for p in pages_response if p.get('id') == page_id), None)
+            if created_page and created_page.get('project_id') == project_id:
+                self.log_test("4a. Verify page has project_id in GET response", True, f"project_id: {created_page.get('project_id')}")
+            else:
+                self.log_test("4a. Verify page has project_id in GET response", False, f"Page not found or project_id mismatch. Found: {created_page.get('project_id') if created_page else 'Page not found'}")
+        
+        # Step 5: Create a folder IN that project
+        folder_data = {
+            "name": "Folder in Project",
+            "project_id": project_id
+        }
+        
+        # Note: Looking at the backend code, folder creation uses query parameters
+        folder_response = self.run_test(
+            "5. Create folder in project",
+            "POST",
+            f"folders?name=Folder in Project&project_id={project_id}",
+            200
+        )
+        
+        if folder_response and 'id' in folder_response:
+            folder_id = folder_response['id']
+            
+            # Verify response includes project_id
+            if folder_response.get('project_id') == project_id:
+                self.log_test("5a. Verify folder response includes project_id", True, f"project_id: {folder_response.get('project_id')}")
+            else:
+                self.log_test("5a. Verify folder response includes project_id", False, f"Expected: {project_id}, Got: {folder_response.get('project_id')}")
+        else:
+            self.log_test("Folder in Project Creation", False, "Failed to create folder in project")
+            folder_id = None
+        
+        # Step 6: Get all folders and verify project_id
+        folders_response = self.run_test(
+            "6. Get all folders",
+            "GET",
+            "folders",
+            200
+        )
+        
+        if folders_response and folder_id:
+            created_folder = next((f for f in folders_response if f.get('id') == folder_id), None)
+            if created_folder and created_folder.get('project_id') == project_id:
+                self.log_test("6a. Verify folder has project_id in GET response", True, f"project_id: {created_folder.get('project_id')}")
+            else:
+                self.log_test("6a. Verify folder has project_id in GET response", False, f"Folder not found or project_id mismatch. Found: {created_folder.get('project_id') if created_folder else 'Folder not found'}")
+        
+        # Step 7: Create another page without project_id, then move it to project
+        page_without_project_data = {"title": "Page to Move to Project"}
+        
+        page_without_project_response = self.run_test(
+            "7. Create page without project_id",
+            "POST",
+            "pages",
+            200,
+            data=page_without_project_data
+        )
+        
+        if page_without_project_response and 'id' in page_without_project_response:
+            page_to_move_id = page_without_project_response['id']
+            
+            # PATCH to move page to project
+            move_data = {"project_id": project_id}
+            
+            move_response = self.run_test(
+                "7a. PATCH page to move to project",
+                "PATCH",
+                f"pages/{page_to_move_id}",
+                200,
+                data=move_data
+            )
+            
+            if move_response:
+                # Verify PATCH response includes project_id
+                if move_response.get('project_id') == project_id:
+                    self.log_test("7b. Verify PATCH response includes project_id", True, f"project_id: {move_response.get('project_id')}")
+                else:
+                    self.log_test("7b. Verify PATCH response includes project_id", False, f"Expected: {project_id}, Got: {move_response.get('project_id')}")
+                
+                # GET the page to verify project_id is set
+                verify_response = self.run_test(
+                    "7c. GET page to verify project_id is set",
+                    "GET",
+                    f"pages/{page_to_move_id}",
+                    200
+                )
+                
+                if verify_response and verify_response.get('project_id') == project_id:
+                    self.log_test("7d. Verify moved page has project_id", True, f"project_id: {verify_response.get('project_id')}")
+                else:
+                    self.log_test("7d. Verify moved page has project_id", False, f"Expected: {project_id}, Got: {verify_response.get('project_id') if verify_response else 'No response'}")
+        
+        # Additional verification: Check what's actually in the database by examining all pages
+        print(f"\n🔍 Database Verification:")
+        all_pages_response = self.run_test(
+            "Get all pages for database verification",
+            "GET",
+            "pages",
+            200
+        )
+        
+        if all_pages_response:
+            project_pages = [p for p in all_pages_response if p.get('project_id') == project_id]
+            print(f"   Found {len(project_pages)} pages with project_id {project_id}")
+            for page in project_pages:
+                print(f"   - Page '{page.get('title')}' (ID: {page.get('id')[:8]}...) has project_id: {page.get('project_id')}")
+        
+        all_folders_response = self.run_test(
+            "Get all folders for database verification",
+            "GET",
+            "folders",
+            200
+        )
+        
+        if all_folders_response:
+            project_folders = [f for f in all_folders_response if f.get('project_id') == project_id]
+            print(f"   Found {len(project_folders)} folders with project_id {project_id}")
+            for folder in project_folders:
+                print(f"   - Folder '{folder.get('name')}' (ID: {folder.get('id')[:8]}...) has project_id: {folder.get('project_id')}")
+        
+        return True
+
 def main():
     tester = NotionCloneAPITester()
     
