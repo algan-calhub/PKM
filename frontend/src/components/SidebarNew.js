@@ -203,18 +203,19 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             <FolderIcon size={14} className="mr-2" />
             Verschieben
           </DropdownMenuItem>
-          <DropdownMenuItem 
-            onClick={async (e) => {
-              e.stopPropagation();
-              if (!window.confirm('Seite wirklich löschen?')) return;
-              try {
-                await api.delete(`/pages/${page.id}`);
-                if (currentPageId === page.id) navigate('/');
-                toast.success('Seite gelöscht');
-                await fetchData();
-              } catch (error) {
-                console.error('Failed to delete page:', error);
-                toast.error('Fehler beim Löschen');
+          <DropdownMenuItem
+            onSelect={async (e) => {
+              e.preventDefault();
+              if (window.confirm('Seite wirklich löschen?')) {
+                try {
+                  await api.delete(`/pages/${page.id}`);
+                  if (currentPageId === page.id) navigate('/');
+                  toast.success('Seite gelöscht');
+                  await fetchData();
+                } catch (error) {
+                  console.error('Failed to delete page:', error);
+                  toast.error('Fehler beim Löschen');
+                }
               }
             }} 
             className="text-red-600"
