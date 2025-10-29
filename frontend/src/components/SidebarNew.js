@@ -471,6 +471,50 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             className="pl-10 h-9 bg-white"
           />
         </div>
+
+        {/* Multi-Select Toggle */}
+        <div className="mb-3">
+          <Button
+            variant={multiSelectMode ? "default" : "outline"}
+            size="sm"
+            onClick={() => {
+              setMultiSelectMode(!multiSelectMode);
+              if (multiSelectMode) {
+                setSelectedItems(new Set());
+              }
+            }}
+            className="w-full justify-start text-xs"
+          >
+            <input 
+              type="checkbox" 
+              checked={multiSelectMode}
+              onChange={() => {}}
+              className="mr-2 h-4 w-4" 
+            />
+            {multiSelectMode ? 'Multi-Auswahl beenden' : 'Multi-Auswahl aktivieren'}
+          </Button>
+          
+          {/* Selection counter and bulk actions */}
+          {multiSelectMode && selectedItems.size > 0 && (
+            <div className="mt-2 p-2 bg-blue-50 rounded-md">
+              <div className="text-xs text-blue-700 mb-2">
+                {selectedItems.size} Element{selectedItems.size !== 1 ? 'e' : ''} ausgewählt
+              </div>
+              <div className="flex space-x-1">
+                <Button size="sm" variant="outline" className="text-xs h-6">
+                  <Trash2 size={12} className="mr-1" />
+                  Löschen
+                </Button>
+                <Button size="sm" variant="outline" className="text-xs h-6">
+                  📁 Verschieben
+                </Button>
+                <Button size="sm" variant="outline" className="text-xs h-6">
+                  📋 Kopieren
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
         
         {/* Add Buttons at Top */}
         <div className="space-y-2">
