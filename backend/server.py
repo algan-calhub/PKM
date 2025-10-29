@@ -192,8 +192,8 @@ def get_expires_at(days=30):
 
 async def soft_delete_item(collection, item_id, item_type, user_id):
     """Move item to trash and mark as deleted"""
-    # Get the original item
-    item = await collection.find_one({"id": item_id, "user_id": user_id})
+    # Get the original item (exclude _id to avoid ObjectId serialization issues)
+    item = await collection.find_one({"id": item_id, "user_id": user_id}, {"_id": 0})
     if not item:
         return False
     
