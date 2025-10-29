@@ -337,14 +337,21 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             <button 
               onClick={(e) => {
                 e.stopPropagation();
-                setOpenDropdown(openDropdown === `folder-${folder.id}` ? null : `folder-${folder.id}`);
+                console.log('3-dot clicked for folder:', folder.id);
+                console.log('Current openDropdown:', openDropdown);
+                const newState = openDropdown === `folder-${folder.id}` ? null : `folder-${folder.id}`;
+                console.log('Setting openDropdown to:', newState);
+                setOpenDropdown(newState);
               }}
               className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded"
             >
               <MoreHorizontal size={14} />
             </button>
             {openDropdown === `folder-${folder.id}` && (
-              <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+              <div 
+                className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50"
+                style={{ backgroundColor: 'white', border: '2px solid red' }} // Debug styling
+              >
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -360,6 +367,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   onClick={(e) => {
                     e.stopPropagation();
                     setOpenDropdown(null);
+                    console.log('Starting edit mode for:', folder.id, folder.name);
                     setEditingId(folder.id);
                     setEditingName(folder.name);
                   }}
