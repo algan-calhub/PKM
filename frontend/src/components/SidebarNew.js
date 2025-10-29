@@ -748,8 +748,58 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         onClose={() => setTrashPanelOpen(false)} 
       />
 
-      {/* Trash Button - Fixed at bottom of sidebar */}
-      <div className="p-3 border-t border-gray-200 bg-white">
+      {/* Bottom Actions: Multi-Select and Trash */}
+      <div className="p-3 border-t border-gray-200 bg-white space-y-2">
+        {/* Multi-Select Toggle */}
+        <Button
+          variant={multiSelectMode ? "default" : "outline"}
+          size="sm"
+          onClick={() => {
+            setMultiSelectMode(!multiSelectMode);
+            if (multiSelectMode) {
+              setSelectedItems(new Set());
+            }
+          }}
+          className="w-full justify-start text-xs h-8"
+        >
+          <input 
+            type="checkbox" 
+            checked={multiSelectMode}
+            readOnly
+            className="mr-2 h-4 w-4 pointer-events-none" 
+          />
+          {multiSelectMode ? 'Auswahl beenden' : 'Mehrere auswählen'}
+        </Button>
+        
+        {/* Selection counter and bulk actions */}
+        {multiSelectMode && selectedItems.size > 0 && (
+          <div className="p-2 bg-blue-50 rounded-md">
+            <div className="text-xs text-blue-700 mb-2">
+              {selectedItems.size} Element{selectedItems.size !== 1 ? 'e' : ''} ausgewählt
+            </div>
+            <div className="flex space-x-1">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="text-xs h-6"
+                onClick={handleBulkDelete}
+              >
+                <Trash2 size={12} className="mr-1" />
+                Löschen
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs h-6">
+                <FolderIcon size={12} className="mr-1" />
+                Verschieben
+              </Button>
+              <Button size="sm" variant="outline" className="text-xs h-6">
+                <FileText size={12} className="mr-1" />
+                Kopieren
+              </Button>
+            </div>
+          </div>
+        )}
+        
+        {/* Trash Button */}
         <button
           onClick={() => setTrashPanelOpen(true)}
           className="w-full flex items-center space-x-2 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-md transition-colors text-sm"
