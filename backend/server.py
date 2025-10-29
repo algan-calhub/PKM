@@ -83,6 +83,10 @@ class Folder(BaseModel):
     user_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    # Soft delete fields
+    is_deleted: bool = False
+    deleted_at: Optional[str] = None
+    expires_at: Optional[str] = None  # Auto-delete after 30 days
 
 class FolderCreate(BaseModel):
     name: str = "Neuer Ordner"
@@ -103,6 +107,10 @@ class Project(BaseModel):
     user_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    # Soft delete fields
+    is_deleted: bool = False
+    deleted_at: Optional[str] = None
+    expires_at: Optional[str] = None  # Auto-delete after 30 days
 
 class PageVersion(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -130,6 +138,10 @@ class Page(BaseModel):
     user_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    # Soft delete fields
+    is_deleted: bool = False
+    deleted_at: Optional[str] = None
+    expires_at: Optional[str] = None  # Auto-delete after 30 days
 
 class PageCreate(BaseModel):
     title: str = ""
