@@ -126,6 +126,8 @@ class PageCreate(BaseModel):
     icon: Optional[str] = None
     cover: Optional[str] = None
     parent_id: Optional[str] = None
+    folder_id: Optional[str] = None
+    project_id: Optional[str] = None
     in_database: Optional[str] = None
 
 class PageUpdate(BaseModel):
