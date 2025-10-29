@@ -249,7 +249,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "DELETE operations testing completed"
+    - "Pages project_id and folder_id storage and retrieval testing completed"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
