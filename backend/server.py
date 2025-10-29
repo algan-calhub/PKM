@@ -568,6 +568,110 @@ async def delete_project(project_id: str, current_user: User = Depends(get_curre
 
 # ==================== Version History Endpoints ====================
 
+# ==================== Trash/Papierkorb Endpoints ====================
+
+@api_router.get("/trash", response_model=List[TrashItem])
+async def get_trash(current_user: User = Depends(get_current_user)):
+    """Get all items in trash for current user"""
+    trash_items = await db.trash.find({"user_id": current_user.id}).to_list(length=None)
+    return [TrashItem(**item) for item in trash_items]
+
+@api_router.post("/trash/{trash_id}/restore")
+async def restore_from_trash(trash_id: str, current_user: User = Depends(get_current_user)):
+    """Restore an item from trash"""
+    # Get trash item
+    trash_item = await db.trash.find_one({"id": trash_id, "user_id": current_user.id})
+    if not trash_item:
+        raise HTTPException(status_code=404, detail="Trash item not found")
+    
+    # Get the appropriate collection
+    item_type = trash_item["item_type"]
+    if item_type == "page":
+        collection = db.pages
+    elif item_type == "folder":
+        collection = db.folders
+    elif item_type == "project":
+        collection = db.projects
+    else:
+        raise HTTPException(status_code=400, detail="Invalid item type")
+    
+    # Restore the original item
+    original_data = trash_item["item_data"]
+    original_data["is_deleted"] = False
+    original_data["deleted_at"] = None
+    original_data["expires_at"] = None
+    original_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    # Update in original collection
+    await collection.update_one(
+        {"id": original_data["id"]},
+        {"$set": original_data}
+    )
+    
+    # Remove from trash
+    await db.trash.delete_one({"id": trash_id})
+    
+    return {"success": True, "message": f"{item_type.capitalize()} restored"}
+
+@api_router.delete("/trash/{trash_id}")
+async def permanently_delete(trash_id: str, current_user: User = Depends(get_current_user)):
+    """Permanently delete an item from trash"""
+    # Get trash item
+    trash_item = await db.trash.find_one({"id": trash_id, "user_id": current_user.id})
+    if not trash_item:
+        raise HTTPException(status_code=404, detail="Trash item not found")
+    
+    # Remove from original collection
+    item_type = trash_item["item_type"]
+    item_id = trash_item["item_id"]
+    
+    if item_type == "page":
+        # Also delete all blocks in the page
+        page = await db.pages.find_one({"id": item_id})
+        if page:
+            await db.blocks.delete_many({"id": {"$in": page.get("blocks", [])}})
+        await db.pages.delete_one({"id": item_id})
+    elif item_type == "folder":
+        await db.folders.delete_one({"id": item_id})
+    elif item_type == "project":
+        await db.projects.delete_one({"id": item_id})
+    
+    # Remove from trash
+    await db.trash.delete_one({"id": trash_id})
+    
+    return {"success": True, "message": f"{item_type.capitalize()} permanently deleted"}
+
+@api_router.delete("/trash/expired")
+async def cleanup_expired_trash():
+    """Clean up expired items from trash (called by scheduled task)"""
+    current_time = datetime.now(timezone.utc).isoformat()
+    
+    # Find expired items
+    expired_items = await db.trash.find({"expires_at": {"$lt": current_time}}).to_list(length=None)
+    
+    for item in expired_items:
+        # Permanently delete from original collection
+        item_type = item["item_type"]
+        item_id = item["item_id"]
+        
+        if item_type == "page":
+            # Also delete all blocks in the page
+            page = await db.pages.find_one({"id": item_id})
+            if page:
+                await db.blocks.delete_many({"id": {"$in": page.get("blocks", [])}})
+            await db.pages.delete_one({"id": item_id})
+        elif item_type == "folder":
+            await db.folders.delete_one({"id": item_id})
+        elif item_type == "project":
+            await db.projects.delete_one({"id": item_id})
+    
+    # Remove expired items from trash
+    result = await db.trash.delete_many({"expires_at": {"$lt": current_time}})
+    
+    return {"success": True, "deleted_count": result.deleted_count}
+
+# ==================== Version History Endpoints ====================
+
 @api_router.post("/pages/{page_id}/versions")
 async def create_version(
     page_id: str,
