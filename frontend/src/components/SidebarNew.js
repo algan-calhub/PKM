@@ -527,6 +527,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       </div>
 
       {/* Move Dialog */}
+      {/* Move Dialog */}
       {moveDialogOpen && itemToMove && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setMoveDialogOpen(false)}>
           <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
