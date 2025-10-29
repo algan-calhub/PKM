@@ -806,9 +806,9 @@ class NotionCloneAPITester:
 def main():
     tester = NotionCloneAPITester()
     
-    # Run the specific DELETE operations test
-    print("🎯 Running DELETE Operations Test...")
-    tester.test_delete_operations()
+    # Run the specific project_id and folder_id functionality test
+    print("🎯 Running Project ID and Folder ID Functionality Test...")
+    tester.test_project_folder_id_functionality()
     
     # Print summary
     print(f"\n📊 Test Summary:")
