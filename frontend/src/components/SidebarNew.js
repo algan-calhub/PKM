@@ -160,7 +160,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         await api.put(`/folders/${draggedItem.id}`, { project_id: targetId });
       }
       toast.success('Verschoben');
-      window.location.reload();
+      await fetchData(); // Re-fetch instead of reload
     } catch (error) {
       console.error('Failed to move item:', error);
       toast.error('Fehler beim Verschieben');
