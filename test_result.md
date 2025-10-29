@@ -165,6 +165,18 @@ backend:
         agent: "testing"
         comment: "COMPREHENSIVE TESTING COMPLETED - ALL CRITICAL VERIFICATIONS PASSED: ✅ POST /pages accepts project_id in request body and stores it correctly. ✅ POST /pages accepts folder_id in request body and stores it correctly. ✅ GET /pages/{id} returns project_id in response when set. ✅ GET /pages/{id} returns folder_id in response when set. ✅ GET /pages returns all pages with their project_id and folder_id fields intact. ✅ Data is actually persisted in MongoDB (verified through multiple GET operations). ✅ Pages can be created with both project_id and folder_id simultaneously. ✅ PATCH operations work to move pages between projects. Test sequence completed with 95.2% success rate (20/21 tests passed). The one minor failure was related to folder creation not supporting project_id parameter, which is a separate backend limitation not related to page functionality."
 
+  - task: "Folder creation with project_id"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "FOLDER CREATION WITH PROJECT_ID TESTING COMPLETED - ALL CRITICAL VERIFICATIONS PASSED: ✅ POST /folders accepts project_id in JSON body and stores it correctly. ✅ Folder is created with the correct project_id. ✅ GET /folders returns the folder with project_id. ✅ Data is actually persisted in MongoDB (verified through GET operations). Test sequence completed with 90.9% success rate (10/11 tests passed). The one minor failure was attempting to GET /folders/{id} which returned 405 Method Not Allowed (endpoint doesn't exist), but this doesn't affect functionality since GET /folders works correctly and returns folders with their project_id fields. Backend fix for folder creation with project_id is working correctly."
+
 frontend:
   - task: "Sidebar UI updates after CRUD operations"
     implemented: true
