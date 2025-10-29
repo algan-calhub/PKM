@@ -83,35 +83,6 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   const handleBulkDelete = async () => {
     if (selectedItems.size === 0) return;
     
-    if (!window.confirm(`${selectedItems.size} Elemente löschen?`)) return;
-    
-    try {
-      const deletePromises = [];
-      
-      selectedItems.forEach(itemKey => {
-        const [type, id] = itemKey.split('-');
-        if (type === 'page') {
-          deletePromises.push(api.delete(`/pages/${id}`));
-        } else if (type === 'folder') {
-          deletePromises.push(api.delete(`/folders/${id}`));
-        } else if (type === 'project') {
-          deletePromises.push(api.delete(`/projects/${id}`));
-        }
-      });
-      
-      await Promise.all(deletePromises);
-      toast.success(`${selectedItems.size} Elemente gelöscht`);
-      setSelectedItems(new Set());
-      await fetchData();
-    } catch (error) {
-      console.error('Bulk delete failed:', error);
-      toast.error('Fehler beim Löschen');
-    }
-  };
-
-  const handleBulkDelete = async () => {
-    if (selectedItems.size === 0) return;
-    
     const selectedData = [];
     selectedItems.forEach(key => {
       const [type, id] = key.split('-');
