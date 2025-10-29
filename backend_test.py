@@ -1246,14 +1246,11 @@ class NotionCloneAPITester:
         print(f"   📊 Initial counts - Projects: {initial_project_count}, Folders: {initial_folder_count}, Pages: {initial_page_count}")
         
         # Step 3: Create a test project for deletion
-        project_data = {"name": "Test Project for Trash"}
-        
         project_response = self.run_test(
             "3. Create test project for deletion",
             "POST",
-            "projects",
-            200,
-            data=project_data
+            "projects?name=Test Project for Trash",
+            200
         )
         
         if not project_response or 'id' not in project_response:
