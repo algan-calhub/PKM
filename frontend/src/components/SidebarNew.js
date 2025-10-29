@@ -574,9 +574,10 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 className="flex-1 bg-transparent outline-none text-xs font-semibold uppercase text-gray-600"
                 onClick={(e) => e.stopPropagation()}
               />
-            ) : (
-              <span className="text-xs font-semibold text-gray-500 uppercase">{project.name}</span>
-            )}
+              ) : (
+                <span className="text-xs font-semibold text-gray-500 uppercase">{project.name}</span>
+              )}
+            </div>
           </div>
           <div className="flex items-center space-x-1">
             <button onClick={(e) => { e.stopPropagation(); createPage(null, project.id); }} className="text-gray-500 hover:text-gray-700">
