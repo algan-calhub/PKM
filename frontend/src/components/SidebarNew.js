@@ -82,12 +82,15 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
 
   const createFolder = async (projectId = null) => {
     try {
-      await api.post('/folders', {
+      const response = await api.post('/folders', {
         name: 'Neuer Ordner',
         project_id: projectId,
       });
       toast.success('Ordner erstellt');
-      await fetchData(); // Re-fetch to ensure UI updates
+      await fetchData();
+      // Enter edit mode immediately
+      setEditingId(response.data.id);
+      setEditingName(response.data.name);
     } catch (error) {
       console.error('Failed to create folder:', error);
       toast.error('Fehler beim Erstellen');
