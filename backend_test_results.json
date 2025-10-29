@@ -1,8 +1,8 @@
 {
-  "timestamp": "2025-10-29T00:20:42.811785",
-  "total_tests": 21,
-  "passed_tests": 20,
-  "success_rate": 95.23809523809523,
+  "timestamp": "2025-10-29T00:33:35.888328",
+  "total_tests": 11,
+  "passed_tests": 10,
+  "success_rate": 90.9090909090909,
   "results": [
     {
       "name": "1. Login to get JWT token",
@@ -15,97 +15,47 @@
       "details": "Status: 200"
     },
     {
-      "name": "3. Create test page WITH project_id",
+      "name": "3. Create folder WITH project_id set to created project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "\u2705 CRITICAL: POST /pages accepts project_id in request body",
+      "name": "\u2705 CRITICAL: POST /folders accepts project_id in JSON body",
       "success": true,
-      "details": "project_id stored: 845360c3-5b88-452e-803f-073ab936fe37"
+      "details": "project_id stored: 3a05c622-b5a7-48a2-b91d-7d963b60fa0b"
     },
     {
-      "name": "4. GET created page to verify project_id",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "\u2705 CRITICAL: GET /pages/{id} returns project_id in response",
-      "success": true,
-      "details": "project_id retrieved: 845360c3-5b88-452e-803f-073ab936fe37"
-    },
-    {
-      "name": "5. Create test folder",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "5a. Backend Limitation: Folder creation doesn't support project_id",
+      "name": "4. GET created folder to verify project_id is present",
       "success": false,
-      "details": "Backend needs to be updated to support project_id in folder creation"
+      "details": "Status: 405, Expected: 200, Error: Method Not Allowed"
     },
     {
-      "name": "6. Create page WITH both project_id AND folder_id",
+      "name": "4. GET all folders to find created folder",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "\u2705 CRITICAL: POST /pages accepts folder_id in request body",
+      "name": "\u2705 CRITICAL: Folder created with correct project_id",
       "success": true,
-      "details": "folder_id stored: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
+      "details": "project_id retrieved: 3a05c622-b5a7-48a2-b91d-7d963b60fa0b"
     },
     {
-      "name": "\u2705 Page created with both project_id and folder_id",
+      "name": "\u2705 CRITICAL: GET /folders returns folder with project_id",
       "success": true,
-      "details": "project_id: 845360c3-5b88-452e-803f-073ab936fe37, folder_id: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
+      "details": "Found 1 folders with project_id 3a05c622-b5a7-48a2-b91d-7d963b60fa0b"
     },
     {
-      "name": "7. GET page with both IDs to verify storage",
+      "name": "\u2705 Our created folder found in project folders list",
       "success": true,
-      "details": "Status: 200"
+      "details": "Folder 'Test Folder with Project ID' has project_id: 3a05c622-b5a7-48a2-b91d-7d963b60fa0b"
     },
     {
-      "name": "\u2705 CRITICAL: GET /pages/{id} returns folder_id in response",
-      "success": true,
-      "details": "folder_id retrieved: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
-    },
-    {
-      "name": "\u2705 GET page returns both project_id and folder_id",
-      "success": true,
-      "details": "project_id: 845360c3-5b88-452e-803f-073ab936fe37, folder_id: 3962cf42-6937-4b7f-b63b-bd314bc6ceef"
-    },
-    {
-      "name": "8. GET all pages to verify project_id filtering",
+      "name": "6a. Delete test folder",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "\u2705 CRITICAL: GET /pages returns pages with project_id",
-      "success": true,
-      "details": "Found 2 pages with project_id 845360c3-5b88-452e-803f-073ab936fe37"
-    },
-    {
-      "name": "\u2705 CRITICAL: GET /pages returns pages with folder_id",
-      "success": true,
-      "details": "Found 1 pages with folder_id"
-    },
-    {
-      "name": "9a. Delete test page",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "9b. Delete page with both IDs",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "9c. Delete test folder",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "9d. Delete test project",
+      "name": "6b. Delete test project",
       "success": true,
       "details": "Status: 200"
     }
