@@ -249,45 +249,57 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           <span className="truncate text-sm">{page.title || 'Unbenannte Seite'}</span>
         )}
       </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-          <button className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded">
-            <MoreHorizontal size={14} />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              setEditingId(page.id);
-              setEditingName(page.title);
-            }}
-          >
-            <Edit2 size={14} className="mr-2" />
-            Umbenennen
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              setItemToMove({ ...page, type: 'page' });
-              setMoveDialogOpen(true);
-            }}
-          >
-            <FolderIcon size={14} className="mr-2" />
-            Verschieben
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              setItemToDelete({ id: page.id, type: 'page', name: page.title });
-              setDeleteDialogOpen(true);
-            }} 
-            className="text-red-600"
-          >
-            <Trash2 size={14} className="mr-2" />
-            Löschen
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="relative">
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpenDropdown(openDropdown === `page-${page.id}` ? null : `page-${page.id}`);
+          }}
+          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded"
+        >
+          <MoreHorizontal size={14} />
+        </button>
+        {openDropdown === `page-${page.id}` && (
+          <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenDropdown(null);
+                setEditingId(page.id);
+                setEditingName(page.title);
+              }}
+              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
+            >
+              <Edit2 size={14} className="mr-2" />
+              Umbenennen
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenDropdown(null);
+                setItemToMove({ ...page, type: 'page' });
+                setMoveDialogOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
+            >
+              <FolderIcon size={14} className="mr-2" />
+              Verschieben
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpenDropdown(null);
+                setItemToDelete({ id: page.id, type: 'page', name: page.title });
+                setDeleteDialogOpen(true);
+              }}
+              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center text-red-600"
+            >
+              <Trash2 size={14} className="mr-2" />
+              Löschen
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 
