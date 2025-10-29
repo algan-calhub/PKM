@@ -530,9 +530,9 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   };
 
   function renderProject(project) {
-    const projectFolders = folders.filter((f) => f.project_id === project.id);
-    const projectPages = pages.filter((p) => p.project_id === project.id && !p.folder_id);
-    const isExpanded = expandedProjects[project.id];
+    // const projectFolders = folders.filter((f) => f.project_id === project.id);
+    // const projectPages = pages.filter((p) => p.project_id === project.id && !p.folder_id);
+    // const isExpanded = expandedProjects[project.id];
 
     return (
       <div key={project.id} className="mb-4">
