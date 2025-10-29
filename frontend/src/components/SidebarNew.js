@@ -132,7 +132,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       await api.delete(`/pages/${pageId}`);
       if (currentPageId === pageId) navigate('/');
       toast.success('Seite gelöscht');
-      window.location.reload();
+      await fetchData(); // Re-fetch instead of reload
     } catch (error) {
       console.error('Failed to delete page:', error);
       toast.error('Fehler beim Löschen');
