@@ -612,6 +612,40 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      {deleteDialogOpen && itemToDelete && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setDeleteDialogOpen(false)}>
+          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-semibold mb-4">
+              {itemToDelete.type === 'project' && 'Projekt löschen?'}
+              {itemToDelete.type === 'folder' && 'Ordner löschen?'}
+              {itemToDelete.type === 'page' && 'Seite löschen?'}
+            </h3>
+            <p className="text-gray-600 mb-6">
+              {itemToDelete.type === 'project' && 'Ordner und Seiten werden zur Root-Ebene verschoben.'}
+              {itemToDelete.type === 'folder' && 'Seiten werden zur Root-Ebene verschoben.'}
+              {itemToDelete.type === 'page' && 'Diese Aktion kann nicht rückgängig gemacht werden.'}
+            </p>
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" size="sm" onClick={() => {
+                setDeleteDialogOpen(false);
+                setItemToDelete(null);
+              }}>
+                Abbrechen
+              </Button>
+              <Button 
+                variant="destructive" 
+                size="sm" 
+                onClick={handleDelete}
+                className="bg-red-600 hover:bg-red-700 text-white"
+              >
+                Löschen
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
