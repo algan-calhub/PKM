@@ -332,7 +332,7 @@ async def get_pages(parent_id: Optional[str] = None, in_database: Optional[str] 
 
 @api_router.get("/pages/{page_id}", response_model=Page)
 async def get_page(page_id: str, current_user: User = Depends(get_current_user)):
-    page = await db.pages.find_one({"id": page_id, "user_id": current_user.id}, {"_id": 0})
+    page = await db.pages.find_one({"id": page_id, "user_id": current_user.id, "is_deleted": {"$ne": True}}, {"_id": 0})
     if not page:
         raise HTTPException(status_code=404, detail="Page not found")
     return page
