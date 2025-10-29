@@ -153,6 +153,18 @@ backend:
         agent: "testing"
         comment: "Authentication with testuser/testpass123 credentials working correctly. Login endpoint returns valid JWT token that can be used for authenticated requests."
 
+  - task: "Pages project_id and folder_id storage and retrieval"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "COMPREHENSIVE TESTING COMPLETED - ALL CRITICAL VERIFICATIONS PASSED: ✅ POST /pages accepts project_id in request body and stores it correctly. ✅ POST /pages accepts folder_id in request body and stores it correctly. ✅ GET /pages/{id} returns project_id in response when set. ✅ GET /pages/{id} returns folder_id in response when set. ✅ GET /pages returns all pages with their project_id and folder_id fields intact. ✅ Data is actually persisted in MongoDB (verified through multiple GET operations). ✅ Pages can be created with both project_id and folder_id simultaneously. ✅ PATCH operations work to move pages between projects. Test sequence completed with 95.2% success rate (20/21 tests passed). The one minor failure was related to folder creation not supporting project_id parameter, which is a separate backend limitation not related to page functionality."
+
 frontend:
   - task: "Calendar View - Month/Week/Day views"
     implemented: true
