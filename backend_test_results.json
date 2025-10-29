@@ -1,73 +1,93 @@
 {
-  "timestamp": "2025-10-28T23:54:47.740407",
-  "total_tests": 13,
-  "passed_tests": 13,
-  "success_rate": 100.0,
+  "timestamp": "2025-10-29T00:15:41.260971",
+  "total_tests": 17,
+  "passed_tests": 15,
+  "success_rate": 88.23529411764706,
   "results": [
     {
-      "name": "Login with testuser",
+      "name": "1. Login with testuser/testpass123",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Create test page for deletion",
+      "name": "2. Create a project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Verify page exists before deletion",
+      "name": "3. Create page in project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Delete page",
+      "name": "3a. Verify page response includes project_id",
+      "success": true,
+      "details": "project_id: 81e3e768-1f9b-4aa8-9adf-3dd8c7224d2d"
+    },
+    {
+      "name": "4. Get all pages",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Verify page deleted (should be 404)",
+      "name": "4a. Verify page has project_id in GET response",
       "success": true,
-      "details": "Status: 404"
+      "details": "project_id: 81e3e768-1f9b-4aa8-9adf-3dd8c7224d2d"
     },
     {
-      "name": "Create test folder for deletion",
+      "name": "5. Create folder in project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Delete folder",
+      "name": "5a. Verify folder response includes project_id",
+      "success": false,
+      "details": "Expected: 81e3e768-1f9b-4aa8-9adf-3dd8c7224d2d, Got: None"
+    },
+    {
+      "name": "6. Get all folders",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Get folders after deletion",
+      "name": "6a. Verify folder has project_id in GET response",
+      "success": false,
+      "details": "Folder not found or project_id mismatch. Found: None"
+    },
+    {
+      "name": "7. Create page without project_id",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Verify folder deleted from list",
-      "success": true,
-      "details": "Folder still exists: False"
-    },
-    {
-      "name": "Create test project for deletion",
+      "name": "7a. PATCH page to move to project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Delete project",
+      "name": "7b. Verify PATCH response includes project_id",
+      "success": true,
+      "details": "project_id: 81e3e768-1f9b-4aa8-9adf-3dd8c7224d2d"
+    },
+    {
+      "name": "7c. GET page to verify project_id is set",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Get projects after deletion",
+      "name": "7d. Verify moved page has project_id",
+      "success": true,
+      "details": "project_id: 81e3e768-1f9b-4aa8-9adf-3dd8c7224d2d"
+    },
+    {
+      "name": "Get all pages for database verification",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "Verify project deleted from list",
+      "name": "Get all folders for database verification",
       "success": true,
-      "details": "Project still exists: False"
+      "details": "Status: 200"
     }
   ]
 }
