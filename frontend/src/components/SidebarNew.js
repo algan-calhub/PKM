@@ -146,6 +146,61 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     }
   };
 
+  // Bulk actions functions
+  const handleBulkDelete = async () => {
+    const selectedItemsData = getSelectedItemsData();
+    if (selectedItemsData.length === 0) return;
+    
+    const itemNames = selectedItemsData.map(item => 
+      item.name || item.title || 'Unbenannt'
+    ).join(', ');
+    
+    if (!window.confirm(`${selectedItemsData.length} Elemente löschen: ${itemNames}?`)) {
+      return;
+    }
+    
+    try {
+      // Delete all selected items
+      for (const item of selectedItemsData) {
+        if (item.type === 'project') {
+          await api.delete(`/projects/${item.id}`);
+        } else if (item.type === 'folder') {
+          await api.delete(`/folders/${item.id}`);
+        } else if (item.type === 'page') {
+          await api.delete(`/pages/${item.id}`);
+        }
+      }
+      
+      toast.success(`${selectedItemsData.length} Elemente gelöscht`);
+      clearSelection();
+      await fetchData();
+    } catch (error) {
+      console.error('Bulk delete failed:', error);
+      toast.error('Fehler beim Löschen');
+    }
+  };
+
+  const handleBulkMove = () => {
+    const selectedItemsData = getSelectedItemsData();
+    if (selectedItemsData.length === 0) return;
+    
+    // Use existing move dialog but with multiple items
+    setItemToMove(selectedItemsData[0]); // For now, just use first item logic
+    setMoveDialogOpen(true);
+  };
+
+  const handleBulkCopy = () => {
+    toast.info('Kopieren-Feature noch nicht implementiert');
+  };
+
+  const handleBulkDownload = () => {
+    toast.info('Download-Feature noch nicht implementiert');
+  };
+
+  const handleBulkShare = () => {
+    toast.info('Teilen-Feature noch nicht implementiert');
+  };
+
   const fetchData = async () => {
     try {
       const [projectsRes, foldersRes, pagesRes] = await Promise.all([
