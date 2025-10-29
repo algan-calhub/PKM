@@ -1,8 +1,8 @@
 {
-  "timestamp": "2025-10-29T17:08:04.067257",
-  "total_tests": 30,
-  "passed_tests": 29,
-  "success_rate": 96.66666666666667,
+  "timestamp": "2025-10-29T17:08:21.512671",
+  "total_tests": 31,
+  "passed_tests": 31,
+  "success_rate": 100.0,
   "results": [
     {
       "name": "1. Login to get JWT token",
@@ -42,7 +42,7 @@
     {
       "name": "\u2705 CRITICAL: Project no longer appears in GET /projects",
       "success": true,
-      "details": "Project 9753aee4-be77-4516-9ea6-af8d3c2c9cf7 correctly hidden from projects list"
+      "details": "Project ba13ca92-b5d2-46d7-be9c-c94dbaaf265b correctly hidden from projects list"
     },
     {
       "name": "6. GET /trash - verify project appears in trash",
@@ -52,7 +52,7 @@
     {
       "name": "\u2705 CRITICAL: Project appears in trash",
       "success": true,
-      "details": "Found project in trash with ID: 126ddf4d-4292-4612-9692-ef30bcad30e4"
+      "details": "Found project in trash with ID: 14df05b5-6904-4737-9167-4a3efb835587"
     },
     {
       "name": "\u2705 Trash item has correct item_type",
@@ -60,9 +60,9 @@
       "details": "item_type: project"
     },
     {
-      "name": "\u274c Trash item has incorrect item_name",
-      "success": false,
-      "details": "Expected: 'Test Project for Trash', Got: Neues Projekt"
+      "name": "\u2705 Trash item has correct item_name",
+      "success": true,
+      "details": "item_name: Test Project for Trash"
     },
     {
       "name": "\u2705 Trash item has correct expires_at",
@@ -72,7 +72,7 @@
     {
       "name": "\u2705 Trash item has deleted_at timestamp",
       "success": true,
-      "details": "deleted_at: 2025-10-29T17:08:03.544335+00:00"
+      "details": "deleted_at: 2025-10-29T17:08:21.005016+00:00"
     },
     {
       "name": "\u2705 Trash item has correct user_id",
@@ -92,12 +92,17 @@
     {
       "name": "\u2705 CRITICAL: Project reappears in projects list after restore",
       "success": true,
-      "details": "Project 9753aee4-be77-4516-9ea6-af8d3c2c9cf7 successfully restored"
+      "details": "Project ba13ca92-b5d2-46d7-be9c-c94dbaaf265b successfully restored"
     },
     {
       "name": "11. GET /trash - verify item removed from trash",
       "success": true,
       "details": "Status: 200"
+    },
+    {
+      "name": "\u2705 CRITICAL: Item removed from trash after restore",
+      "success": true,
+      "details": "Trash item 14df05b5-6904-4737-9167-4a3efb835587 correctly removed"
     },
     {
       "name": "12. Create test folder for deletion",
