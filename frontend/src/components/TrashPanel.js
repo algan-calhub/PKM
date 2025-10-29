@@ -175,7 +175,7 @@ const TrashPanel = ({ isOpen, onClose }) => {
                       onClick={() => restoreItem(item.id, item.item_name)}
                       className="text-green-600 border-green-600 hover:bg-green-50"
                     >
-                      <RestoreIcon size={14} className="mr-1" />
+                      <ArchiveRestore size={14} className="mr-1" />
                       Wiederherstellen
                     </Button>
                     <Button
