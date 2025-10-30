@@ -5,12 +5,14 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { toast } from 'sonner';
 import TrashPanel from './TrashPanel';
+import UserMenu from './UserMenu';
 import {
   Plus,
   FileText,
   LogOut,
   Search,
   MoreHorizontal,
+  MoreVertical,
   Trash2,
   ChevronRight,
   ChevronDown,
