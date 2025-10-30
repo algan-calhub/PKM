@@ -438,6 +438,145 @@ async def delete_page(page_id: str, current_user: User = Depends(get_current_use
     
     return {"success": True}
 
+# Export/Import Routes
+from fastapi.responses import PlainTextResponse
+
+@api_router.get("/pages/{page_id}/export")
+async def export_page(page_id: str, format: str = "md", current_user: User = Depends(get_current_user)):
+    # Get page
+    page = await db.pages.find_one({"id": page_id, "user_id": current_user.id})
+    if not page:
+        raise HTTPException(status_code=404, detail="Page not found")
+    
+    # Get all blocks
+    blocks = await db.blocks.find({"id": {"$in": page.get("blocks", [])}}).to_list(length=None)
+    blocks_dict = {block["id"]: block for block in blocks}
+    
+    if format == "md":
+        # Convert to Markdown
+        markdown = f"# {page.get('title', 'Untitled')}\n\n"
+        
+        for block_id in page.get("blocks", []):
+            block = blocks_dict.get(block_id)
+            if not block:
+                continue
+                
+            block_type = block.get("type")
+            content = block.get("content", {})
+            
+            if block_type == "text":
+                markdown += content.get("text", "") + "\n\n"
+            elif block_type == "heading1":
+                markdown += f"# {content.get('text', '')}\n\n"
+            elif block_type == "heading2":
+                markdown += f"## {content.get('text', '')}\n\n"
+            elif block_type == "heading3":
+                markdown += f"### {content.get('text', '')}\n\n"
+            elif block_type == "bullet":
+                markdown += f"- {content.get('text', '')}\n"
+            elif block_type == "number":
+                markdown += f"1. {content.get('text', '')}\n"
+            elif block_type == "todo":
+                checked = "x" if content.get("checked") else " "
+                markdown += f"- [{checked}] {content.get('text', '')}\n"
+            elif block_type == "quote":
+                markdown += f"> {content.get('text', '')}\n\n"
+            elif block_type == "code":
+                lang = content.get("language", "")
+                code = content.get("code", "")
+                markdown += f"```{lang}\n{code}\n```\n\n"
+            elif block_type == "divider":
+                markdown += "---\n\n"
+        
+        return PlainTextResponse(
+            content=markdown,
+            media_type="text/markdown",
+            headers={
+                "Content-Disposition": f"attachment; filename={page.get('title', 'page')}.md"
+            }
+        )
+    else:
+        raise HTTPException(status_code=400, detail="Unsupported format")
+
+class ImportData(BaseModel):
+    content: str
+    title: Optional[str] = None
+    folder_id: Optional[str] = None
+    project_id: Optional[str] = None
+
+@api_router.post("/pages/import")
+async def import_page(import_data: ImportData, current_user: User = Depends(get_current_user)):
+    # Parse markdown content
+    lines = import_data.content.split('\n')
+    
+    # Extract title from first heading or use provided title
+    title = import_data.title or "Importierte Seite"
+    blocks_to_create = []
+    
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        
+        if not line:
+            i += 1
+            continue
+        
+        # Parse different markdown elements
+        if line.startswith('# '):
+            if i == 0 and not import_data.title:
+                title = line[2:]
+            else:
+                blocks_to_create.append({"type": "heading1", "content": {"text": line[2:]}})
+        elif line.startswith('## '):
+            blocks_to_create.append({"type": "heading2", "content": {"text": line[3:]}})
+        elif line.startswith('### '):
+            blocks_to_create.append({"type": "heading3", "content": {"text": line[4:]}})
+        elif line.startswith('- [x] ') or line.startswith('- [ ] '):
+            checked = line[3] == 'x'
+            blocks_to_create.append({"type": "todo", "content": {"text": line[6:], "checked": checked}})
+        elif line.startswith('- '):
+            blocks_to_create.append({"type": "bullet", "content": {"text": line[2:]}})
+        elif line.startswith('1. '):
+            blocks_to_create.append({"type": "number", "content": {"text": line[3:]}})
+        elif line.startswith('> '):
+            blocks_to_create.append({"type": "quote", "content": {"text": line[2:]}})
+        elif line.startswith('```'):
+            # Code block
+            lang = line[3:].strip()
+            code_lines = []
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith('```'):
+                code_lines.append(lines[i])
+                i += 1
+            blocks_to_create.append({"type": "code", "content": {"language": lang, "code": '\n'.join(code_lines)}})
+        elif line == '---':
+            blocks_to_create.append({"type": "divider", "content": {}})
+        else:
+            # Regular text
+            blocks_to_create.append({"type": "text", "content": {"text": line}})
+        
+        i += 1
+    
+    # Create page
+    page = Page(
+        title=title,
+        user_id=current_user.id,
+        folder_id=import_data.folder_id,
+        project_id=import_data.project_id
+    )
+    
+    # Create blocks
+    block_ids = []
+    for block_data in blocks_to_create:
+        block = Block(**block_data)
+        await db.blocks.insert_one(block.model_dump())
+        block_ids.append(block.id)
+    
+    page.blocks = block_ids
+    await db.pages.insert_one(page.model_dump())
+    
+    return page
+
 # Block Routes
 @api_router.post("/blocks", response_model=Block)
 async def create_block(block_data: BlockCreate, current_user: User = Depends(get_current_user)):
