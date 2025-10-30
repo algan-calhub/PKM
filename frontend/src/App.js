@@ -6,6 +6,7 @@ import AuthPage from './pages/AuthPage';
 import WorkspacePage from './pages/WorkspacePage';
 import PageEditor from './pages/PageEditor';
 import { Toaster } from './components/ui/sonner';
+import { SettingsProvider } from './contexts/SettingsContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
