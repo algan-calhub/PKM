@@ -109,7 +109,7 @@ const UserMenu = ({ user, onLogout }) => {
       <div className="relative">
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded-md"
+          className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded-md w-full"
         >
           <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
             {user?.username?.charAt(0).toUpperCase() || 'U'}
@@ -124,7 +124,7 @@ const UserMenu = ({ user, onLogout }) => {
               className="fixed inset-0 z-10"
               onClick={() => setIsOpen(false)}
             />
-            <div className="absolute bottom-full mb-2 right-0 z-20 bg-white rounded-md shadow-lg border border-gray-200 py-1 w-48">
+            <div className="absolute bottom-full left-0 mb-2 z-20 bg-white rounded-md shadow-lg border border-gray-200 py-1 w-48">
               <button
                 onClick={() => {
                   setShowSettings(true);
