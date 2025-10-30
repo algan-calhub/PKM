@@ -296,6 +296,57 @@ async def login(user_data: UserLogin):
 async def get_me(current_user: User = Depends(get_current_user)):
     return current_user
 
+# User Profile Management
+class UserProfileUpdate(BaseModel):
+    username: Optional[str] = None
+    email: Optional[str] = None
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+@api_router.put("/users/me", response_model=User)
+async def update_profile(profile_data: UserProfileUpdate, current_user: User = Depends(get_current_user)):
+    update_data = {}
+    
+    if profile_data.username:
+        # Check if username already exists
+        existing = await db.users.find_one({"username": profile_data.username, "id": {"$ne": current_user.id}})
+        if existing:
+            raise HTTPException(status_code=400, detail="Username bereits vergeben")
+        update_data["username"] = profile_data.username
+    
+    if profile_data.email is not None:
+        update_data["email"] = profile_data.email
+    
+    if update_data:
+        await db.users.update_one(
+            {"id": current_user.id},
+            {"$set": update_data}
+        )
+    
+    # Fetch updated user
+    user = await db.users.find_one({"id": current_user.id})
+    return User(**user)
+
+@api_router.put("/users/me/password")
+async def change_password(password_data: PasswordChange, current_user: User = Depends(get_current_user)):
+    # Verify current password
+    user = await db.users.find_one({"id": current_user.id})
+    if not verify_password(password_data.current_password, user["hashed_password"]):
+        raise HTTPException(status_code=400, detail="Aktuelles Passwort ist falsch")
+    
+    # Hash new password
+    hashed_password = get_password_hash(password_data.new_password)
+    
+    # Update password
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": {"hashed_password": hashed_password}}
+    )
+    
+    return {"success": True, "message": "Passwort erfolgreich geändert"}
+
 # Page Routes
 @api_router.post("/pages", response_model=Page)
 async def create_page(page_data: PageCreate, current_user: User = Depends(get_current_user)):
