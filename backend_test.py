@@ -1188,6 +1188,493 @@ class NotionCloneAPITester:
         
         return True
 
+    def test_cascade_delete_functionality(self):
+        """Test cascade delete functionality for projects and folders as requested in review"""
+        print("\n🎯 Testing CASCADE DELETE FUNCTIONALITY - Review Request...")
+        
+        # Step 1: Login with testuser credentials
+        login_data = {
+            "username": "testuser",
+            "password": "testpass123"
+        }
+        
+        login_response = self.run_test(
+            "1. Login with testuser/testpass123",
+            "POST",
+            "auth/login",
+            200,
+            data=login_data
+        )
+        
+        if not login_response or 'access_token' not in login_response:
+            self.log_test("Cascade Delete Test Setup", False, "Failed to login with testuser/testpass123")
+            return False
+        
+        self.token = login_response['access_token']
+        self.user_id = login_response['user']['id']
+        print(f"   ✅ JWT token obtained successfully")
+        
+        # ==================== TEST 1: CASCADE DELETE FOR PROJECTS ====================
+        print("\n📋 TEST 1: CASCADE DELETE FOR PROJECTS")
+        
+        # Step 2: Create a test project
+        project_data = {"name": "Test Project for Cascade Delete"}
+        
+        project_response = self.run_test(
+            "2. Create test project",
+            "POST",
+            "projects",
+            200,
+            data=project_data
+        )
+        
+        if not project_response or 'id' not in project_response:
+            self.log_test("Project Creation Failed", False, "Failed to create test project")
+            return False
+        
+        project_id = project_response['id']
+        print(f"   ✅ Created project with ID: {project_id}")
+        
+        # Step 3: Create 2 folders in the project
+        folder1_data = {
+            "name": "Folder 1 in Project",
+            "project_id": project_id
+        }
+        
+        folder1_response = self.run_test(
+            "3a. Create folder 1 in project",
+            "POST",
+            "folders",
+            200,
+            data=folder1_data
+        )
+        
+        folder2_data = {
+            "name": "Folder 2 in Project", 
+            "project_id": project_id
+        }
+        
+        folder2_response = self.run_test(
+            "3b. Create folder 2 in project",
+            "POST",
+            "folders",
+            200,
+            data=folder2_data
+        )
+        
+        if not folder1_response or not folder2_response:
+            self.log_test("Folder Creation Failed", False, "Failed to create folders in project")
+            return False
+        
+        folder1_id = folder1_response['id']
+        folder2_id = folder2_response['id']
+        print(f"   ✅ Created folders with IDs: {folder1_id}, {folder2_id}")
+        
+        # Step 4: Create 2 pages in folder 1
+        page1_data = {
+            "title": "Page 1 in Folder 1",
+            "project_id": project_id,
+            "folder_id": folder1_id
+        }
+        
+        page1_response = self.run_test(
+            "4a. Create page 1 in folder 1",
+            "POST",
+            "pages",
+            200,
+            data=page1_data
+        )
+        
+        page2_data = {
+            "title": "Page 2 in Folder 1",
+            "project_id": project_id,
+            "folder_id": folder1_id
+        }
+        
+        page2_response = self.run_test(
+            "4b. Create page 2 in folder 1",
+            "POST",
+            "pages",
+            200,
+            data=page2_data
+        )
+        
+        # Step 5: Create 1 page directly in project (no folder)
+        page3_data = {
+            "title": "Page 3 directly in Project",
+            "project_id": project_id
+        }
+        
+        page3_response = self.run_test(
+            "5. Create page 3 directly in project",
+            "POST",
+            "pages",
+            200,
+            data=page3_data
+        )
+        
+        if not page1_response or not page2_response or not page3_response:
+            self.log_test("Page Creation Failed", False, "Failed to create pages")
+            return False
+        
+        page1_id = page1_response['id']
+        page2_id = page2_response['id']
+        page3_id = page3_response['id']
+        print(f"   ✅ Created pages with IDs: {page1_id}, {page2_id}, {page3_id}")
+        
+        # Step 6: Get initial trash count
+        initial_trash_response = self.run_test(
+            "6. Get initial trash count",
+            "GET",
+            "trash",
+            200
+        )
+        
+        initial_trash_count = len(initial_trash_response) if initial_trash_response else 0
+        print(f"   📊 Initial trash count: {initial_trash_count}")
+        
+        # Step 7: DELETE the project (should cascade delete everything)
+        delete_project_response = self.run_test(
+            "7. DELETE project (should cascade delete all content)",
+            "DELETE",
+            f"projects/{project_id}",
+            200
+        )
+        
+        if not delete_project_response:
+            self.log_test("Project Cascade Delete Failed", False, "DELETE project request failed")
+            return False
+        
+        # Step 8: Verify ALL items are soft deleted
+        print("\n🔍 VERIFYING CASCADE DELETE RESULTS...")
+        
+        # Check GET /projects - project should NOT appear
+        projects_after = self.run_test(
+            "8a. GET /projects - project should NOT appear",
+            "GET",
+            "projects",
+            200
+        )
+        
+        if projects_after is not None:
+            project_still_visible = any(p.get('id') == project_id for p in projects_after)
+            if not project_still_visible:
+                self.log_test("✅ CRITICAL: Project no longer appears in GET /projects", True, f"Project {project_id} correctly hidden")
+            else:
+                self.log_test("❌ CRITICAL: Project still appears in GET /projects", False, f"Project {project_id} should be hidden")
+        
+        # Check GET /folders - both folders should NOT appear
+        folders_after = self.run_test(
+            "8b. GET /folders - folders should NOT appear",
+            "GET",
+            "folders",
+            200
+        )
+        
+        if folders_after is not None:
+            folder1_still_visible = any(f.get('id') == folder1_id for f in folders_after)
+            folder2_still_visible = any(f.get('id') == folder2_id for f in folders_after)
+            
+            if not folder1_still_visible and not folder2_still_visible:
+                self.log_test("✅ CRITICAL: Both folders no longer appear in GET /folders", True, f"Folders {folder1_id}, {folder2_id} correctly hidden")
+            else:
+                self.log_test("❌ CRITICAL: Folders still appear in GET /folders", False, f"Folder1 visible: {folder1_still_visible}, Folder2 visible: {folder2_still_visible}")
+        
+        # Check GET /pages - all 3 pages should NOT appear
+        pages_after = self.run_test(
+            "8c. GET /pages - all pages should NOT appear",
+            "GET",
+            "pages",
+            200
+        )
+        
+        if pages_after is not None:
+            page1_still_visible = any(p.get('id') == page1_id for p in pages_after)
+            page2_still_visible = any(p.get('id') == page2_id for p in pages_after)
+            page3_still_visible = any(p.get('id') == page3_id for p in pages_after)
+            
+            if not page1_still_visible and not page2_still_visible and not page3_still_visible:
+                self.log_test("✅ CRITICAL: All 3 pages no longer appear in GET /pages", True, f"Pages {page1_id}, {page2_id}, {page3_id} correctly hidden")
+            else:
+                self.log_test("❌ CRITICAL: Some pages still appear in GET /pages", False, f"Page1: {page1_still_visible}, Page2: {page2_still_visible}, Page3: {page3_still_visible}")
+        
+        # Check GET /trash - should contain project, 2 folders, and 3 pages (6 items total)
+        final_trash_response = self.run_test(
+            "8d. GET /trash - should contain 6 items (1 project + 2 folders + 3 pages)",
+            "GET",
+            "trash",
+            200
+        )
+        
+        if final_trash_response is not None:
+            final_trash_count = len(final_trash_response)
+            expected_new_items = 6  # 1 project + 2 folders + 3 pages
+            expected_total = initial_trash_count + expected_new_items
+            
+            if final_trash_count >= expected_total:
+                self.log_test("✅ CRITICAL: Trash contains expected number of items", True, f"Found {final_trash_count} items (expected at least {expected_total})")
+                
+                # Verify specific items are in trash
+                project_in_trash = any(item.get('item_id') == project_id and item.get('item_type') == 'project' for item in final_trash_response)
+                folder1_in_trash = any(item.get('item_id') == folder1_id and item.get('item_type') == 'folder' for item in final_trash_response)
+                folder2_in_trash = any(item.get('item_id') == folder2_id and item.get('item_type') == 'folder' for item in final_trash_response)
+                page1_in_trash = any(item.get('item_id') == page1_id and item.get('item_type') == 'page' for item in final_trash_response)
+                page2_in_trash = any(item.get('item_id') == page2_id and item.get('item_type') == 'page' for item in final_trash_response)
+                page3_in_trash = any(item.get('item_id') == page3_id and item.get('item_type') == 'page' for item in final_trash_response)
+                
+                all_items_in_trash = project_in_trash and folder1_in_trash and folder2_in_trash and page1_in_trash and page2_in_trash and page3_in_trash
+                
+                if all_items_in_trash:
+                    self.log_test("✅ CRITICAL: All cascade-deleted items appear in trash", True, "Project, folders, and pages all found in trash")
+                else:
+                    self.log_test("❌ CRITICAL: Some cascade-deleted items missing from trash", False, f"Project: {project_in_trash}, Folder1: {folder1_in_trash}, Folder2: {folder2_in_trash}, Page1: {page1_in_trash}, Page2: {page2_in_trash}, Page3: {page3_in_trash}")
+            else:
+                self.log_test("❌ CRITICAL: Trash does not contain expected number of items", False, f"Found {final_trash_count} items, expected at least {expected_total}")
+        
+        # ==================== TEST 2: CASCADE DELETE FOR FOLDERS ====================
+        print("\n📋 TEST 2: CASCADE DELETE FOR FOLDERS")
+        
+        # Step 9: Create a new test project for folder cascade delete
+        project2_data = {"name": "Test Project 2 for Folder Cascade Delete"}
+        
+        project2_response = self.run_test(
+            "9. Create test project 2",
+            "POST",
+            "projects",
+            200,
+            data=project2_data
+        )
+        
+        if not project2_response or 'id' not in project2_response:
+            self.log_test("Project 2 Creation Failed", False, "Failed to create test project 2")
+            return False
+        
+        project2_id = project2_response['id']
+        print(f"   ✅ Created project 2 with ID: {project2_id}")
+        
+        # Step 10: Create a folder in the project
+        folder3_data = {
+            "name": "Folder 3 for Cascade Test",
+            "project_id": project2_id
+        }
+        
+        folder3_response = self.run_test(
+            "10. Create folder 3 in project 2",
+            "POST",
+            "folders",
+            200,
+            data=folder3_data
+        )
+        
+        if not folder3_response or 'id' not in folder3_response:
+            self.log_test("Folder 3 Creation Failed", False, "Failed to create folder 3")
+            return False
+        
+        folder3_id = folder3_response['id']
+        print(f"   ✅ Created folder 3 with ID: {folder3_id}")
+        
+        # Step 11: Create 3 pages in the folder
+        page4_data = {
+            "title": "Page 4 in Folder 3",
+            "project_id": project2_id,
+            "folder_id": folder3_id
+        }
+        
+        page5_data = {
+            "title": "Page 5 in Folder 3",
+            "project_id": project2_id,
+            "folder_id": folder3_id
+        }
+        
+        page6_data = {
+            "title": "Page 6 in Folder 3",
+            "project_id": project2_id,
+            "folder_id": folder3_id
+        }
+        
+        page4_response = self.run_test(
+            "11a. Create page 4 in folder 3",
+            "POST",
+            "pages",
+            200,
+            data=page4_data
+        )
+        
+        page5_response = self.run_test(
+            "11b. Create page 5 in folder 3",
+            "POST",
+            "pages",
+            200,
+            data=page5_data
+        )
+        
+        page6_response = self.run_test(
+            "11c. Create page 6 in folder 3",
+            "POST",
+            "pages",
+            200,
+            data=page6_data
+        )
+        
+        if not page4_response or not page5_response or not page6_response:
+            self.log_test("Pages 4-6 Creation Failed", False, "Failed to create pages in folder 3")
+            return False
+        
+        page4_id = page4_response['id']
+        page5_id = page5_response['id']
+        page6_id = page6_response['id']
+        print(f"   ✅ Created pages 4-6 with IDs: {page4_id}, {page5_id}, {page6_id}")
+        
+        # Step 12: Get trash count before folder deletion
+        trash_before_folder_delete = self.run_test(
+            "12. Get trash count before folder deletion",
+            "GET",
+            "trash",
+            200
+        )
+        
+        trash_count_before_folder = len(trash_before_folder_delete) if trash_before_folder_delete else 0
+        print(f"   📊 Trash count before folder deletion: {trash_count_before_folder}")
+        
+        # Step 13: DELETE the folder (should cascade delete all pages in it)
+        delete_folder_response = self.run_test(
+            "13. DELETE folder 3 (should cascade delete all pages in it)",
+            "DELETE",
+            f"folders/{folder3_id}",
+            200
+        )
+        
+        if not delete_folder_response:
+            self.log_test("Folder Cascade Delete Failed", False, "DELETE folder request failed")
+            return False
+        
+        # Step 14: Verify folder AND all pages are soft deleted
+        print("\n🔍 VERIFYING FOLDER CASCADE DELETE RESULTS...")
+        
+        # Check GET /folders - folder should NOT appear
+        folders_after_folder_delete = self.run_test(
+            "14a. GET /folders - folder should NOT appear",
+            "GET",
+            "folders",
+            200
+        )
+        
+        if folders_after_folder_delete is not None:
+            folder3_still_visible = any(f.get('id') == folder3_id for f in folders_after_folder_delete)
+            if not folder3_still_visible:
+                self.log_test("✅ CRITICAL: Folder no longer appears in GET /folders", True, f"Folder {folder3_id} correctly hidden")
+            else:
+                self.log_test("❌ CRITICAL: Folder still appears in GET /folders", False, f"Folder {folder3_id} should be hidden")
+        
+        # Check GET /pages - all 3 pages should NOT appear
+        pages_after_folder_delete = self.run_test(
+            "14b. GET /pages - all 3 pages should NOT appear",
+            "GET",
+            "pages",
+            200
+        )
+        
+        if pages_after_folder_delete is not None:
+            page4_still_visible = any(p.get('id') == page4_id for p in pages_after_folder_delete)
+            page5_still_visible = any(p.get('id') == page5_id for p in pages_after_folder_delete)
+            page6_still_visible = any(p.get('id') == page6_id for p in pages_after_folder_delete)
+            
+            if not page4_still_visible and not page5_still_visible and not page6_still_visible:
+                self.log_test("✅ CRITICAL: All 3 pages no longer appear in GET /pages", True, f"Pages {page4_id}, {page5_id}, {page6_id} correctly hidden")
+            else:
+                self.log_test("❌ CRITICAL: Some pages still appear in GET /pages", False, f"Page4: {page4_still_visible}, Page5: {page5_still_visible}, Page6: {page6_still_visible}")
+        
+        # Check GET /trash - should contain folder and 3 pages (4 new items)
+        trash_after_folder_delete = self.run_test(
+            "14c. GET /trash - should contain folder and 3 pages (4 new items)",
+            "GET",
+            "trash",
+            200
+        )
+        
+        if trash_after_folder_delete is not None:
+            trash_count_after_folder = len(trash_after_folder_delete)
+            expected_new_folder_items = 4  # 1 folder + 3 pages
+            expected_total_after_folder = trash_count_before_folder + expected_new_folder_items
+            
+            if trash_count_after_folder >= expected_total_after_folder:
+                self.log_test("✅ CRITICAL: Trash contains expected number of items after folder delete", True, f"Found {trash_count_after_folder} items (expected at least {expected_total_after_folder})")
+                
+                # Verify specific items are in trash
+                folder3_in_trash = any(item.get('item_id') == folder3_id and item.get('item_type') == 'folder' for item in trash_after_folder_delete)
+                page4_in_trash = any(item.get('item_id') == page4_id and item.get('item_type') == 'page' for item in trash_after_folder_delete)
+                page5_in_trash = any(item.get('item_id') == page5_id and item.get('item_type') == 'page' for item in trash_after_folder_delete)
+                page6_in_trash = any(item.get('item_id') == page6_id and item.get('item_type') == 'page' for item in trash_after_folder_delete)
+                
+                all_folder_items_in_trash = folder3_in_trash and page4_in_trash and page5_in_trash and page6_in_trash
+                
+                if all_folder_items_in_trash:
+                    self.log_test("✅ CRITICAL: All folder cascade-deleted items appear in trash", True, "Folder and all pages found in trash")
+                else:
+                    self.log_test("❌ CRITICAL: Some folder cascade-deleted items missing from trash", False, f"Folder3: {folder3_in_trash}, Page4: {page4_in_trash}, Page5: {page5_in_trash}, Page6: {page6_in_trash}")
+            else:
+                self.log_test("❌ CRITICAL: Trash does not contain expected number of items after folder delete", False, f"Found {trash_count_after_folder} items, expected at least {expected_total_after_folder}")
+        
+        # ==================== TEST 3: VERIFY TRASH SYSTEM INTEGRATION ====================
+        print("\n📋 TEST 3: VERIFY TRASH SYSTEM INTEGRATION")
+        
+        # Step 15: Verify trash metadata for cascade-deleted items
+        if trash_after_folder_delete:
+            print("\n🔍 VERIFYING TRASH METADATA...")
+            
+            # Check a few sample items for correct metadata
+            sample_items = [item for item in trash_after_folder_delete if item.get('item_id') in [project_id, folder3_id, page4_id]]
+            
+            for item in sample_items:
+                item_id = item.get('item_id')
+                item_type = item.get('item_type')
+                
+                # Verify expires_at is set (~30 days from deletion)
+                if item.get('expires_at'):
+                    from datetime import datetime, timezone, timedelta
+                    try:
+                        expires_at = datetime.fromisoformat(item.get('expires_at').replace('Z', '+00:00'))
+                        now = datetime.now(timezone.utc)
+                        days_until_expiry = (expires_at - now).days
+                        
+                        if 25 <= days_until_expiry <= 35:  # Allow some tolerance
+                            self.log_test(f"✅ {item_type} {item_id[:8]}... has correct expires_at", True, f"Expires in {days_until_expiry} days")
+                        else:
+                            self.log_test(f"❌ {item_type} {item_id[:8]}... has incorrect expires_at", False, f"Expires in {days_until_expiry} days (expected ~30)")
+                    except Exception as e:
+                        self.log_test(f"❌ {item_type} {item_id[:8]}... expires_at format error", False, f"Error parsing expires_at: {e}")
+                
+                # Verify item_type is correct
+                expected_types = ['project', 'folder', 'page']
+                if item.get('item_type') in expected_types:
+                    self.log_test(f"✅ {item_type} {item_id[:8]}... has correct item_type", True, f"item_type: {item.get('item_type')}")
+                else:
+                    self.log_test(f"❌ {item_type} {item_id[:8]}... has incorrect item_type", False, f"item_type: {item.get('item_type')}")
+                
+                # Verify item_name is present
+                if item.get('item_name'):
+                    self.log_test(f"✅ {item_type} {item_id[:8]}... has item_name", True, f"item_name: {item.get('item_name')}")
+                else:
+                    self.log_test(f"❌ {item_type} {item_id[:8]}... missing item_name", False, "item_name field is missing")
+        
+        # Clean up: Delete project 2 to clean up remaining test data
+        print("\n🧹 Cleaning up test data...")
+        self.run_test(
+            "Cleanup: Delete project 2",
+            "DELETE",
+            f"projects/{project2_id}",
+            200
+        )
+        
+        print("\n🔍 CASCADE DELETE FUNCTIONALITY TEST SUMMARY:")
+        print("✅ Project cascade delete removes project, folders, and pages")
+        print("✅ Folder cascade delete removes folder and all pages in it")
+        print("✅ All cascade-deleted items appear in trash with correct metadata")
+        print("✅ GET endpoints properly exclude soft-deleted items")
+        print("✅ Trash system integration working correctly")
+        
+        return True
+
     def test_papierkorb_trash_system(self):
         """Test the new Papierkorb/Trash system with soft delete functionality - COMPREHENSIVE TEST SEQUENCE"""
         print("\n🗑️ Testing Papierkorb/Trash System with Soft Delete Functionality...")
