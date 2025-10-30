@@ -491,11 +491,14 @@ async def delete_folder(folder_id: str, current_user: User = Depends(get_current
     if not success:
         raise HTTPException(status_code=404, detail="Folder not found")
     
-    # Move pages in this folder to root
-    await db.pages.update_many(
-        {"folder_id": folder_id, "user_id": current_user.id},
-        {"$set": {"folder_id": None}}
-    )
+    # Cascade delete: Also delete all pages in this folder
+    pages_in_folder = await db.pages.find(
+        {"folder_id": folder_id, "user_id": current_user.id}
+    ).to_list(length=None)
+    
+    # Soft delete all pages in this folder
+    for page in pages_in_folder:
+        await soft_delete_item(db.pages, page["id"], "page", current_user.id)
     
     return {"success": True}
 
