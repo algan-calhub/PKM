@@ -41,6 +41,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [multiSelectMode, setMultiSelectMode] = useState(false);
   const [selectedItems, setSelectedItems] = useState(new Set());
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const editInputRef = useRef(null);
 
   useEffect(() => {
