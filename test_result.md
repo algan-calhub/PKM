@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix sidebar UI update issue where newly created/moved pages and folders are not correctly displayed in their assigned projects or folders. Backend is verified to work correctly."
+user_problem_statement: "Fix multi-select functionality: checkboxes not registering clicks, bulk delete showing '0 Auswahl', implement cascade delete (when project/folder deleted, all contents should also be deleted), and ensure 'Alles auswählen' button always visible in multi-select mode."
 
 backend:
   - task: "DELETE /pages/{id} endpoint"
