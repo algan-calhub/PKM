@@ -92,7 +92,11 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     const selectedData = [];
     selectedItems.forEach(key => {
       console.log('Processing key:', key);
-      const [type, id] = key.split('-');
+      // Split only at the first hyphen to get type and full UUID
+      const firstHyphenIndex = key.indexOf('-');
+      const type = key.substring(0, firstHyphenIndex);
+      const id = key.substring(firstHyphenIndex + 1);
+      console.log('Parsed type:', type, 'id:', id);
       let item;
       
       if (type === 'project') {
