@@ -209,13 +209,24 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
               </DialogContent>
             </Dialog>
             <button 
-              onClick={() => {
-                if (window.confirm('Datenbank löschen? Alle Einträge gehen verloren.')) {
-                  onDelete();
+              onClick={async () => {
+                if (window.confirm('Gesamte Datenbank löschen? Alle Einträge gehen unwiderruflich verloren.')) {
+                  try {
+                    // Delete all pages in this database
+                    for (const page of pages) {
+                      await api.delete(`/pages/${page.id}`);
+                    }
+                    // Delete the database block itself
+                    onDelete();
+                    toast.success('Datenbank gelöscht');
+                  } catch (error) {
+                    console.error('Failed to delete database:', error);
+                    toast.error('Fehler beim Löschen der Datenbank');
+                  }
                 }
               }}
               className="opacity-0 group-hover:opacity-100 p-1.5 text-red-500 hover:bg-red-50 rounded-md transition-opacity ml-2"
-              title="Datenbank löschen"
+              title="Datenbank komplett löschen"
             >
               <Trash2 size={16} />
             </button>
