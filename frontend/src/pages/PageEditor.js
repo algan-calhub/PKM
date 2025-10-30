@@ -352,6 +352,15 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
           </div>
         </div>
       </div>
+
+      {/* Command Menu */}
+      {showCommandMenu && (
+        <CommandMenu
+          onSelect={handleCommandSelect}
+          onClose={() => setShowCommandMenu(false)}
+          position={commandMenuPosition}
+        />
+      )}
     </div>
   );
 };
