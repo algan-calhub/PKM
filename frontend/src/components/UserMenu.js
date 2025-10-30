@@ -356,6 +356,12 @@ const UserMenu = ({ user, onLogout }) => {
           </div>
         </div>
       )}
+
+      {/* App Settings Modal */}
+      <SettingsModal 
+        isOpen={showAppSettings} 
+        onClose={() => setShowAppSettings(false)} 
+      />
     </>
   );
 };
