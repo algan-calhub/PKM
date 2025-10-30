@@ -360,9 +360,13 @@ metadata:
 
 test_plan:
   current_focus:
-    - "React 19 Radix UI compatibility fix for dropdown menus"
+    - "Cascade delete for projects"
+    - "Cascade delete for folders"
+    - "Multi-select checkbox click handling"
+    - "Multi-select 'Alles auswählen' button visibility"
+    - "Multi-select bulk delete functionality"
   stuck_tasks:
-    - "DELETE functionality in frontend - Radix UI dropdown menus broken"
+    []
   test_all: false
   test_priority: "high_first"
 
