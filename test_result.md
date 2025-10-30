@@ -313,6 +313,45 @@ frontend:
         agent: "testing"
         comment: "PropertyManager code verified - Timeline ('Zeitleiste') and Calendar ('Kalender') are properly available as view type options in the select dropdown. Implementation is correct."
 
+  - task: "Multi-select checkbox click handling"
+    implemented: true
+    working: "needs_testing"
+    file: "frontend/src/components/SidebarNew.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "needs_testing"
+        agent: "main"
+        comment: "FIXED: Updated checkbox handlers to prevent event bubbling. Added onClick={(e) => e.stopPropagation()} to all checkboxes (projects, folders, pages) to ensure checkbox clicks don't trigger parent div clicks. Also removed duplicate selection logic from page div onClick - now only checkbox onChange handles selection in multi-select mode, and div onClick only navigates when NOT in multi-select mode. This should fix the issue where checkboxes weren't working and only text clicks worked."
+
+  - task: "Multi-select 'Alles auswählen' button visibility"
+    implemented: true
+    working: "needs_testing"
+    file: "frontend/src/components/SidebarNew.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "needs_testing"
+        agent: "main"
+        comment: "FIXED: Changed the condition for showing the selection panel. Previously it only showed when 'multiSelectMode && selectedItems.size > 0', now it shows whenever 'multiSelectMode' is active. The 'Alles auswählen' button is now always visible when multi-select mode is active, and the bulk action buttons (Löschen, Verschieben, Kopieren) only appear when items are actually selected (selectedItems.size > 0)."
+
+  - task: "Multi-select bulk delete functionality"
+    implemented: true
+    working: "needs_testing"
+    file: "frontend/src/components/SidebarNew.js"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "user"
+        comment: "User reported that bulk delete shows '0 Auswahl' even when items are selected via checkboxes, and delete operation doesn't work."
+      - working: "needs_testing"
+        agent: "main"
+        comment: "The handleBulkDelete function implementation looks correct with proper logging. The issue was likely caused by checkboxes not properly updating selectedItems state due to event bubbling. With the checkbox click handling fix (adding stopPropagation to onClick), the selectedItems Set should now be properly populated, and handleBulkDelete should work correctly."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
