@@ -814,4 +814,53 @@ agent_communication:
       
       🏆 FINAL RESULT: 
       The new Papierkorb/Trash system with soft delete functionality is FULLY FUNCTIONAL and ready for production use!
+
+  - agent: "main"
+    message: |
+      🔧 MULTI-SELECT AND CASCADE DELETE FIXES IMPLEMENTED
+      
+      ✅ BACKEND - CASCADE DELETE IMPLEMENTED:
+      1. Modified DELETE /projects/{project_id} endpoint:
+         - Now soft deletes all folders in the project
+         - Now soft deletes all pages in the project
+         - Ensures complete hierarchy cleanup
+         - Previous: moved items to root, Now: properly deletes everything
+      
+      2. Modified DELETE /folders/{folder_id} endpoint:
+         - Now soft deletes all pages in the folder
+         - Ensures folder contents are deleted with folder
+         - Previous: moved pages to root, Now: properly deletes everything
+      
+      ✅ FRONTEND - MULTI-SELECT FIXES:
+      1. Fixed checkbox click handling:
+         - Added onClick={(e) => e.stopPropagation()} to all checkboxes
+         - Prevents checkbox clicks from bubbling to parent divs
+         - Ensures only checkbox onChange updates selection state
+         - Page div onClick now only navigates when NOT in multi-select mode
+      
+      2. Fixed "Alles auswählen" button visibility:
+         - Button now always visible when multiSelectMode is active
+         - Previously only showed when items were already selected
+         - Bulk action buttons (Löschen, Verschieben, Kopieren) only show when selectedItems.size > 0
+      
+      3. handleBulkDelete should now work correctly:
+         - With checkbox fixes, selectedItems Set should populate properly
+         - Function implementation was already correct with proper logging
+         - Issue was checkboxes not updating state due to event bubbling
+      
+      🧪 NEEDS TESTING:
+      Backend Testing (Priority: HIGH):
+      - Test cascade delete for projects (create project → add folders/pages → delete project → verify all deleted)
+      - Test cascade delete for folders (create folder → add pages → delete folder → verify all deleted)
+      - Verify items appear in trash after cascade delete
+      
+      Frontend Testing (Priority: HIGH):
+      - Test multi-select mode activation
+      - Test checkbox clicks on projects, folders, and pages
+      - Test "Alles auswählen" button functionality
+      - Test bulk delete with multiple selected items
+      - Test selection counter shows correct count
+      
+      READY FOR BACKEND TESTING AGENT.
+
       All backend endpoints are working correctly as specified in the review request.
