@@ -580,7 +580,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 }}
                 className="p-1 hover:bg-gray-100 rounded"
               >
-                <MoreVertical size={14} className="text-gray-500" />
+                <MoreHorizontal size={14} className="text-gray-500" />
               </button>
               
               {openDropdown === `project-${project.id}` && (
