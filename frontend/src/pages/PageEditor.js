@@ -140,6 +140,27 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
     }
   };
 
+  const handleExport = async (format = 'md') => {
+    try {
+      const response = await api.get(`/pages/${pageId}/export?format=${format}`, {
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${title || 'page'}.${format}`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      toast.success('Seite exportiert');
+    } catch (error) {
+      console.error('Failed to export:', error);
+      toast.error('Fehler beim Exportieren');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
