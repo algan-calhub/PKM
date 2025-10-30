@@ -7,6 +7,7 @@ const UserMenu = ({ user, onLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [showAppSettings, setShowAppSettings] = useState(false);
   const navigate = useNavigate();
 
   // Profile form state
