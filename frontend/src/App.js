@@ -70,24 +70,25 @@ function App() {
   }
 
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/auth"
-            element={
-              user ? (
-                <Navigate to="/" replace />
-              ) : (
-                <AuthPage onLogin={handleLogin} />
-              )
-            }
-          />
-          <Route
-            path="/"
-            element={
-              user ? (
-                <WorkspacePage user={user} onLogout={handleLogout} />
+    <SettingsProvider>
+      <div className="App">
+        <BrowserRouter>
+          <Routes>
+            <Route
+              path="/auth"
+              element={
+                user ? (
+                  <Navigate to="/" replace />
+                ) : (
+                  <AuthPage onLogin={handleLogin} />
+                )
+              }
+            />
+            <Route
+              path="/"
+              element={
+                user ? (
+                  <WorkspacePage user={user} onLogout={handleLogout} />
               ) : (
                 <Navigate to="/auth" replace />
               )
