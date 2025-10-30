@@ -366,8 +366,6 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Cascade delete for projects"
-    - "Cascade delete for folders"
     - "Multi-select checkbox click handling"
     - "Multi-select 'Alles auswählen' button visibility"
     - "Multi-select bulk delete functionality"
