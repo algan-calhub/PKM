@@ -52,6 +52,11 @@ class User(BaseModel):
     email: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
+class UserSettings(BaseModel):
+    font_size: str = "medium"  # small, medium, large
+    accent_color: str = "#3B82F6"  # default blue
+    dark_mode: bool = False
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
