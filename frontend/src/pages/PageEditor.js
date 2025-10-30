@@ -249,7 +249,13 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
               <ArrowLeft size={16} className="mr-2" />
               Zurück
             </Button>
-            <VersionHistory pageId={pageId} />
+            <div className="flex items-center space-x-2">
+              <Button variant="outline" size="sm" onClick={() => handleExport('md')}>
+                <Download size={16} className="mr-2" />
+                Als Markdown
+              </Button>
+              <VersionHistory pageId={pageId} />
+            </div>
           </div>
 
           <input
