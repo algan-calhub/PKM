@@ -121,10 +121,10 @@ const UserMenu = ({ user, onLogout }) => {
         {isOpen && (
           <>
             <div
-              className="fixed inset-0 z-10"
+              className="fixed inset-0 z-30"
               onClick={() => setIsOpen(false)}
             />
-            <div className="absolute bottom-full left-0 mb-2 z-20 bg-white rounded-md shadow-lg border border-gray-200 py-1 w-48">
+            <div className="absolute bottom-full left-0 mb-2 z-40 bg-white rounded-md shadow-lg border border-gray-200 py-1 w-48">
               <button
                 onClick={() => {
                   setShowSettings(true);
