@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { User, Settings, LogOut, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import SettingsModal from './SettingsModal';
 
 const UserMenu = ({ user, onLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
