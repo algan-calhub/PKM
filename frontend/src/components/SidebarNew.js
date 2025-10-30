@@ -608,37 +608,36 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
 
         {/* Creation buttons */}
         <div className="space-y-2">
-          {/* Row 1: Project and Folder */}
-          <div className="flex space-x-2">
+          {/* All 3 buttons side by side */}
+          <div className="flex space-x-1">
             <Button
               variant="outline"
               size="sm"
               onClick={createProject}
-              className="flex-1 justify-start text-xs h-8"
+              className="flex-1 justify-center text-xs h-8 px-1"
             >
-              <Plus size={12} className="mr-1" />
+              <Plus size={10} className="mr-1" />
               Projekt
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={() => createFolder()}
-              className="flex-1 justify-start text-xs h-8"
+              className="flex-1 justify-center text-xs h-8 px-1"
             >
-              <FolderPlus size={12} className="mr-1" />
+              <FolderPlus size={10} className="mr-1" />
               Ordner
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => createPage()}
+              className="flex-1 justify-center text-xs h-8 px-1"
+            >
+              <FileText size={10} className="mr-1" />
+              Seite
+            </Button>
           </div>
-          {/* Row 2: Page */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => createPage()}
-            className="w-full justify-start text-xs h-8"
-          >
-            <FileText size={12} className="mr-1" />
-            Neue Seite
-          </Button>
         </div>
       </div>
 
