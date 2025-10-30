@@ -838,7 +838,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         </Button>
         
         {/* Selection counter and bulk actions */}
-        {multiSelectMode && selectedItems.size > 0 && (
+        {multiSelectMode && (
           <div className="p-2 bg-blue-50 rounded-md">
             <div className="flex items-center justify-between mb-2">
               <div className="text-xs text-blue-700">
@@ -860,29 +860,31 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                 Alle auswählen
               </Button>
             </div>
-            <div className="flex space-x-1">
-              <Button 
-                size="sm" 
-                variant="outline" 
-                className="text-xs h-6 text-red-600 border-red-300 hover:bg-red-50"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleBulkDelete();
-                }}
-              >
-                <Trash2 size={12} className="mr-1" />
-                Löschen
-              </Button>
-              <Button size="sm" variant="outline" className="text-xs h-6">
-                <FolderIcon size={12} className="mr-1" />
-                Verschieben
-              </Button>
-              <Button size="sm" variant="outline" className="text-xs h-6">
-                <FileText size={12} className="mr-1" />
-                Kopieren
-              </Button>
-            </div>
+            {selectedItems.size > 0 && (
+              <div className="flex space-x-1">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="text-xs h-6 text-red-600 border-red-300 hover:bg-red-50"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleBulkDelete();
+                  }}
+                >
+                  <Trash2 size={12} className="mr-1" />
+                  Löschen
+                </Button>
+                <Button size="sm" variant="outline" className="text-xs h-6">
+                  <FolderIcon size={12} className="mr-1" />
+                  Verschieben
+                </Button>
+                <Button size="sm" variant="outline" className="text-xs h-6">
+                  <FileText size={12} className="mr-1" />
+                  Kopieren
+                </Button>
+              </div>
+            )}
           </div>
         )}
         
