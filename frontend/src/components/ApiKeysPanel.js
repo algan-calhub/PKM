@@ -15,6 +15,8 @@ const ApiKeysPanel = ({ isOpen, onClose }) => {
   useEffect(() => {
     if (isOpen) {
       fetchApiKeys();
+      // Reset created key when opening
+      setCreatedKey(null);
     }
   }, [isOpen]);
 
