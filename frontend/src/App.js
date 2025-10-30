@@ -108,6 +108,7 @@ function App() {
       </BrowserRouter>
       <Toaster position="top-center" />
     </div>
+    </SettingsProvider>
   );
 }
 
