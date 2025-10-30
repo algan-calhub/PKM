@@ -94,15 +94,19 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
   const handlePageClick = (e) => {
     // Check if click is on empty space
     if (e.target === pageContainerRef.current || e.target.closest('.empty-click-area')) {
-      createBlock('text', blocks.length).then((newBlock) => {
-        if (newBlock) {
-          setTimeout(() => {
-            const input = document.querySelector(`[data-block-id="${newBlock.id}"] input, [data-block-id="${newBlock.id}"] textarea`);
-            if (input) input.focus();
-          }, 50);
-        }
+      // Show command menu at click position
+      const rect = e.target.getBoundingClientRect();
+      setCommandMenuPosition({
+        top: e.clientY,
+        left: e.clientX,
       });
+      setShowCommandMenu(true);
     }
+  };
+
+  const handleCommandSelect = async (blockType) => {
+    await createBlock(blockType, blocks.length);
+    setShowCommandMenu(false);
   };
   
   const handleBlockDragStart = (blockId) => {
