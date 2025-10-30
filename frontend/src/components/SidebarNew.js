@@ -249,20 +249,31 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   };
 
   const updateName = async (id, type, newName) => {
+    if (!newName || newName.trim() === '') {
+      setEditingId(null);
+      return;
+    }
+    
     try {
       if (type === 'project') {
         await api.put(`/projects/${id}`, { name: newName });
+        // Update local state immediately
+        setProjects(prev => prev.map(p => p.id === id ? { ...p, name: newName } : p));
       } else if (type === 'folder') {
         await api.put(`/folders/${id}`, { name: newName });
+        setFolders(prev => prev.map(f => f.id === id ? { ...f, name: newName } : f));
       } else if (type === 'page') {
         await api.patch(`/pages/${id}`, { title: newName });
+        setPages(prev => prev.map(p => p.id === id ? { ...p, title: newName } : p));
       }
-      fetchData();
       setEditingId(null);
       toast.success('Umbenannt');
+      // Fetch fresh data from server
+      await fetchData();
     } catch (error) {
       console.error('Failed to rename:', error);
       toast.error('Fehler beim Umbenennen');
+      setEditingId(null);
     }
   };
 
