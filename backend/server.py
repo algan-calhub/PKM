@@ -553,16 +553,24 @@ async def delete_project(project_id: str, current_user: User = Depends(get_curre
     if not success:
         raise HTTPException(status_code=404, detail="Project not found")
     
-    # Move folders and pages to root when project is deleted
-    await db.folders.update_many(
-        {"project_id": project_id, "user_id": current_user.id},
-        {"$set": {"project_id": None}}
-    )
+    # Cascade delete: Also delete all folders and pages in this project
+    # Get all folders in this project
+    folders_in_project = await db.folders.find(
+        {"project_id": project_id, "user_id": current_user.id}
+    ).to_list(length=None)
     
-    await db.pages.update_many(
-        {"project_id": project_id, "user_id": current_user.id},
-        {"$set": {"project_id": None}}
-    )
+    # Soft delete all folders in this project
+    for folder in folders_in_project:
+        await soft_delete_item(db.folders, folder["id"], "folder", current_user.id)
+    
+    # Get all pages in this project (including those in folders)
+    pages_in_project = await db.pages.find(
+        {"project_id": project_id, "user_id": current_user.id}
+    ).to_list(length=None)
+    
+    # Soft delete all pages in this project
+    for page in pages_in_project:
+        await soft_delete_item(db.pages, page["id"], "page", current_user.id)
     
     return {"success": True}
 
