@@ -480,7 +480,7 @@ async def create_api_key(key_data: ApiKeyCreate, current_user: User = Depends(ge
 
 @api_router.get("/api-keys")
 async def list_api_keys(current_user: User = Depends(get_current_user)):
-    keys = await db.api_keys.find({"user_id": current_user.id}).to_list(length=None)
+    keys = await db.api_keys.find({"user_id": current_user.id}, {"_id": 0}).to_list(length=None)
     # Don't return the actual key value for security
     for key in keys:
         key["key"] = f"{key['key'][:8]}..." if key.get("key") else "***"
