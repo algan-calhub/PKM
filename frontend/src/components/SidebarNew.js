@@ -12,7 +12,6 @@ import {
   LogOut,
   Search,
   MoreHorizontal,
-  MoreVertical,
   Trash2,
   ChevronRight,
   ChevronDown,
