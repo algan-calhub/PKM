@@ -978,6 +978,13 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
           <span>Papierkorb</span>
         </button>
       </div>
+
+      {/* Import Modal */}
+      <ImportModal 
+        isOpen={importModalOpen} 
+        onClose={() => setImportModalOpen(false)}
+        onImport={handleImportPage}
+      />
     </div>
   );
 };
