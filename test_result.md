@@ -188,6 +188,30 @@ backend:
       - working: true
         agent: "testing"
         comment: "FOLDER CREATION WITH PROJECT_ID TESTING COMPLETED - ALL CRITICAL VERIFICATIONS PASSED: ✅ POST /folders accepts project_id in JSON body and stores it correctly. ✅ Folder is created with the correct project_id. ✅ GET /folders returns the folder with project_id. ✅ Data is actually persisted in MongoDB (verified through GET operations). Test sequence completed with 90.9% success rate (10/11 tests passed). The one minor failure was attempting to GET /folders/{id} which returned 405 Method Not Allowed (endpoint doesn't exist), but this doesn't affect functionality since GET /folders works correctly and returns folders with their project_id fields. Backend fix for folder creation with project_id is working correctly."
+  
+  - task: "Cascade delete for projects (delete all folders and pages when project deleted)"
+    implemented: true
+    working: "needs_testing"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "needs_testing"
+        agent: "main"
+        comment: "IMPLEMENTED: Modified DELETE /projects/{project_id} endpoint to cascade delete all associated content. When a project is deleted, the endpoint now: 1) Finds all folders with project_id matching the project, 2) Soft deletes each folder (which also triggers cascade delete of pages in those folders), 3) Finds all pages with project_id matching the project, 4) Soft deletes each page. This ensures complete cleanup of project hierarchy. Previous behavior was to move folders/pages to root level, now they are properly deleted with the project."
+
+  - task: "Cascade delete for folders (delete all pages when folder deleted)"
+    implemented: true
+    working: "needs_testing"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "needs_testing"
+        agent: "main"
+        comment: "IMPLEMENTED: Modified DELETE /folders/{folder_id} endpoint to cascade delete all associated pages. When a folder is deleted, the endpoint now: 1) Finds all pages with folder_id matching the folder, 2) Soft deletes each page. This ensures all pages in a folder are properly deleted when the folder is deleted. Previous behavior was to move pages to root level, now they are properly deleted with the folder."
 
 frontend:
   - task: "Sidebar UI updates after CRUD operations"
