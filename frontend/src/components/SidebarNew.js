@@ -6,6 +6,7 @@ import { Input } from './ui/input';
 import { toast } from 'sonner';
 import TrashPanel from './TrashPanel';
 import UserMenu from './UserMenu';
+import ImportModal from './ImportModal';
 import {
   Plus,
   FileText,
@@ -18,6 +19,7 @@ import {
   Folder as FolderIcon,
   FolderPlus,
   Edit2,
+  Upload,
 } from 'lucide-react';
 
 const SidebarNew = ({ user, onLogout, currentPageId }) => {
