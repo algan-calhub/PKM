@@ -17,6 +17,14 @@ const ApiKeysPanel = ({ isOpen, onClose }) => {
       fetchApiKeys();
       // Reset created key when opening
       setCreatedKey(null);
+      setShowCreateModal(false);
+    } else {
+      // Reset all states when closing
+      setCreatedKey(null);
+      setShowCreateModal(false);
+      setNewKeyName('');
+      setExpiresInDays('');
+      setNewKeyPermissions(['read', 'write']);
     }
   }, [isOpen]);
 
