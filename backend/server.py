@@ -511,7 +511,7 @@ async def create_webhook(webhook_data: WebhookCreate, current_user: User = Depen
 
 @api_router.get("/webhooks")
 async def list_webhooks(current_user: User = Depends(get_current_user)):
-    webhooks = await db.webhooks.find({"user_id": current_user.id}).to_list(length=None)
+    webhooks = await db.webhooks.find({"user_id": current_user.id}, {"_id": 0}).to_list(length=None)
     return webhooks
 
 @api_router.delete("/webhooks/{webhook_id}")
