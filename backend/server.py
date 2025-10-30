@@ -62,6 +62,47 @@ class Token(BaseModel):
     token_type: str = "bearer"
     user: User
 
+# API Key Model
+class ApiKey(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    name: str
+    key: str  # The actual API key (hashed in DB)
+    permissions: List[str] = Field(default_factory=lambda: ["read", "write"])  # read, write, delete
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    expires_at: Optional[str] = None
+    last_used_at: Optional[str] = None
+
+class ApiKeyCreate(BaseModel):
+    name: str
+    permissions: List[str] = ["read", "write"]
+    expires_in_days: Optional[int] = None  # None = never expires
+
+class ApiKeyResponse(BaseModel):
+    id: str
+    name: str
+    key: str  # Only returned on creation
+    permissions: List[str]
+    created_at: str
+    expires_at: Optional[str]
+
+# Webhook Model
+class Webhook(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    url: str
+    events: List[str]  # page.created, page.updated, page.deleted
+    secret: str  # For verifying webhook signatures
+    active: bool = True
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    last_triggered_at: Optional[str] = None
+
+class WebhookCreate(BaseModel):
+    url: str
+    events: List[str]
+
 # Block Models - Database is now a block type
 class DatabaseConfig(BaseModel):
     properties: List[Dict[str, Any]] = Field(default_factory=list)
