@@ -645,10 +645,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       {/* Header */}
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center justify-between mb-3">
-          <span className="font-semibold text-gray-900">{user?.username}</span>
-          <Button variant="ghost" size="sm" onClick={onLogout} className="h-8 w-8 p-0">
-            <LogOut size={16} />
-          </Button>
+          <UserMenu user={user} onLogout={onLogout} />
         </div>
         <div className="relative mb-3">
           <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
