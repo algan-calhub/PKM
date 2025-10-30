@@ -305,6 +305,35 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except jwt.JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
+# API Key Authentication
+async def get_user_from_api_key(x_api_key: str = Header(...)):
+    # Hash the provided key
+    key_hash = pwd_context.hash(x_api_key)
+    
+    # Find API key in database
+    api_key = await db.api_keys.find_one({"key": x_api_key})
+    if not api_key:
+        raise HTTPException(status_code=401, detail="Invalid API key")
+    
+    # Check if expired
+    if api_key.get("expires_at"):
+        expires_at = datetime.fromisoformat(api_key["expires_at"])
+        if expires_at < datetime.now(timezone.utc):
+            raise HTTPException(status_code=401, detail="API key has expired")
+    
+    # Update last_used_at
+    await db.api_keys.update_one(
+        {"id": api_key["id"]},
+        {"$set": {"last_used_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    # Get user
+    user = await db.users.find_one({"id": api_key["user_id"]}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    
+    return {"user": User(**user), "permissions": api_key.get("permissions", ["read"])}
+
 # Auth Routes
 @api_router.post("/auth/register", response_model=Token)
 async def register(user_data: UserRegister):
