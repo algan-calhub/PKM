@@ -831,15 +831,36 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
         {/* Selection counter and bulk actions */}
         {multiSelectMode && selectedItems.size > 0 && (
           <div className="p-2 bg-blue-50 rounded-md">
-            <div className="text-xs text-blue-700 mb-2">
-              {selectedItems.size} Element{selectedItems.size !== 1 ? 'e' : ''} ausgewählt
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-xs text-blue-700">
+                {selectedItems.size} Element{selectedItems.size !== 1 ? 'e' : ''} ausgewählt
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-xs h-6"
+                onClick={() => {
+                  // Select all items
+                  const allItems = new Set();
+                  projects.forEach(p => allItems.add(`project-${p.id}`));
+                  folders.forEach(f => allItems.add(`folder-${f.id}`));
+                  pages.forEach(p => allItems.add(`page-${p.id}`));
+                  setSelectedItems(allItems);
+                }}
+              >
+                Alle auswählen
+              </Button>
             </div>
             <div className="flex space-x-1">
               <Button 
                 size="sm" 
                 variant="outline" 
-                className="text-xs h-6"
-                onClick={handleBulkDelete}
+                className="text-xs h-6 text-red-600 border-red-300 hover:bg-red-50"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleBulkDelete();
+                }}
               >
                 <Trash2 size={12} className="mr-1" />
                 Löschen
