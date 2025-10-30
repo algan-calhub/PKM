@@ -387,6 +387,18 @@ const UserMenu = ({ user, onLogout }) => {
         isOpen={showAppSettings} 
         onClose={() => setShowAppSettings(false)} 
       />
+
+      {/* API Keys Panel */}
+      <ApiKeysPanel 
+        isOpen={showApiKeys} 
+        onClose={() => setShowApiKeys(false)} 
+      />
+
+      {/* Webhooks Panel */}
+      <WebhooksPanel 
+        isOpen={showWebhooks} 
+        onClose={() => setShowWebhooks(false)} 
+      />
     </>
   );
 };
