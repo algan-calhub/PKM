@@ -81,11 +81,16 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   };
 
   const handleBulkDelete = async () => {
-    console.log('handleBulkDelete called');
-    console.log('selectedItems:', selectedItems);
+    console.log('=== handleBulkDelete called ===');
+    console.log('selectedItems size:', selectedItems.size);
+    console.log('selectedItems:', Array.from(selectedItems));
+    console.log('projects count:', projects.length);
+    console.log('folders count:', folders.length);
+    console.log('pages count:', pages.length);
     
     if (selectedItems.size === 0) {
       console.log('No items selected');
+      toast.error('Keine Elemente ausgewählt');
       return;
     }
     
@@ -96,21 +101,25 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       const firstHyphenIndex = key.indexOf('-');
       const type = key.substring(0, firstHyphenIndex);
       const id = key.substring(firstHyphenIndex + 1);
-      console.log('Parsed type:', type, 'id:', id);
+      console.log('  -> Parsed type:', type, 'id:', id);
       let item;
       
       if (type === 'project') {
         item = projects.find(p => p.id === id);
+        console.log('  -> Project found:', !!item);
         if (item) selectedData.push({ ...item, type: 'project' });
       } else if (type === 'folder') {
         item = folders.find(f => f.id === id);
+        console.log('  -> Folder found:', !!item);
         if (item) selectedData.push({ ...item, type: 'folder' });
       } else if (type === 'page') {
         item = pages.find(p => p.id === id);
+        console.log('  -> Page found:', !!item);
         if (item) selectedData.push({ ...item, type: 'page' });
       }
     });
     
+    console.log('selectedData count:', selectedData.length);
     console.log('Selected data:', selectedData);
     
     const itemNames = selectedData.map(item => 
