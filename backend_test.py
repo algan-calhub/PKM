@@ -2013,9 +2013,9 @@ class NotionCloneAPITester:
 def main():
     tester = NotionCloneAPITester()
     
-    # Run the comprehensive Papierkorb/Trash system test
-    print("🎯 Running Comprehensive Papierkorb/Trash System Test Sequence...")
-    tester.test_papierkorb_trash_system()
+    # Run the cascade delete functionality test as requested in review
+    print("🎯 Running CASCADE DELETE FUNCTIONALITY TEST - Review Request...")
+    tester.test_cascade_delete_functionality()
     
     # Print summary
     print(f"\n📊 Test Summary:")
