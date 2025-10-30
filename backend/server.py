@@ -447,6 +447,156 @@ async def update_user_settings(settings: UserSettings, current_user: User = Depe
     
     return settings
 
+# API Key Management Routes
+@api_router.post("/api-keys", response_model=ApiKeyResponse)
+async def create_api_key(key_data: ApiKeyCreate, current_user: User = Depends(get_current_user)):
+    # Generate a secure random API key
+    api_key_value = f"pk_{secrets.token_urlsafe(32)}"
+    
+    # Calculate expiration
+    expires_at = None
+    if key_data.expires_in_days:
+        expires_at = (datetime.now(timezone.utc) + timedelta(days=key_data.expires_in_days)).isoformat()
+    
+    # Create API key
+    api_key = ApiKey(
+        user_id=current_user.id,
+        name=key_data.name,
+        key=api_key_value,  # Store plain key (in production, consider hashing)
+        permissions=key_data.permissions,
+        expires_at=expires_at
+    )
+    
+    await db.api_keys.insert_one(api_key.model_dump())
+    
+    return ApiKeyResponse(
+        id=api_key.id,
+        name=api_key.name,
+        key=api_key_value,  # Only returned on creation
+        permissions=api_key.permissions,
+        created_at=api_key.created_at,
+        expires_at=api_key.expires_at
+    )
+
+@api_router.get("/api-keys")
+async def list_api_keys(current_user: User = Depends(get_current_user)):
+    keys = await db.api_keys.find({"user_id": current_user.id}).to_list(length=None)
+    # Don't return the actual key value for security
+    for key in keys:
+        key["key"] = f"{key['key'][:8]}..." if key.get("key") else "***"
+    return keys
+
+@api_router.delete("/api-keys/{key_id}")
+async def revoke_api_key(key_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.api_keys.delete_one({"id": key_id, "user_id": current_user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="API key not found")
+    return {"success": True, "message": "API key revoked"}
+
+# Webhook Management Routes
+@api_router.post("/webhooks", response_model=Webhook)
+async def create_webhook(webhook_data: WebhookCreate, current_user: User = Depends(get_current_user)):
+    # Generate a secret for webhook signature verification
+    secret = secrets.token_urlsafe(32)
+    
+    webhook = Webhook(
+        user_id=current_user.id,
+        url=webhook_data.url,
+        events=webhook_data.events,
+        secret=secret
+    )
+    
+    await db.webhooks.insert_one(webhook.model_dump())
+    return webhook
+
+@api_router.get("/webhooks")
+async def list_webhooks(current_user: User = Depends(get_current_user)):
+    webhooks = await db.webhooks.find({"user_id": current_user.id}).to_list(length=None)
+    return webhooks
+
+@api_router.delete("/webhooks/{webhook_id}")
+async def delete_webhook(webhook_id: str, current_user: User = Depends(get_current_user)):
+    result = await db.webhooks.delete_one({"id": webhook_id, "user_id": current_user.id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Webhook not found")
+    return {"success": True, "message": "Webhook deleted"}
+
+@api_router.post("/webhooks/{webhook_id}/test")
+async def test_webhook(webhook_id: str, current_user: User = Depends(get_current_user)):
+    webhook = await db.webhooks.find_one({"id": webhook_id, "user_id": current_user.id})
+    if not webhook:
+        raise HTTPException(status_code=404, detail="Webhook not found")
+    
+    # Send test payload
+    import httpx
+    test_payload = {
+        "event": "test",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "data": {"message": "This is a test webhook"}
+    }
+    
+    # Create signature
+    signature = hmac.new(
+        webhook["secret"].encode(),
+        str(test_payload).encode(),
+        hashlib.sha256
+    ).hexdigest()
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                webhook["url"],
+                json=test_payload,
+                headers={"X-Webhook-Signature": signature},
+                timeout=10.0
+            )
+            return {
+                "success": True,
+                "status_code": response.status_code,
+                "response": response.text[:200]
+            }
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+# Webhook trigger helper function
+async def trigger_webhooks(user_id: str, event: str, data: dict):
+    webhooks = await db.webhooks.find({
+        "user_id": user_id,
+        "active": True,
+        "events": event
+    }).to_list(length=None)
+    
+    import httpx
+    for webhook in webhooks:
+        payload = {
+            "event": event,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "data": data
+        }
+        
+        # Create signature
+        signature = hmac.new(
+            webhook["secret"].encode(),
+            str(payload).encode(),
+            hashlib.sha256
+        ).hexdigest()
+        
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.post(
+                    webhook["url"],
+                    json=payload,
+                    headers={"X-Webhook-Signature": signature},
+                    timeout=5.0
+                )
+                # Update last_triggered_at
+                await db.webhooks.update_one(
+                    {"id": webhook["id"]},
+                    {"$set": {"last_triggered_at": datetime.now(timezone.utc).isoformat()}}
+                )
+        except Exception as e:
+            print(f"Webhook trigger failed: {e}")
+
 # Page Routes
 @api_router.post("/pages", response_model=Page)
 async def create_page(page_data: PageCreate, current_user: User = Depends(get_current_user)):
