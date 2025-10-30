@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
-import { User, Settings, LogOut, X } from 'lucide-react';
+import { User, Settings, LogOut, X, Key, Webhook } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import SettingsModal from './SettingsModal';
+import ApiKeysPanel from './ApiKeysPanel';
+import WebhooksPanel from './WebhooksPanel';
 
 const UserMenu = ({ user, onLogout }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPasswordChange, setShowPasswordChange] = useState(false);
   const [showAppSettings, setShowAppSettings] = useState(false);
+  const [showApiKeys, setShowApiKeys] = useState(false);
+  const [showWebhooks, setShowWebhooks] = useState(false);
   const navigate = useNavigate();
 
   // Profile form state
