@@ -142,17 +142,29 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
 
   const handleExport = async (format = 'md') => {
     try {
-      const response = await api.get(`/pages/${pageId}/export?format=${format}`, {
-        responseType: 'blob'
-      });
+      const token = localStorage.getItem('token');
+      const response = await fetch(
+        `${process.env.REACT_APP_BACKEND_URL}/api/pages/${pageId}/export?format=${format}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       
-      const url = window.URL.createObjectURL(new Blob([response.data]));
+      if (!response.ok) {
+        throw new Error('Export failed');
+      }
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.setAttribute('download', `${title || 'page'}.${format}`);
       document.body.appendChild(link);
       link.click();
       link.remove();
+      window.URL.revokeObjectURL(url);
       
       toast.success('Seite exportiert');
     } catch (error) {
