@@ -973,25 +973,23 @@ async def get_projects(current_user: User = Depends(get_current_user)):
 @api_router.put("/projects/{project_id}", response_model=Project)
 async def update_project(
     project_id: str,
-    name: Optional[str] = None,
-    description: Optional[str] = None,
-    icon: Optional[str] = None,
+    update_data: ProjectUpdate,
     current_user: User = Depends(get_current_user)
 ):
     project = await db.projects.find_one({"id": project_id, "user_id": current_user.id})
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
     
-    update_data = {"updated_at": datetime.now(timezone.utc).isoformat()}
-    if name is not None:
-        update_data["name"] = name
-    if description is not None:
-        update_data["description"] = description
-    if icon is not None:
-        update_data["icon"] = icon
+    update_fields = {"updated_at": datetime.now(timezone.utc).isoformat()}
+    if update_data.name is not None:
+        update_fields["name"] = update_data.name
+    if update_data.description is not None:
+        update_fields["description"] = update_data.description
+    if update_data.icon is not None:
+        update_fields["icon"] = update_data.icon
     
-    await db.projects.update_one({"id": project_id}, {"$set": update_data})
-    updated_project = await db.projects.find_one({"id": project_id})
+    await db.projects.update_one({"id": project_id}, {"$set": update_fields})
+    updated_project = await db.projects.find_one({"id": project_id}, {"_id": 0})
     return Project(**updated_project)
 
 @api_router.delete("/projects/{project_id}")
