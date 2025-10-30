@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --base-font-size: 16px;
+    --accent-color: #3B82F6;
+}
+
 body {
     margin: 0;
     font-family:
@@ -10,6 +15,7 @@ body {
         sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-size: var(--base-font-size);
 }
 
 code {
