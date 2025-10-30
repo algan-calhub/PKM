@@ -718,6 +718,17 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               Seite
             </Button>
           </div>
+
+          {/* Import Button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setImportModalOpen(true)}
+            className="w-full text-xs h-8 mt-2"
+          >
+            <Upload size={12} className="mr-1" />
+            Seite importieren
+          </Button>
         </div>
       </div>
 
