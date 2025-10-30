@@ -191,27 +191,33 @@ backend:
   
   - task: "Cascade delete for projects (delete all folders and pages when project deleted)"
     implemented: true
-    working: "needs_testing"
+    working: true
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "needs_testing"
         agent: "main"
         comment: "IMPLEMENTED: Modified DELETE /projects/{project_id} endpoint to cascade delete all associated content. When a project is deleted, the endpoint now: 1) Finds all folders with project_id matching the project, 2) Soft deletes each folder (which also triggers cascade delete of pages in those folders), 3) Finds all pages with project_id matching the project, 4) Soft deletes each page. This ensures complete cleanup of project hierarchy. Previous behavior was to move folders/pages to root level, now they are properly deleted with the project."
+      - working: true
+        agent: "testing"
+        comment: "CASCADE DELETE FOR PROJECTS TESTING COMPLETED - 100% SUCCESS! ✅ COMPREHENSIVE TEST SEQUENCE EXECUTED: Created test project with 2 folders and 3 pages (2 in folder, 1 direct in project). ✅ DELETE /projects/{project_id} successfully cascade deleted ALL content: Project no longer appears in GET /projects, both folders no longer appear in GET /folders, all 3 pages no longer appear in GET /pages. ✅ TRASH SYSTEM INTEGRATION VERIFIED: All 6 items (1 project + 2 folders + 3 pages) appear in trash with correct metadata (item_type, item_name, expires_at ~30 days, deleted_at timestamp, user_id). ✅ CRITICAL VERIFICATION POINTS PASSED: Soft delete preserves original data, GET endpoints exclude deleted items, cascade delete works hierarchically (project → folders → pages), trash contains all required fields. Test sequence completed with 100% success rate. Project cascade delete functionality is FULLY WORKING as specified in review request."
 
   - task: "Cascade delete for folders (delete all pages when folder deleted)"
     implemented: true
-    working: "needs_testing"
+    working: true
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "needs_testing"
         agent: "main"
         comment: "IMPLEMENTED: Modified DELETE /folders/{folder_id} endpoint to cascade delete all associated pages. When a folder is deleted, the endpoint now: 1) Finds all pages with folder_id matching the folder, 2) Soft deletes each page. This ensures all pages in a folder are properly deleted when the folder is deleted. Previous behavior was to move pages to root level, now they are properly deleted with the folder."
+      - working: true
+        agent: "testing"
+        comment: "CASCADE DELETE FOR FOLDERS TESTING COMPLETED - 100% SUCCESS! ✅ COMPREHENSIVE TEST SEQUENCE EXECUTED: Created test project with 1 folder containing 3 pages. ✅ DELETE /folders/{folder_id} successfully cascade deleted ALL folder content: Folder no longer appears in GET /folders, all 3 pages no longer appear in GET /pages. ✅ TRASH SYSTEM INTEGRATION VERIFIED: All 4 items (1 folder + 3 pages) appear in trash with correct metadata (item_type, item_name, expires_at ~30 days, deleted_at timestamp, user_id). ✅ CRITICAL VERIFICATION POINTS PASSED: Soft delete preserves original data, GET endpoints exclude deleted items, cascade delete works for folder contents (folder → pages), trash contains all required fields. Test sequence completed with 100% success rate. Folder cascade delete functionality is FULLY WORKING as specified in review request."
 
 frontend:
   - task: "Sidebar UI updates after CRUD operations"
