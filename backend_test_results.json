@@ -1,161 +1,216 @@
 {
-  "timestamp": "2025-10-29T17:08:21.512671",
-  "total_tests": 31,
-  "passed_tests": 31,
+  "timestamp": "2025-10-30T02:40:38.802271",
+  "total_tests": 42,
+  "passed_tests": 42,
   "success_rate": 100.0,
   "results": [
     {
-      "name": "1. Login to get JWT token",
+      "name": "1. Login with testuser/testpass123",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "2. Get current count of projects",
+      "name": "2. Create test project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "2. Get current count of folders",
+      "name": "3a. Create folder 1 in project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "2. Get current count of pages",
+      "name": "3b. Create folder 2 in project",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "3. Create test project for deletion",
+      "name": "4a. Create page 1 in folder 1",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "4. DELETE test project (should soft delete)",
+      "name": "4b. Create page 2 in folder 1",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "5. GET /projects - verify project no longer returned",
+      "name": "5. Create page 3 directly in project",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "6. Get initial trash count",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "7. DELETE project (should cascade delete all content)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "8a. GET /projects - project should NOT appear",
       "success": true,
       "details": "Status: 200"
     },
     {
       "name": "\u2705 CRITICAL: Project no longer appears in GET /projects",
       "success": true,
-      "details": "Project ba13ca92-b5d2-46d7-be9c-c94dbaaf265b correctly hidden from projects list"
+      "details": "Project 02942277-3eff-4f7e-8af1-4e63b9f84ad7 correctly hidden"
     },
     {
-      "name": "6. GET /trash - verify project appears in trash",
+      "name": "8b. GET /folders - folders should NOT appear",
       "success": true,
       "details": "Status: 200"
     },
     {
-      "name": "\u2705 CRITICAL: Project appears in trash",
+      "name": "\u2705 CRITICAL: Both folders no longer appear in GET /folders",
       "success": true,
-      "details": "Found project in trash with ID: 14df05b5-6904-4737-9167-4a3efb835587"
+      "details": "Folders 45dadc8f-1657-4bc6-827a-223601d6dc49, 72ba77ee-ac65-44eb-8ee3-c46616f20807 correctly hidden"
     },
     {
-      "name": "\u2705 Trash item has correct item_type",
+      "name": "8c. GET /pages - all pages should NOT appear",
       "success": true,
-      "details": "item_type: project"
+      "details": "Status: 200"
     },
     {
-      "name": "\u2705 Trash item has correct item_name",
+      "name": "\u2705 CRITICAL: All 3 pages no longer appear in GET /pages",
       "success": true,
-      "details": "item_name: Test Project for Trash"
+      "details": "Pages 64e55e78-55c5-48f8-8f56-448b6fce456a, bf522a2c-4b54-469c-ad77-180b3229e71b, e54ff295-f9d4-453f-8a01-34f2d8be8f5f correctly hidden"
     },
     {
-      "name": "\u2705 Trash item has correct expires_at",
+      "name": "8d. GET /trash - should contain 6 items (1 project + 2 folders + 3 pages)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "\u2705 CRITICAL: Trash contains expected number of items",
+      "success": true,
+      "details": "Found 12 items (expected at least 12)"
+    },
+    {
+      "name": "\u2705 CRITICAL: All cascade-deleted items appear in trash",
+      "success": true,
+      "details": "Project, folders, and pages all found in trash"
+    },
+    {
+      "name": "9. Create test project 2",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "10. Create folder 3 in project 2",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "11a. Create page 4 in folder 3",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "11b. Create page 5 in folder 3",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "11c. Create page 6 in folder 3",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "12. Get trash count before folder deletion",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "13. DELETE folder 3 (should cascade delete all pages in it)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "14a. GET /folders - folder should NOT appear",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "\u2705 CRITICAL: Folder no longer appears in GET /folders",
+      "success": true,
+      "details": "Folder d7ae4d86-ac5b-4a57-a847-1776dc92ad94 correctly hidden"
+    },
+    {
+      "name": "14b. GET /pages - all 3 pages should NOT appear",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "\u2705 CRITICAL: All 3 pages no longer appear in GET /pages",
+      "success": true,
+      "details": "Pages beb36fd6-d60c-4c0c-b9ec-f3ff5d6e1731, 3544cd21-f490-4ffc-8c36-10e5834cca61, f2e8b408-8374-4a39-8bc6-90949b8bdcf7 correctly hidden"
+    },
+    {
+      "name": "14c. GET /trash - should contain folder and 3 pages (4 new items)",
+      "success": true,
+      "details": "Status: 200"
+    },
+    {
+      "name": "\u2705 CRITICAL: Trash contains expected number of items after folder delete",
+      "success": true,
+      "details": "Found 16 items (expected at least 16)"
+    },
+    {
+      "name": "\u2705 CRITICAL: All folder cascade-deleted items appear in trash",
+      "success": true,
+      "details": "Folder and all pages found in trash"
+    },
+    {
+      "name": "\u2705 project 02942277... has correct expires_at",
       "success": true,
       "details": "Expires in 29 days"
     },
     {
-      "name": "\u2705 Trash item has deleted_at timestamp",
+      "name": "\u2705 project 02942277... has correct item_type",
       "success": true,
-      "details": "deleted_at: 2025-10-29T17:08:21.005016+00:00"
+      "details": "item_type: project"
     },
     {
-      "name": "\u2705 Trash item has correct user_id",
+      "name": "\u2705 project 02942277... has item_name",
       "success": true,
-      "details": "user_id: 7ba755e4-327a-482d-96c6-4ba0202b7cb3"
+      "details": "item_name: Neues Projekt"
     },
     {
-      "name": "9. POST /trash/{trash_id}/restore - restore project",
+      "name": "\u2705 folder d7ae4d86... has correct expires_at",
       "success": true,
-      "details": "Status: 200"
+      "details": "Expires in 29 days"
     },
     {
-      "name": "10. GET /projects - verify project reappears",
+      "name": "\u2705 folder d7ae4d86... has correct item_type",
       "success": true,
-      "details": "Status: 200"
+      "details": "item_type: folder"
     },
     {
-      "name": "\u2705 CRITICAL: Project reappears in projects list after restore",
+      "name": "\u2705 folder d7ae4d86... has item_name",
       "success": true,
-      "details": "Project ba13ca92-b5d2-46d7-be9c-c94dbaaf265b successfully restored"
+      "details": "item_name: Folder 3 for Cascade Test"
     },
     {
-      "name": "11. GET /trash - verify item removed from trash",
+      "name": "\u2705 page beb36fd6... has correct expires_at",
       "success": true,
-      "details": "Status: 200"
+      "details": "Expires in 29 days"
     },
     {
-      "name": "\u2705 CRITICAL: Item removed from trash after restore",
+      "name": "\u2705 page beb36fd6... has correct item_type",
       "success": true,
-      "details": "Trash item 14df05b5-6904-4737-9167-4a3efb835587 correctly removed"
+      "details": "item_type: page"
     },
     {
-      "name": "12. Create test folder for deletion",
+      "name": "\u2705 page beb36fd6... has item_name",
       "success": true,
-      "details": "Status: 200"
+      "details": "item_name: Page 4 in Folder 3"
     },
     {
-      "name": "12a. DELETE test folder (should soft delete)",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "13. Create test page for deletion",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "13a. DELETE test page (should soft delete)",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "14. GET /trash - verify multiple item types",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "\u2705 Folder appears in trash",
-      "success": true,
-      "details": "Folder soft delete working"
-    },
-    {
-      "name": "\u2705 Page appears in trash",
-      "success": true,
-      "details": "Page soft delete working"
-    },
-    {
-      "name": "\u2705 Original relationships preserved in trash",
-      "success": true,
-      "details": "Page has project_id: None, folder_id: None"
-    },
-    {
-      "name": "Cleanup: Delete restored project",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Cleanup: Get trash for permanent deletion",
-      "success": true,
-      "details": "Status: 200"
-    },
-    {
-      "name": "Cleanup: Permanently delete project from trash",
+      "name": "Cleanup: Delete project 2",
       "success": true,
       "details": "Status: 200"
     }
