@@ -890,7 +890,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
               <Button
                 size="sm"
                 variant="outline"
-                className="text-xs h-6"
+                className="text-xs h-6 px-2"
                 onClick={() => {
                   // Select all items
                   const allItems = new Set();
@@ -900,31 +900,31 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                   setSelectedItems(allItems);
                 }}
               >
-                Alle auswählen
+                Alle
               </Button>
             </div>
             {selectedItems.size > 0 && (
-              <div className="flex space-x-1">
+              <div className="flex flex-wrap gap-1">
                 <Button 
                   size="sm" 
                   variant="outline" 
-                  className="text-xs h-6 text-red-600 border-red-300 hover:bg-red-50"
+                  className="text-xs h-6 px-2 text-red-600 border-red-300 hover:bg-red-50 flex-1 min-w-0"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
                     handleBulkDelete();
                   }}
                 >
-                  <Trash2 size={12} className="mr-1" />
-                  Löschen
+                  <Trash2 size={10} className="mr-1 flex-shrink-0" />
+                  <span className="truncate">Löschen</span>
                 </Button>
-                <Button size="sm" variant="outline" className="text-xs h-6">
-                  <FolderIcon size={12} className="mr-1" />
-                  Verschieben
+                <Button size="sm" variant="outline" className="text-xs h-6 px-2 flex-1 min-w-0">
+                  <FolderIcon size={10} className="mr-1 flex-shrink-0" />
+                  <span className="truncate">Bewegen</span>
                 </Button>
-                <Button size="sm" variant="outline" className="text-xs h-6">
-                  <FileText size={12} className="mr-1" />
-                  Kopieren
+                <Button size="sm" variant="outline" className="text-xs h-6 px-2 flex-1 min-w-0">
+                  <FileText size={10} className="mr-1 flex-shrink-0" />
+                  <span className="truncate">Kopieren</span>
                 </Button>
               </div>
             )}
