@@ -222,6 +222,21 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     }
   };
 
+  const handleImportPage = async (content, title) => {
+    try {
+      const response = await api.post('/pages/import', {
+        content,
+        title,
+      });
+      const newPage = response.data;
+      navigate(`/page/${newPage.id}`);
+      await fetchData();
+    } catch (error) {
+      console.error('Failed to import page:', error);
+      throw error;
+    }
+  };
+
   const handleDragStart = (item, type) => {
     setDraggedItem({ ...item, type });
   };
