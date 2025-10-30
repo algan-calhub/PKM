@@ -129,13 +129,23 @@ const UserMenu = ({ user, onLogout }) => {
             <div className="absolute top-full left-0 mt-2 z-40 bg-white rounded-md shadow-lg border border-gray-200 py-1 w-48">
               <button
                 onClick={() => {
-                  setShowSettings(true);
+                  setShowAppSettings(true);
                   setIsOpen(false);
                 }}
                 className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center"
               >
                 <Settings size={16} className="mr-2" />
                 Einstellungen
+              </button>
+              <button
+                onClick={() => {
+                  setShowSettings(true);
+                  setIsOpen(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center"
+              >
+                <User size={16} className="mr-2" />
+                Profil bearbeiten
               </button>
               <button
                 onClick={() => {
