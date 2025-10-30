@@ -568,18 +568,54 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
             <button onClick={(e) => { e.stopPropagation(); createPage(null, project.id); }} className="text-gray-500 hover:text-gray-700">
               <Plus size={14} />
             </button>
-            <button 
-              onClick={(e) => {
-                e.stopPropagation();
-                if (window.confirm('Projekt löschen? Ordner und Seiten werden verschoben.')) {
-                  setItemToDelete({ id: project.id, type: 'project', name: project.name });
-                  setDeleteDialogOpen(true);
-                }
-              }}
-              className="opacity-0 group-hover:opacity-100 p-1 text-red-500 hover:bg-red-50 rounded"
-            >
-              <Trash2 size={14} />
-            </button>
+            
+            {/* Custom 3-dot menu for project */}
+            <div className="relative opacity-0 group-hover:opacity-100">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenDropdown(openDropdown === `project-${project.id}` ? null : `project-${project.id}`);
+                }}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <MoreVertical size={14} className="text-gray-500" />
+              </button>
+              
+              {openDropdown === `project-${project.id}` && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setOpenDropdown(null)}
+                  />
+                  <div className="absolute right-0 top-6 z-20 bg-white rounded-md shadow-lg border border-gray-200 py-1 min-w-[160px]">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingId(project.id);
+                        setEditingName(project.name);
+                        setOpenDropdown(null);
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-gray-100 flex items-center"
+                    >
+                      <Edit2 size={14} className="mr-2" />
+                      Umbenennen
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setOpenDropdown(null);
+                        setItemToDelete({ id: project.id, type: 'project', name: project.name });
+                        setDeleteDialogOpen(true);
+                      }}
+                      className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center"
+                    >
+                      <Trash2 size={14} className="mr-2" />
+                      Löschen
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
