@@ -164,6 +164,27 @@ const UserMenu = ({ user, onLogout }) => {
               <hr className="my-1" />
               <button
                 onClick={() => {
+                  setShowApiKeys(true);
+                  setIsOpen(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center"
+              >
+                <Key size={16} className="mr-2" />
+                API-Keys
+              </button>
+              <button
+                onClick={() => {
+                  setShowWebhooks(true);
+                  setIsOpen(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 flex items-center"
+              >
+                <Webhook size={16} className="mr-2" />
+                Webhooks
+              </button>
+              <hr className="my-1" />
+              <button
+                onClick={() => {
                   onLogout();
                   setIsOpen(false);
                 }}
