@@ -81,10 +81,17 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
   };
 
   const handleBulkDelete = async () => {
-    if (selectedItems.size === 0) return;
+    console.log('handleBulkDelete called');
+    console.log('selectedItems:', selectedItems);
+    
+    if (selectedItems.size === 0) {
+      console.log('No items selected');
+      return;
+    }
     
     const selectedData = [];
     selectedItems.forEach(key => {
+      console.log('Processing key:', key);
       const [type, id] = key.split('-');
       let item;
       
@@ -100,6 +107,8 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
       }
     });
     
+    console.log('Selected data:', selectedData);
+    
     const itemNames = selectedData.map(item => 
       item.name || item.title || 'Unbenannt'
     ).slice(0, 3).join(', ');
@@ -113,6 +122,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
     
     try {
       for (const item of selectedData) {
+        console.log('Deleting:', item);
         if (item.type === 'project') {
           await api.delete(`/projects/${item.id}`);
         } else if (item.type === 'folder') {
