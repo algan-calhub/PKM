@@ -352,6 +352,28 @@ async def change_password(password_data: PasswordChange, current_user: User = De
     
     return {"success": True, "message": "Passwort erfolgreich geändert"}
 
+@api_router.get("/users/me/settings", response_model=UserSettings)
+async def get_user_settings(current_user: User = Depends(get_current_user)):
+    user = await db.users.find_one({"id": current_user.id})
+    
+    # Return settings or defaults
+    settings = user.get("settings", {})
+    return UserSettings(
+        font_size=settings.get("font_size", "medium"),
+        accent_color=settings.get("accent_color", "#3B82F6"),
+        dark_mode=settings.get("dark_mode", False)
+    )
+
+@api_router.put("/users/me/settings", response_model=UserSettings)
+async def update_user_settings(settings: UserSettings, current_user: User = Depends(get_current_user)):
+    # Update settings in user document
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": {"settings": settings.model_dump()}}
+    )
+    
+    return settings
+
 # Page Routes
 @api_router.post("/pages", response_model=Page)
 async def create_page(page_data: PageCreate, current_user: User = Depends(get_current_user)):
