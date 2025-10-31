@@ -611,6 +611,73 @@ async def trigger_webhooks(user_id: str, event: str, data: dict):
         except Exception as e:
             print(f"Webhook trigger failed: {e}")
 
+# File Upload Routes
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+ALLOWED_VIDEO_TYPES = {"video/mp4", "video/webm", "video/ogg", "video/quicktime"}
+ALLOWED_FILE_TYPES = {"application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", 
+                      "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                      "text/plain", "text/csv"}
+MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
+
+@api_router.post("/upload/image")
+async def upload_image(file: UploadFile = File(...), current_user: User = Depends(get_current_user)):
+    if file.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(status_code=400, detail="Ungültiges Bildformat. Erlaubt: JPEG, PNG, GIF, WebP")
+    
+    # Check file size
+    contents = await file.read()
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=400, detail=f"Datei zu groß. Maximum: {MAX_FILE_SIZE // (1024*1024)}MB")
+    
+    # Generate unique filename
+    file_extension = file.filename.split('.')[-1]
+    unique_filename = f"{uuid.uuid4()}.{file_extension}"
+    file_path = UPLOAD_DIR / "images" / unique_filename
+    
+    # Save file
+    async with aiofiles.open(file_path, 'wb') as f:
+        await f.write(contents)
+    
+    # Return URL
+    file_url = f"/uploads/images/{unique_filename}"
+    return {"url": file_url, "filename": file.filename}
+
+@api_router.post("/upload/video")
+async def upload_video(file: UploadFile = File(...), current_user: User = Depends(get_current_user)):
+    if file.content_type not in ALLOWED_VIDEO_TYPES:
+        raise HTTPException(status_code=400, detail="Ungültiges Videoformat. Erlaubt: MP4, WebM, OGG")
+    
+    contents = await file.read()
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=400, detail=f"Datei zu groß. Maximum: {MAX_FILE_SIZE // (1024*1024)}MB")
+    
+    file_extension = file.filename.split('.')[-1]
+    unique_filename = f"{uuid.uuid4()}.{file_extension}"
+    file_path = UPLOAD_DIR / "videos" / unique_filename
+    
+    async with aiofiles.open(file_path, 'wb') as f:
+        await f.write(contents)
+    
+    file_url = f"/uploads/videos/{unique_filename}"
+    return {"url": file_url, "filename": file.filename}
+
+@api_router.post("/upload/file")
+async def upload_file(file: UploadFile = File(...), current_user: User = Depends(get_current_user)):
+    # Allow more file types for general files
+    contents = await file.read()
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=400, detail=f"Datei zu groß. Maximum: {MAX_FILE_SIZE // (1024*1024)}MB")
+    
+    file_extension = file.filename.split('.')[-1] if '.' in file.filename else 'bin'
+    unique_filename = f"{uuid.uuid4()}.{file_extension}"
+    file_path = UPLOAD_DIR / "files" / unique_filename
+    
+    async with aiofiles.open(file_path, 'wb') as f:
+        await f.write(contents)
+    
+    file_url = f"/uploads/files/{unique_filename}"
+    return {"url": file_url, "filename": file.filename, "size": len(contents)}
+
 # Page Routes
 @api_router.post("/pages", response_model=Page)
 async def create_page(page_data: PageCreate, current_user: User = Depends(get_current_user)):
