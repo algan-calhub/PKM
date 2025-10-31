@@ -204,12 +204,13 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
       case 'divider':
         return <hr className="border-gray-300 my-2" />;
       case 'callout':
-        return (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start space-x-3">
-            <AlertCircle size={20} className="text-blue-600 flex-shrink-0 mt-0.5" />
-            <textarea {...commonProps} className="flex-1 outline-none bg-transparent resize-none overflow-hidden" />
-          </div>
-        );
+        return <CalloutBlock block={block} onUpdate={onUpdate} onDelete={onDelete} />;
+      case 'toggle':
+        return <ToggleBlock block={block} onUpdate={onUpdate} />;
+      case 'image':
+        return <ImageBlock block={block} onUpdate={onUpdate} onDelete={onDelete} />;
+      case 'table':
+        return <TableBlock block={block} onUpdate={onUpdate} />;
       case 'code':
         return (
           <div className="bg-gray-100 rounded-lg p-3 font-mono text-sm">
