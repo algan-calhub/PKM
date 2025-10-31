@@ -23,6 +23,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
+import ImageBlock from './blocks/ImageBlock';
+import CalloutBlock from './blocks/CalloutBlock';
+import ToggleBlock from './blocks/ToggleBlock';
+import TableBlock from './blocks/TableBlock';
 
 const BLOCK_TYPES = [
   { type: 'text', label: 'Text', icon: Type },
