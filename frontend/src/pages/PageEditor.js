@@ -88,19 +88,6 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
       console.error('Failed to delete block:', error);
     }
   };
-
-  const handleCommandSelect = async (blockType) => {
-    await createBlock(blockType, blocks.length);
-    setShowCommandMenu(false);
-  };
-
-  const handleShowCommandMenu = (e) => {
-    setCommandMenuPosition({
-      top: e.clientY || window.innerHeight / 2,
-      left: e.clientX || window.innerWidth / 2,
-    });
-    setShowCommandMenu(true);
-  };
   
   const handleBlockDragStart = (blockId) => {
     setDraggedBlockId(blockId);
