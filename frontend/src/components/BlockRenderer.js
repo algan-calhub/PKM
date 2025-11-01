@@ -85,8 +85,15 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
   };
 
   const handleKeyDown = (e) => {
-    // Shift+Enter creates a new block
-    if (e.key === 'Enter' && e.shiftKey) {
+    const isListType = ['bullet', 'number', 'todo'].includes(block.type);
+    
+    // Enter in list types creates a new list item
+    if (e.key === 'Enter' && !e.shiftKey && isListType) {
+      e.preventDefault();
+      handleBlur();
+      onEnter();
+    } else if (e.key === 'Enter' && e.shiftKey) {
+      // Shift+Enter creates new block for other types
       e.preventDefault();
       handleBlur();
       onEnter();
@@ -94,7 +101,6 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
       e.preventDefault();
       onBackspace();
     }
-    // Normal Enter allows line break within the block (default textarea behavior)
   };
 
   const handleCommandSelect = (type) => {
