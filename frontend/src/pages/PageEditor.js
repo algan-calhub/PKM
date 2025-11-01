@@ -329,6 +329,7 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
                   block={block}
                   index={index}
                   totalBlocks={blocks.length}
+                  allBlocks={blocks}
                   onUpdate={updateBlock}
                   onDelete={deleteBlock}
                   onEnter={() => {
