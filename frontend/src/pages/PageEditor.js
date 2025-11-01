@@ -331,7 +331,11 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
                   totalBlocks={blocks.length}
                   onUpdate={updateBlock}
                   onDelete={deleteBlock}
-                  onEnter={() => createBlock('text', index + 1)}
+                  onEnter={() => {
+                    // For list types, create same type. For others, create text
+                    const newType = ['bullet', 'number', 'todo'].includes(block.type) ? block.type : 'text';
+                    createBlock(newType, index + 1);
+                  }}
                   onBackspace={() => deleteBlock(block.id)}
                   onDragStart={() => handleBlockDragStart(block.id)}
                   onDrop={() => handleBlockDrop(block.id)}
