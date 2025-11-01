@@ -188,9 +188,19 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
           </div>
         );
       case 'number':
+        // Calculate the actual number based on consecutive number blocks
+        let numberIndex = 1;
+        for (let i = 0; i < index; i++) {
+          if (allBlocks && allBlocks[i] && allBlocks[i].type === 'number') {
+            numberIndex++;
+          } else if (allBlocks && allBlocks[i] && allBlocks[i].type !== 'number') {
+            // Reset counter if we hit a non-number block
+            numberIndex = 1;
+          }
+        }
         return (
           <div className="flex items-start space-x-2">
-            <span className="mt-0.5">{index + 1}.</span>
+            <span className="mt-0.5">{numberIndex}.</span>
             <textarea {...commonProps} className="flex-1 outline-none bg-transparent resize-none overflow-hidden" />
           </div>
         );
