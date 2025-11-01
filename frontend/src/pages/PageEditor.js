@@ -345,18 +345,19 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
             ))}
           </div>
 
-          {/* Add Block Button */}
-          <div className="mt-4">
-            <button
-              onClick={handleShowCommandMenu}
-              className="flex items-center space-x-2 px-3 py-2 text-gray-500 hover:bg-gray-100 rounded-md transition-colors"
-            >
-              <Plus size={16} />
-              <span className="text-sm">Block hinzufügen</span>
-            </button>
+          {/* Empty click area to add new blocks */}
+          <div
+            className="min-h-[400px] cursor-text"
+            onClick={() => {
+              createBlock('text', blocks.length);
+            }}
+          >
+            {blocks.length === 0 && (
+              <div className="text-gray-400 text-sm p-4">
+                Klicken Sie hier um zu schreiben, oder tippen Sie "/" für Befehle
+              </div>
+            )}
           </div>
-
-          <div className="h-32"></div>
         </div>
       </div>
 
