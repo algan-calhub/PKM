@@ -20,8 +20,6 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
   const [title, setTitle] = useState('');
   const [loading, setLoading] = useState(true);
   const [draggedBlockId, setDraggedBlockId] = useState(null);
-  const [showCommandMenu, setShowCommandMenu] = useState(false);
-  const [commandMenuPosition, setCommandMenuPosition] = useState({ top: 0, left: 0 });
   const pageContainerRef = useRef(null);
 
   useEffect(() => {
