@@ -1,73 +1,84 @@
 <analysis>
-The AI engineer's work centered on extending a Notion-like application, iteratively addressing user requirements and debugging critical issues. Initial tasks involved refining the everything is a page model, dynamic database views, and a formula engine. Key architectural updates included a hierarchical project/folder system in the sidebar and version history. Persistent challenges arose from UI updates after CRUD operations, leading to extensive debugging of frontend state management and backend model definitions. Significant work went into fixing JavaScript errors, particularly those related to UI component libraries (Radix UI) and JSX parsing issues, often requiring systematic removal and re-implementation of features. Most recently, the focus has been on implementing a robust trash system, multi-selection for bulk operations, and improving UI/UX for creation and renaming, requiring iterative refinement of frontend logic and component structure.
+The AI engineer's trajectory describes the evolution of a Notion-like application, addressing a wide range of user requirements from core functionality to advanced features. Initially, the focus was on establishing the everything is a page model, dynamic database views, and a formula engine. Subsequent efforts involved implementing a hierarchical project/folder system, version history, a trash system, multi-selection, and improved UI/UX for creation and renaming. Persistent issues included frontend UI updates, event bubbling in checkboxes, and backend data serialization (MongoDB ObjectIDs). More recent phases concentrated on user settings, page export/import (Markdown/PDF), API key/webhook management, new block types (Image, Callout, Toggle, Table), and a comprehensive file upload system. The current work involves fixing CommandMenu positioning and its activation mechanism, along with critical corrections to list functionality, specifically related to new line creation and accurate numbering. The engineer is in the process of ensuring  are passed as a prop to  for correct list numbering logic.
 </analysis>
 
 <product_requirements>
-The user envisioned a self-hostable Notion-like application featuring core models, various block types, comprehensive database features, and diverse views (Table, Board, Timeline, Calendar, Gallery, List). Key requirements included an everything is a page architecture, databases as page collections with schemas, rich property types (Title, Text, Number, Status, Select, Formula, etc.), inline editing, and version history. User feedback guided development, leading to refinements such as direct typing with  for new lines, a  command menu, proper drag-and-drop, dynamic view switching, formulas, and a rich text editor. More recent requests focused on a hierarchical folder/project system, multi-selection for bulk operations (delete, move, copy, download, share), slide-in panels for sub-pages, database renaming, a Time Machine for versioning, and fixing issues like unreliable UI updates, direct renaming, and a full trash/recycle bin system with a 30-day auto-delete.
+The user requested a self-hostable Notion-like application with an everything is a page architecture. Core features include diverse block types (text, database, new additions like image, callout, toggle, table), rich property types, inline editing, and version history. Key enhancements involved a hierarchical project/folder system in the sidebar, multi-selection for bulk operations (delete, move, copy, download, share), slide-in panels for sub-pages, database renaming, and a full trash/recycle bin with 30-day auto-delete. Recent explicit requests expanded to user settings (password, font size, accent colors, dark mode, language, profile editing), API/Webhooks (external access, notifications, secure keys), and page export/import (Markdown, PDF). The application needs a custom dashboard-like landing page instead of a Notion-like one, and robust file upload capabilities. The current focus is on refining the CommandMenu display and fixing numerical/checkbox list behavior.
 </product_requirements>
 
 <key_technical_concepts>
 - **FastAPI**: Python framework for backend APIs.
-- **React**: Frontend UI development.
-- **MongoDB**: NoSQL database.
-- **Shadcn UI**: UI component library (though faced compatibility issues with dropdowns).
-- **Pydantic**: Data validation for API models.
-- **UUIDs**: Used for IDs instead of MongoDB ObjectIDs for JSON serialization.
-- **React Hooks (useState, useEffect, useRef)**: For managing component state and side effects.
+- **React**: Frontend UI development with Hooks.
+- **MongoDB**: NoSQL database for data storage.
+- **Pydantic**: Data validation and serialization for API models.
+- **UUIDs**: Used for all IDs to ensure JSON serializability.
+- **Shadcn UI / Radix UI**: UI component libraries (some custom components for dropdowns).
+- **aiofiles**: Asynchronous file operations in the backend.
+- **httpx**: Asynchronous HTTP client for webhooks.
 </key_technical_concepts>
 
 <code_architecture>
 
-
 - ****:
-    - **Importance**: Main FastAPI application, defines API endpoints and data models.
-    - **Changes**: Re-architected for everything is a page with databases as block types. Added , , and  Pydantic models. Modified  and  to include  and . Implemented soft-delete logic for Pages, Folders, and Projects (, , ) and corresponding CRUD endpoints for trash management (restore, permanent delete). GET endpoints were modified to exclude soft-deleted items by default.
+    - **Importance**: Main FastAPI backend, handling all API routes and data models.
+    - **Changes**: Extensive modifications. Implemented cascading soft-delete for projects/folders, , ,  models. Added endpoints for user profile/password updates, settings management, API key generation/revocation, webhook creation/triggering, and file uploads. Crucially, updated data retrieval to exclude  for JSON serialization and fixed project update endpoint to use a Pydantic model () instead of query parameters. Also integrated  and  for file uploads and webhooks.
 - ****:
-    - **Importance**: Main React component, likely handles routing and global state/context.
-    - **Changes**: Updated to integrate . API client setup verified.
-- ****: (New File)
-    - **Importance**: The core navigation component, managing hierarchical projects, folders, and pages.
-    - **Changes**: Re-engineered for hierarchical structure, drag & drop, and improved deletion/renaming. Significant refactoring for UI updates (replacing  with ). Custom dropdowns were implemented to replace problematic Shadcn/Radix UI dropdowns. Implemented states and logic for multi-selection (checkboxes, bulk actions), added a persistent Papierkorb (Trash) button, and refined layout of creation buttons.
+    - **Importance**: Root React component for routing and global context.
+    - **Changes**: Integrated , .  was refactored for a dashboard-like landing.
 - ****:
-    - **Importance**: Core component for editing page content.
-    - **Changes**: Integrated  component. Uses  for sub-pages.
+    - **Importance**: Primary navigation for projects, folders, pages. Manages multi-selection and bulk actions.
+    - **Changes**: Refactored for hierarchical navigation, drag-and-drop. Implemented multi-selection checkboxes, select all button, and bulk delete. Debugged ID splitting for bulk operations. Added 3-dots menus for projects, folders, pages for renaming/deletion, ensuring consistent icons and proper dropdown positioning. Integrated  and . Layout of New Project, New Folder, New Page buttons adjusted.
+- ****:
+    - **Importance**: Core component for editing page content and blocks.
+    - **Changes**: Integrated , . Added export functionality (Markdown/PDF) with correct  response type handling. Integrated  to create new blocks, initially on  command, then refactored to a  button, and the  handler to maintain block type.
 - ****:
     - **Importance**: Renders various block types within a page.
-    - **Changes**: Enhanced text block editing with  and auto-resize. Implemented  to automatically delete empty text blocks.
+    - **Changes**: Enhanced text block editing, auto-deleting empty blocks. Added render logic for new block types: , , , , , . Modified  logic for lists (numbered, checkbox, toggle) to create new items of the same type. Currently being updated to use  prop for correct numbering.
 - ****:
     - **Importance**: Renders an inline database block.
-    - **Changes**: Configured default views (Timeline, Calendar). Added a Delete Database button for full object deletion.
+    - **Changes**: Modified to correctly delete the entire database object and its contained pages, not just the block reference.
 - ****: (New File)
-    - **Importance**: Provides a slide-in panel for displaying sub-pages from databases.
+    - **Importance**: Provides user profile, settings, password change, and logout functionality.
+    - **Changes**: Implemented dropdown menu logic. Integrated , , . Addressed dropdown positioning and  issues.
 - ****: (New File)
-    - **Importance**: Displays and manages page versions.
+    - **Importance**: Manages global user settings state (font size, accent color, dark mode) across the application.
 - ****: (New File)
-    - **Importance**: Displays soft-deleted items, remaining deletion time, and provides restore/delete options.
+    - **Importance**: UI for user to configure application settings.
 - ****: (New File)
-    - **Importance**: Contains logic for evaluating database formula properties.
+    - **Importance**: Manages user's API keys for external access.
+    - **Changes**: Implemented key generation, listing, and revocation. Fixed key display after creation and ensured state reset on panel close.
+- ****: (New File)
+    - **Importance**: Manages user's webhooks for notifications.
+- ****: (New File)
+    - **Importance**: Provides a categorized list of available block types to insert into a page.
+    - **Changes**: Initially triggered by  in , then refactored to be invoked by a  button. Position logic adjusted to ensure it stays within the viewport.
+- ****: (New File)
+    - **Importance**: Allows users to import content (e.g., Markdown, PDF) into pages.
+- ****: (New Files: , , , , , )
+    - **Importance**: Dedicated components for rendering and interacting with specific new block types. , ,  handle file upload and display.
+- ****:
+    - **Importance**: Global CSS, including TailwindCSS setup.
+    - **Changes**: Added CSS variables for dynamic font size and accent colors based on user settings.
 </code_architecture>
 
 <pending_tasks>
-- Implement a full-fledged rich text editor (converting blocks to  divs).
-- Implement user settings/profile management.
-- Ensure table columns expand horizontally beyond the box.
-- Refine ID settings for sub-items.
-- Further refine the 3 dots menu for column actions to be more intuitive.
-- Implement multi-selection download and share functionality.
-- Resolve the ongoing issue with multi-select bulk delete and ensure the select all button works.
+- Further refine  and  functionality (currently only delete is implemented).
+- Implement user settings for font size, accent colors, and dark mode to be fully functional from the frontend to global application styles.
+- Implement API/Webhook sharing options.
+- Complete the fix for list functionality: correctly handle new line creation after  for numbered, checkbox, and toggle blocks, and ensure accurate sequential numbering for lists, independent of their position in the overall blocks array.
+- Finalize the correct positioning and triggering mechanism for the .
 </pending_tasks>
 
 <current_work>
-Immediately before this summary request, the AI engineer was addressing two critical user feedback points concerning the multi-selection system and button layout. The user reported that the bulk delete functionality for multi-selected items was not working, and also requested a select all button for multi-selection. Additionally, the user asked to change the layout of the New Project, New Folder, and New Page buttons to be all side-by-side, instead of the previous 2+1 configuration.
+Immediately before this summary request, the AI engineer was addressing user feedback regarding two key issues: the  appearing unintentionally and sometimes outside the visible area, and the incorrect functionality of lists (numbered, checkbox, toggle) where  did not create a new numbered/checked item and numbering was not sequential.
 
 The AI engineer's actions involved:
-1.  **Implementing Select All**: Modifications were made to  to add the select all checkbox logic for multi-selection.
-2.  **Fixing Bulk Delete**: Debug logging was added to the  function in  to investigate why it was failing. A duplicate  function was identified and resolved.
-3.  **Adjusting Button Layout**: The layout in  was updated to place New Project, New Folder, and New Page buttons all side-by-side.
-
-The frontend server was restarted after these changes. The current state is that the AI engineer is awaiting the test results to confirm if these latest fixes for multi-select bulk delete, select all, and button layout have been successfully implemented.
+1.  **Fixing  Trigger**: The  was initially triggered by typing  anywhere, which the user found undesirable. This was refactored to be explicitly triggered by a  button at the end of the page to give the user more control.
+2.  **Adjusting  Positioning**: The positioning logic in  was updated to ensure it intelligently appears within the visible viewport.
+3.  **Fixing List  Behavior**: Modifications were made in  to handle the  key press for list-type blocks (numbered, checkbox, toggle). The goal is to create a new block of the same type when  is pressed.
+4.  **Fixing List Numbering**: The current numbering logic (using ) was identified as flawed because it relies on the block's overall array position rather than its sequential order within a continuous list. The engineer started modifying  to accept an  prop and adjust the numbering logic based on that to calculate the correct sequence. The last recorded action is the engineer needing to pass the  prop from  to .
 </current_work>
 
 <optional_next_step>
-Test the multi-select bulk delete functionality, including the select all button, and confirm the new 3-button layout.
+Complete passing the  prop to  and implement the correct sequential numbering logic for list blocks.
 </optional_next_step>
