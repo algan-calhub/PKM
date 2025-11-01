@@ -9,7 +9,6 @@ import BlockRenderer from '../components/BlockRenderer';
 import DatabaseBlock from '../components/DatabaseBlock';
 import TextToolbar from '../components/TextToolbar';
 import VersionHistory from '../components/VersionHistory';
-import CommandMenu from '../components/CommandMenu';
 
 const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
   const { pageId: urlPageId } = useParams();
