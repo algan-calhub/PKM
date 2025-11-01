@@ -340,11 +340,18 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
             ))}
           </div>
 
-          <div className="empty-click-area h-96 cursor-text" data-testid="empty-page-area">
-            <p className="text-gray-400 text-sm pt-2">
-              Klicken Sie hier oder tippen Sie "/" für Befehle
-            </p>
+          {/* Add Block Button */}
+          <div className="mt-4">
+            <button
+              onClick={handleShowCommandMenu}
+              className="flex items-center space-x-2 px-3 py-2 text-gray-500 hover:bg-gray-100 rounded-md transition-colors"
+            >
+              <Plus size={16} />
+              <span className="text-sm">Block hinzufügen</span>
+            </button>
           </div>
+
+          <div className="h-32"></div>
         </div>
       </div>
 
