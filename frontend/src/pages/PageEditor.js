@@ -91,22 +91,17 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
     }
   };
 
-  const handlePageClick = (e) => {
-    // Check if click is on empty space
-    if (e.target === pageContainerRef.current || e.target.closest('.empty-click-area')) {
-      // Show command menu at click position
-      const rect = e.target.getBoundingClientRect();
-      setCommandMenuPosition({
-        top: e.clientY,
-        left: e.clientX,
-      });
-      setShowCommandMenu(true);
-    }
-  };
-
   const handleCommandSelect = async (blockType) => {
     await createBlock(blockType, blocks.length);
     setShowCommandMenu(false);
+  };
+
+  const handleShowCommandMenu = (e) => {
+    setCommandMenuPosition({
+      top: e.clientY || window.innerHeight / 2,
+      left: e.clientX || window.innerWidth / 2,
+    });
+    setShowCommandMenu(true);
   };
   
   const handleBlockDragStart = (blockId) => {
