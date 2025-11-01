@@ -119,11 +119,45 @@ const CommandMenu = ({ onSelect, onClose, position }) => {
 
   let globalIndex = 0;
 
+  // Calculate adjusted position to keep menu in viewport
+  const getAdjustedPosition = () => {
+    const menuWidth = 384; // w-96 = 24rem = 384px
+    const menuHeight = 384; // max-h-96
+    const padding = 20; // padding from edges
+    
+    let adjustedTop = position.top;
+    let adjustedLeft = position.left;
+    
+    // Check right edge
+    if (adjustedLeft + menuWidth > window.innerWidth) {
+      adjustedLeft = window.innerWidth - menuWidth - padding;
+    }
+    
+    // Check left edge
+    if (adjustedLeft < padding) {
+      adjustedLeft = padding;
+    }
+    
+    // Check bottom edge
+    if (adjustedTop + menuHeight > window.innerHeight) {
+      adjustedTop = window.innerHeight - menuHeight - padding;
+    }
+    
+    // Check top edge
+    if (adjustedTop < padding) {
+      adjustedTop = padding;
+    }
+    
+    return { top: adjustedTop, left: adjustedLeft };
+  };
+  
+  const adjustedPosition = getAdjustedPosition();
+
   return (
     <div
       ref={menuRef}
       className="fixed z-50 bg-white rounded-lg shadow-2xl border border-gray-200 w-96 max-h-96 overflow-hidden"
-      style={{ top: position.top, left: position.left }}
+      style={{ top: adjustedPosition.top, left: adjustedPosition.left }}
     >
       <div className="sticky top-0 bg-white border-b border-gray-200 p-3">
         <input
