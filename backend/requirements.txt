@@ -68,4 +68,4 @@ urllib3==2.5.0
 uvicorn==0.25.0
 watchfiles==1.1.0
 httpx==0.28.1
-aiofiles
+aiofiles==25.1.0
