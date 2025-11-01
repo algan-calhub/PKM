@@ -27,6 +27,8 @@ import ImageBlock from './blocks/ImageBlock';
 import CalloutBlock from './blocks/CalloutBlock';
 import ToggleBlock from './blocks/ToggleBlock';
 import TableBlock from './blocks/TableBlock';
+import VideoBlock from './blocks/VideoBlock';
+import FileBlock from './blocks/FileBlock';
 
 const BLOCK_TYPES = [
   { type: 'text', label: 'Text', icon: Type },
