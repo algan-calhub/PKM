@@ -617,7 +617,7 @@ const SidebarNew = ({ user, onLogout, currentPageId }) => {
                     className="fixed inset-0 z-10"
                     onClick={() => setOpenDropdown(null)}
                   />
-                  <div className="absolute right-0 top-6 z-20 bg-white rounded-md shadow-lg border border-gray-200 py-1 min-w-[160px]">
+                  <div className="absolute right-0 top-full mt-1 z-20 bg-white rounded-md shadow-lg border border-gray-200 py-1 min-w-[160px]">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
