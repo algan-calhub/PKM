@@ -210,9 +210,16 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
                 key={block.id}
                 block={block}
                 index={index}
+                totalBlocks={blocks.length}
+                allBlocks={blocks}
                 onUpdate={updateBlock}
                 onDelete={deleteBlock}
-                onAddBlock={addBlock}
+                onAddBlock={createBlock}
+                onEnter={() => {
+                  const newType = ['bullet', 'number', 'todo'].includes(block.type) ? block.type : 'text';
+                  createBlock(newType, index + 1);
+                }}
+                onBackspace={() => deleteBlock(block.id)}
                 onDragStart={() => setDraggedBlockId(block.id)}
                 onDrop={() => handleBlockDrop(block.id)}
               />
@@ -221,14 +228,16 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
 
           {/* Empty click area */}
           <div
-            className="empty-click-area min-h-[200px] cursor-text text-gray-400 text-sm p-4"
+            className="min-h-[200px] cursor-text"
             onClick={() => {
-              if (blocks.length === 0) {
-                addBlock(null, 'text', '', 0);
-              }
+              createBlock('text', blocks.length);
             }}
           >
-            {blocks.length === 0 && 'Klicken Sie hier oder tippen Sie "/" für Befehle'}
+            {blocks.length === 0 && (
+              <div className="text-gray-400 text-sm p-4">
+                Klicken Sie hier um zu schreiben, oder tippen Sie "/" für Befehle
+              </div>
+            )}
           </div>
         </div>
       </div>
