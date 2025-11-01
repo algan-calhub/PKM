@@ -211,6 +211,10 @@ const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter,
         return <ToggleBlock block={block} onUpdate={onUpdate} />;
       case 'image':
         return <ImageBlock block={block} onUpdate={onUpdate} onDelete={onDelete} />;
+      case 'video':
+        return <VideoBlock block={block} onUpdate={onUpdate} onDelete={onDelete} />;
+      case 'file':
+        return <FileBlock block={block} onUpdate={onUpdate} onDelete={onDelete} />;
       case 'table':
         return <TableBlock block={block} onUpdate={onUpdate} />;
       case 'code':
