@@ -46,7 +46,7 @@ const BLOCK_TYPES = [
   { type: 'database', label: 'Datenbank', icon: Table },
 ];
 
-const BlockRenderer = ({ block, index, totalBlocks, onUpdate, onDelete, onEnter, onBackspace, onDragStart, onDrop }) => {
+const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelete, onEnter, onBackspace, onDragStart, onDrop }) => {
   const [content, setContent] = useState(block.content.text || '');
   const [checked, setChecked] = useState(block.content.checked || false);
   const [isOpen, setIsOpen] = useState(block.content.isOpen !== false);
