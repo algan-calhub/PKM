@@ -154,6 +154,19 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
           >
             <GripVertical size={14} className="text-gray-400" />
           </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="p-1 hover:bg-gray-200 rounded opacity-0 group-hover:opacity-100">
+                <MoreHorizontal size={14} className="text-gray-400" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onClick={onDelete} className="text-red-600">
+                <Trash2 size={16} className="mr-2" />
+                Datenbank löschen
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           {editingTitle ? (
             <input
               autoFocus
