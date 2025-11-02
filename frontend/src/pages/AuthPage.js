@@ -29,6 +29,11 @@ const AuthPage = ({ onLogin }) => {
 
       toast.success(isLogin ? 'Willkommen zurück!' : 'Konto erfolgreich erstellt!');
       onLogin(user, access_token);
+      
+      // Force page reload to ensure state is properly updated
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 500);
     } catch (error) {
       const message = error.response?.data?.detail || 'Ein Fehler ist aufgetreten';
       toast.error(message);
