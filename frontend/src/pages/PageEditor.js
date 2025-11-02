@@ -34,6 +34,11 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
       setPage(pageRes.data);
       setTitle(pageRes.data.title);
       setBlocks(blocksRes.data);
+      
+      // If no blocks exist, create an initial text block
+      if (blocksRes.data.length === 0) {
+        await createBlock('text', 0);
+      }
     } catch (error) {
       console.error('Failed to fetch page:', error);
       toast.error('Fehler beim Laden der Seite');
