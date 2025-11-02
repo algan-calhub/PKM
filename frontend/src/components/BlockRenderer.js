@@ -85,14 +85,15 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
   };
 
   const handleKeyDown = (e) => {
+    // Lists handle Enter internally now, so skip for list types
     const isListType = ['bullet', 'number', 'todo'].includes(block.type);
     
-    // Enter in list types creates a new list item
-    if (e.key === 'Enter' && !e.shiftKey && isListType) {
-      e.preventDefault();
-      handleBlur();
-      onEnter();
-    } else if (e.key === 'Enter' && e.shiftKey) {
+    if (isListType) {
+      // Lists handle their own key events
+      return;
+    }
+    
+    if (e.key === 'Enter' && e.shiftKey) {
       // Shift+Enter creates new block for other types
       e.preventDefault();
       handleBlur();
