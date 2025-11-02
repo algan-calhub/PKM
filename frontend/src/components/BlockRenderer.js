@@ -267,8 +267,11 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
               <MoreHorizontal size={14} className="text-gray-400" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            {BLOCK_TYPES.map((bt) => {
+          <DropdownMenuContent align="start" className="w-56">
+            <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
+              Block ändern zu
+            </div>
+            {BLOCK_TYPES.slice(0, 7).map((bt) => {
               const Icon = bt.icon;
               return (
                 <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
@@ -277,6 +280,20 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                 </DropdownMenuItem>
               );
             })}
+            <div className="my-1 h-px bg-gray-200"></div>
+            <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
+              Weiteres
+            </div>
+            {BLOCK_TYPES.slice(7).map((bt) => {
+              const Icon = bt.icon;
+              return (
+                <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
+                  <Icon size={16} className="mr-2" />
+                  {bt.label}
+                </DropdownMenuItem>
+              );
+            })}
+            <div className="my-1 h-px bg-gray-200"></div>
             <DropdownMenuItem onClick={() => onDelete(block.id)} className="text-red-600">
               <Trash2 size={16} className="mr-2" />
               Löschen
