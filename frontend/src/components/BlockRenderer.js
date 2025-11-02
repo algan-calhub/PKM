@@ -63,13 +63,6 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
       inputRef.current.style.height = 'auto';
       inputRef.current.style.height = inputRef.current.scrollHeight + 'px';
     }
-    
-    // Show command menu if "/" is typed
-    if (newContent.startsWith('/')) {
-      setShowCommandMenu(true);
-    } else {
-      setShowCommandMenu(false);
-    }
   };
 
   const handleBlur = () => {
