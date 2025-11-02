@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
-import { Settings, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { Settings, GripVertical, Plus, Trash2, MoreHorizontal } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
 import PropertyManager from './database/PropertyManager';
 import TableView from './database/TableView';
 import BoardView from './database/BoardView';
