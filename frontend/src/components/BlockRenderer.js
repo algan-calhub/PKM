@@ -165,43 +165,86 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
         return <textarea {...commonProps} className="w-full text-3xl font-bold outline-none bg-transparent resize-none overflow-hidden" />;
       case 'heading3':
         return <textarea {...commonProps} className="w-full text-2xl font-semibold outline-none bg-transparent resize-none overflow-hidden" />;
-      case 'todo':
-        return (
-          <div className="flex items-start space-x-2">
-            <input
-              type="checkbox"
-              checked={checked}
-              onChange={(e) => {
-                setChecked(e.target.checked);
-                onUpdate(block.id, { content: { ...block.content, checked: e.target.checked, text: content } });
-              }}
-              className="mt-1 w-4 h-4 rounded border-gray-300"
-            />
-            <textarea {...commonProps} className={`flex-1 outline-none bg-transparent resize-none overflow-hidden ${checked ? 'line-through text-gray-400' : ''}`} />
-          </div>
-        );
       case 'bullet':
-        return (
-          <div className="flex items-start space-x-2">
-            <span className="mt-1.5">•</span>
-            <textarea {...commonProps} className="flex-1 outline-none bg-transparent resize-none overflow-hidden" />
-          </div>
-        );
       case 'number':
-        // Calculate the actual number based on consecutive number blocks
-        let numberIndex = 1;
-        for (let i = 0; i < index; i++) {
-          if (allBlocks && allBlocks[i] && allBlocks[i].type === 'number') {
-            numberIndex++;
-          } else if (allBlocks && allBlocks[i] && allBlocks[i].type !== 'number') {
-            // Reset counter if we hit a non-number block
-            numberIndex = 1;
-          }
-        }
+      case 'todo':
+        // Lists are now managed as a single block with multiple items
+        const items = block.content.items || [{ text: block.content.text || '' }];
+        
         return (
-          <div className="flex items-start space-x-2">
-            <span className="mt-0.5">{numberIndex}.</span>
-            <textarea {...commonProps} className="flex-1 outline-none bg-transparent resize-none overflow-hidden" />
+          <div className="space-y-1">
+            {items.map((item, itemIndex) => (
+              <div key={itemIndex} className="flex items-start space-x-2">
+                {block.type === 'bullet' && <span className="mt-0.5">•</span>}
+                {block.type === 'number' && <span className="mt-0.5">{itemIndex + 1}.</span>}
+                {block.type === 'todo' && (
+                  <input
+                    type="checkbox"
+                    checked={item.checked || false}
+                    onChange={(e) => {
+                      const newItems = [...items];
+                      newItems[itemIndex] = { ...item, checked: e.target.checked };
+                      onUpdate(block.id, { content: { items: newItems } });
+                    }}
+                    className="mt-1"
+                  />
+                )}
+                <textarea
+                  value={item.text || ''}
+                  onChange={(e) => {
+                    const newItems = [...items];
+                    newItems[itemIndex] = { ...item, text: e.target.value };
+                    onUpdate(block.id, { content: { items: newItems } });
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      // Add new item to this block
+                      const newItems = [...items];
+                      newItems.splice(itemIndex + 1, 0, { text: '', checked: false });
+                      onUpdate(block.id, { content: { items: newItems } });
+                      
+                      // Focus the new item after a short delay
+                      setTimeout(() => {
+                        const textareas = e.target.closest('.space-y-1').querySelectorAll('textarea');
+                        if (textareas[itemIndex + 1]) {
+                          textareas[itemIndex + 1].focus();
+                        }
+                      }, 50);
+                    } else if (e.key === 'Backspace' && item.text === '' && items.length > 1) {
+                      e.preventDefault();
+                      // Remove this item
+                      const newItems = items.filter((_, idx) => idx !== itemIndex);
+                      onUpdate(block.id, { content: { items: newItems } });
+                      
+                      // Focus previous item
+                      setTimeout(() => {
+                        const textareas = e.target.closest('.space-y-1').querySelectorAll('textarea');
+                        if (textareas[itemIndex - 1]) {
+                          textareas[itemIndex - 1].focus();
+                        }
+                      }, 50);
+                    } else if (e.key === 'Backspace' && item.text === '' && items.length === 1) {
+                      // Delete the entire block if it's the last item and empty
+                      onBackspace();
+                    }
+                  }}
+                  onBlur={() => {
+                    // Save to backend
+                    handleBlur();
+                  }}
+                  placeholder={itemIndex === 0 ? 'Listeninhalt...' : ''}
+                  className="flex-1 outline-none bg-transparent resize-none overflow-hidden"
+                  rows={1}
+                  ref={itemIndex === 0 ? inputRef : null}
+                  style={{ minHeight: '24px' }}
+                  onInput={(e) => {
+                    e.target.style.height = 'auto';
+                    e.target.style.height = e.target.scrollHeight + 'px';
+                  }}
+                />
+              </div>
+            ))}
           </div>
         );
       case 'toggle':
