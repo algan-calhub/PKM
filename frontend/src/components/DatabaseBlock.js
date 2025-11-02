@@ -147,26 +147,6 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
     >
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center space-x-2">
-          <div 
-            className="p-1 hover:bg-gray-200 rounded cursor-move opacity-0 group-hover:opacity-100"
-            draggable
-            onDragStart={handleDragStart}
-          >
-            <GripVertical size={14} className="text-gray-400" />
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="p-1 hover:bg-gray-200 rounded opacity-0 group-hover:opacity-100">
-                <MoreHorizontal size={14} className="text-gray-400" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem onClick={onDelete} className="text-red-600">
-                <Trash2 size={16} className="mr-2" />
-                Datenbank löschen
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
           {editingTitle ? (
             <input
               autoFocus
@@ -192,6 +172,30 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
             </h3>
           )}
         </div>
+      </div>
+      
+      {/* Controls - positioned absolutely like normal blocks */}
+      <div className="absolute -left-12 top-1 flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div 
+          className="p-1 hover:bg-gray-200 rounded cursor-move"
+          draggable
+          onDragStart={handleDragStart}
+        >
+          <GripVertical size={14} className="text-gray-400" />
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="p-1 hover:bg-gray-200 rounded">
+              <MoreHorizontal size={14} className="text-gray-400" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <DropdownMenuItem onClick={onDelete} className="text-red-600">
+              <Trash2 size={16} className="mr-2" />
+              Datenbank löschen
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {block.database_config.views && block.database_config.views.length > 0 && (
