@@ -111,7 +111,21 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
   };
 
   const changeBlockType = (newType) => {
-    onUpdate(block.id, { type: newType });
+    // Convert list items to text when changing from list to non-list type
+    if (['bullet', 'number', 'todo'].includes(block.type) && !['bullet', 'number', 'todo'].includes(newType)) {
+      // Combine all list items into one text
+      const items = block.content.items || [{ text: block.content.text || '' }];
+      const combinedText = items.map(item => item.text).filter(t => t).join('\n');
+      onUpdate(block.id, { type: newType, content: { text: combinedText } });
+    } else if (!['bullet', 'number', 'todo'].includes(block.type) && ['bullet', 'number', 'todo'].includes(newType)) {
+      // Convert text to list items (split by newlines)
+      const text = block.content.text || '';
+      const lines = text.split('\n').filter(l => l.trim());
+      const items = lines.length > 0 ? lines.map(line => ({ text: line, checked: false })) : [{ text: '', checked: false }];
+      onUpdate(block.id, { type: newType, content: { items } });
+    } else {
+      onUpdate(block.id, { type: newType });
+    }
   };
   
   const handleDragStart = (e) => {
