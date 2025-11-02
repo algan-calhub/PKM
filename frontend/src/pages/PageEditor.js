@@ -312,7 +312,7 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
                   block={block}
                   pageId={pageId}
                   onUpdate={updateBlock}
-                  onDelete={deleteBlock}
+                  onDelete={() => deleteBlock(block.id)}
                   onDragStart={() => handleBlockDragStart(block.id)}
                   onDrop={() => handleBlockDrop(block.id)}
                 />
