@@ -205,13 +205,16 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       newItems.splice(itemIndex + 1, 0, { text: '', checked: false });
                       onUpdate(block.id, { content: { items: newItems } });
                       
-                      // Focus the new item after a short delay
-                      setTimeout(() => {
-                        const textareas = e.target.closest('.space-y-1').querySelectorAll('textarea');
-                        if (textareas[itemIndex + 1]) {
-                          textareas[itemIndex + 1].focus();
+                      // Focus the new item - use requestAnimationFrame for reliability
+                      requestAnimationFrame(() => {
+                        const container = e.target.closest('.space-y-1');
+                        if (container) {
+                          const textareas = container.querySelectorAll('textarea');
+                          if (textareas[itemIndex + 1]) {
+                            textareas[itemIndex + 1].focus();
+                          }
                         }
-                      }, 50);
+                      });
                     } else if (e.key === 'Backspace' && item.text === '' && items.length > 1) {
                       e.preventDefault();
                       // Remove this item
@@ -219,12 +222,16 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       onUpdate(block.id, { content: { items: newItems } });
                       
                       // Focus previous item
-                      setTimeout(() => {
-                        const textareas = e.target.closest('.space-y-1').querySelectorAll('textarea');
-                        if (textareas[itemIndex - 1]) {
-                          textareas[itemIndex - 1].focus();
+                      requestAnimationFrame(() => {
+                        const container = e.target.closest('.space-y-1');
+                        if (container) {
+                          const textareas = container.querySelectorAll('textarea');
+                          const targetIndex = Math.max(0, itemIndex - 1);
+                          if (textareas[targetIndex]) {
+                            textareas[targetIndex].focus();
+                          }
                         }
-                      }, 50);
+                      });
                     } else if (e.key === 'Backspace' && item.text === '' && items.length === 1) {
                       // Delete the entire block if it's the last item and empty
                       onBackspace();
