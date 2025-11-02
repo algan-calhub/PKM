@@ -274,11 +274,24 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
               <MoreHorizontal size={14} className="text-gray-400" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-56">
+          <DropdownMenuContent align="start" className="w-56 max-h-96 overflow-y-auto">
             <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
-              Block ändern zu
+              Text & Überschriften
             </div>
-            {BLOCK_TYPES.slice(0, 7).map((bt) => {
+            {BLOCK_TYPES.slice(0, 4).map((bt) => {
+              const Icon = bt.icon;
+              return (
+                <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
+                  <Icon size={16} className="mr-2" />
+                  {bt.label}
+                </DropdownMenuItem>
+              );
+            })}
+            <div className="my-1 h-px bg-gray-200"></div>
+            <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
+              Listen
+            </div>
+            {BLOCK_TYPES.slice(4, 8).map((bt) => {
               const Icon = bt.icon;
               return (
                 <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
@@ -291,7 +304,20 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
             <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
               Weiteres
             </div>
-            {BLOCK_TYPES.slice(7).map((bt) => {
+            {BLOCK_TYPES.slice(8, 12).map((bt) => {
+              const Icon = bt.icon;
+              return (
+                <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
+                  <Icon size={16} className="mr-2" />
+                  {bt.label}
+                </DropdownMenuItem>
+              );
+            })}
+            <div className="my-1 h-px bg-gray-200"></div>
+            <div className="px-2 py-1.5 text-xs font-semibold text-gray-500">
+              Medien & Datenbank
+            </div>
+            {BLOCK_TYPES.slice(12).map((bt) => {
               const Icon = bt.icon;
               return (
                 <DropdownMenuItem key={bt.type} onClick={() => changeBlockType(bt.type)}>
