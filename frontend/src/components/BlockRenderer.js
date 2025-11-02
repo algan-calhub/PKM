@@ -285,25 +285,6 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
         </DropdownMenu>
       </div>
       {renderBlock()}
-      {showCommandMenu && filteredCommands.length > 0 && (
-        <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-10 w-64 max-h-64 overflow-y-auto">
-          <div className="p-1">
-            {filteredCommands.map((bt) => {
-              const Icon = bt.icon;
-              return (
-                <button
-                  key={bt.type}
-                  onClick={() => handleCommandSelect(bt.type)}
-                  className="w-full flex items-center space-x-3 px-3 py-2 hover:bg-gray-100 rounded-md transition-colors text-left"
-                >
-                  <Icon size={18} className="text-gray-500" />
-                  <span className="text-sm">{bt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 };
