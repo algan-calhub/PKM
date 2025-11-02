@@ -338,11 +338,22 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
             ))}
           </div>
 
+          {/* Add Block Button at the end */}
+          <div className="mt-2">
+            <button
+              onClick={() => createBlock('text', blocks.length)}
+              className="flex items-center space-x-2 px-3 py-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-md transition-colors text-sm"
+            >
+              <Plus size={16} />
+              <span>Block hinzufügen</span>
+            </button>
+          </div>
+
           {/* Empty space */}
           <div className="min-h-[400px]">
             {blocks.length === 0 && (
               <div className="text-gray-400 text-sm p-4">
-                Benutzen Sie die 3 Punkte (⋮) oder tippen Sie "/" für Befehle
+                Benutzen Sie die 3 Punkte (⋮) oder klicken Sie auf "Block hinzufügen"
               </div>
             )}
           </div>
