@@ -16,6 +16,9 @@ import {
   Minus,
   AlertCircle,
   Table,
+  Image as ImageIcon,
+  Video as VideoIcon,
+  File as FileIcon,
 } from 'lucide-react';
 import {
   DropdownMenu,
