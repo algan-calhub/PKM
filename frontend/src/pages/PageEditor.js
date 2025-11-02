@@ -338,16 +338,11 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
             ))}
           </div>
 
-          {/* Empty click area to add new blocks */}
-          <div
-            className="min-h-[400px] cursor-text"
-            onClick={() => {
-              createBlock('text', blocks.length);
-            }}
-          >
+          {/* Empty space */}
+          <div className="min-h-[400px]">
             {blocks.length === 0 && (
               <div className="text-gray-400 text-sm p-4">
-                Klicken Sie hier um zu schreiben, oder tippen Sie "/" für Befehle
+                Benutzen Sie die 3 Punkte (⋮) oder tippen Sie "/" für Befehle
               </div>
             )}
           </div>
