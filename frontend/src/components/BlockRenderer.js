@@ -95,6 +95,50 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
       return;
     }
     
+    // Text formatting shortcuts
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key === 'b') {
+        e.preventDefault();
+        // Wrap selected text with **bold**
+        const textarea = e.target;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = content.substring(start, end);
+        if (selectedText) {
+          const newContent = content.substring(0, start) + `**${selectedText}**` + content.substring(end);
+          setContent(newContent);
+          onUpdate(block.id, { content: { text: newContent } });
+        }
+        return;
+      } else if (e.key === 'i') {
+        e.preventDefault();
+        // Wrap selected text with *italic*
+        const textarea = e.target;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = content.substring(start, end);
+        if (selectedText) {
+          const newContent = content.substring(0, start) + `*${selectedText}*` + content.substring(end);
+          setContent(newContent);
+          onUpdate(block.id, { content: { text: newContent } });
+        }
+        return;
+      } else if (e.key === 'u') {
+        e.preventDefault();
+        // Wrap selected text with __underline__
+        const textarea = e.target;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = content.substring(start, end);
+        if (selectedText) {
+          const newContent = content.substring(0, start) + `__${selectedText}__` + content.substring(end);
+          setContent(newContent);
+          onUpdate(block.id, { content: { text: newContent } });
+        }
+        return;
+      }
+    }
+    
     if (e.key === 'Enter' && e.shiftKey) {
       // Shift+Enter creates new block for other types
       e.preventDefault();
