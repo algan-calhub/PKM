@@ -185,13 +185,50 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
       case 'todo':
         // Lists are now managed as a single block with multiple items
         const items = block.content.items || [{ text: block.content.text || '' }];
+        const listStyle = block.content.listStyle || 'numeric'; // numeric, alpha-lower, alpha-upper, roman-lower, roman-upper
+        
+        // Helper function to get list marker
+        const getListMarker = (index, style) => {
+          switch (style) {
+            case 'alpha-lower':
+              return String.fromCharCode(97 + (index % 26)) + '.'; // a, b, c...
+            case 'alpha-upper':
+              return String.fromCharCode(65 + (index % 26)) + '.'; // A, B, C...
+            case 'roman-lower':
+              const romansLower = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
+              return (romansLower[index] || (index + 1)) + '.';
+            case 'roman-upper':
+              const romansUpper = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+              return (romansUpper[index] || (index + 1)) + '.';
+            default:
+              return (index + 1) + '.'; // 1, 2, 3...
+          }
+        };
         
         return (
           <div className="space-y-1">
+            {/* List style selector for numbered lists */}
+            {block.type === 'number' && (
+              <div className="flex items-center space-x-2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <select
+                  value={listStyle}
+                  onChange={(e) => {
+                    onUpdate(block.id, { content: { ...block.content, listStyle: e.target.value } });
+                  }}
+                  className="text-xs px-2 py-1 border border-gray-300 rounded"
+                >
+                  <option value="numeric">1, 2, 3...</option>
+                  <option value="alpha-lower">a, b, c...</option>
+                  <option value="alpha-upper">A, B, C...</option>
+                  <option value="roman-lower">i, ii, iii...</option>
+                  <option value="roman-upper">I, II, III...</option>
+                </select>
+              </div>
+            )}
             {items.map((item, itemIndex) => (
               <div key={itemIndex} className="flex items-start space-x-2">
                 {block.type === 'bullet' && <span className="mt-0.5">•</span>}
-                {block.type === 'number' && <span className="mt-0.5">{itemIndex + 1}.</span>}
+                {block.type === 'number' && <span className="mt-0.5 min-w-[24px]">{getListMarker(itemIndex, listStyle)}</span>}
                 {block.type === 'todo' && (
                   <input
                     type="checkbox"
@@ -217,7 +254,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       // Add new item to this block
                       const newItems = [...items];
                       newItems.splice(itemIndex + 1, 0, { text: '', checked: false });
-                      onUpdate(block.id, { content: { items: newItems } });
+                      onUpdate(block.id, { content: { items: newItems, listStyle } });
                       
                       // Focus the new item - use requestAnimationFrame for reliability
                       requestAnimationFrame(() => {
@@ -233,7 +270,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       e.preventDefault();
                       // Remove this item
                       const newItems = items.filter((_, idx) => idx !== itemIndex);
-                      onUpdate(block.id, { content: { items: newItems } });
+                      onUpdate(block.id, { content: { items: newItems, listStyle } });
                       
                       // Focus previous item
                       requestAnimationFrame(() => {
