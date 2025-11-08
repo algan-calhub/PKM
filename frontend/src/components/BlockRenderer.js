@@ -338,9 +338,76 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
       case 'table':
         return <TableBlock block={block} onUpdate={onUpdate} />;
       case 'code':
+        const codeLanguage = block.content?.language || 'javascript';
+        const codeContent = content;
+        
         return (
-          <div className="bg-gray-100 rounded-lg p-3 font-mono text-sm">
-            <textarea {...commonProps} className="w-full outline-none bg-transparent resize-none" rows={5} />
+          <div className="relative my-2">
+            {/* Language selector */}
+            <div className="absolute top-2 right-2 z-10">
+              <select
+                value={codeLanguage}
+                onChange={(e) => {
+                  onUpdate(block.id, { content: { text: codeContent, language: e.target.value } });
+                }}
+                className="text-xs px-2 py-1 bg-gray-700 text-white border border-gray-600 rounded"
+              >
+                <option value="javascript">JavaScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="csharp">C#</option>
+                <option value="cpp">C++</option>
+                <option value="php">PHP</option>
+                <option value="ruby">Ruby</option>
+                <option value="go">Go</option>
+                <option value="rust">Rust</option>
+                <option value="swift">Swift</option>
+                <option value="kotlin">Kotlin</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="scss">SCSS</option>
+                <option value="sql">SQL</option>
+                <option value="json">JSON</option>
+                <option value="yaml">YAML</option>
+                <option value="markdown">Markdown</option>
+                <option value="bash">Bash</option>
+                <option value="powershell">PowerShell</option>
+              </select>
+            </div>
+            
+            {/* Code editor or syntax highlighted display */}
+            {codeContent ? (
+              <div className="relative">
+                <SyntaxHighlighter
+                  language={codeLanguage}
+                  style={vscDarkPlus}
+                  customStyle={{ 
+                    borderRadius: '8px',
+                    padding: '16px',
+                    fontSize: '13px',
+                  }}
+                >
+                  {codeContent}
+                </SyntaxHighlighter>
+                {/* Overlay textarea for editing */}
+                <textarea
+                  {...commonProps}
+                  className="absolute inset-0 w-full h-full opacity-0 hover:opacity-100 focus:opacity-100 bg-gray-900 text-white font-mono text-sm p-4 rounded-lg resize-none transition-opacity"
+                  rows={5}
+                  placeholder="Code hier eingeben..."
+                />
+              </div>
+            ) : (
+              <div className="bg-gray-900 rounded-lg p-4">
+                <textarea
+                  {...commonProps}
+                  className="w-full outline-none bg-transparent text-white font-mono text-sm resize-none"
+                  rows={5}
+                  placeholder="Code hier eingeben..."
+                />
+              </div>
+            )}
           </div>
         );
       default:
