@@ -461,7 +461,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
 
   return (
     <div
-      className={`notion-block group relative py-1.5 -ml-8 pl-8 hover:bg-gray-50/50 rounded-sm transition-colors ${isDragOver ? 'border-t-2 border-blue-500' : ''}`}
+      className={`notion-block group relative py-1.5 hover:bg-gray-50/50 rounded-sm transition-colors ${isDragOver ? 'border-t-2 border-blue-500' : ''}`}
       onMouseEnter={() => setShowMenu(true)}
       onMouseLeave={() => setShowMenu(false)}
       data-block-id={block.id}
@@ -469,7 +469,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="absolute left-0 top-2 flex items-center space-x-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+      <div className="absolute -left-10 top-2 flex items-center space-x-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
         <div 
           className="p-0.5 hover:bg-gray-200 rounded cursor-move"
           draggable
