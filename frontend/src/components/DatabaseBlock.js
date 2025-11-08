@@ -139,7 +139,7 @@ const DatabaseBlock = ({ block, pageId, onUpdate, onDelete, onDragStart, onDrop 
 
   return (
     <div 
-      className={`relative my-4 border rounded-lg p-4 bg-white shadow-sm group ${isDragOver ? 'border-t-2 border-blue-500' : ''}`}
+      className={`relative my-4 group ${isDragOver ? 'border-t-2 border-blue-500' : ''}`}
       data-block-id={block.id}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
