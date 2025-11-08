@@ -298,7 +298,7 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
             </div>
           )}
 
-          <div className="space-y-0.5 relative pl-8">
+          <div className="space-y-0.5 relative">
             {blocks.map((block, index) => (
               block.type === 'database' ? (
                 <DatabaseBlock
