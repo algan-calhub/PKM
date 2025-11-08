@@ -63,7 +63,29 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
   const [showCommandMenu, setShowCommandMenu] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [focusItemIndex, setFocusItemIndex] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
   const inputRef = useRef(null);
+
+  // Simple markdown renderer for display
+  const renderMarkdown = (text) => {
+    if (!text) return '';
+    
+    // Bold: **text** or __text__
+    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/__(.*?)__/g, '<strong>$1</strong>');
+    
+    // Italic: *text* or _text_
+    text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    text = text.replace(/_(.*?)_/g, '<em>$1</em>');
+    
+    // Underline: ~~text~~
+    text = text.replace(/~~(.*?)~~/g, '<u>$1</u>');
+    
+    // Highlight: ==(text)==
+    text = text.replace(/==(.*?)==/g, '<mark>$1</mark>');
+    
+    return text;
+  };
 
   // Auto-focus on new list item
   useEffect(() => {
