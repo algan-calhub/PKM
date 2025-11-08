@@ -232,13 +232,7 @@ const PageEditor = ({ user, onLogout, pageIdProp, isSlideIn = false }) => {
           ))}
 
           {/* Empty space */}
-          <div className="min-h-[200px]">
-            {blocks.length === 0 && (
-              <div className="text-gray-400 text-sm p-4">
-                Benutzen Sie die 3 Punkte (⋮) oder tippen Sie "/" für Befehle
-              </div>
-            )}
-          </div>
+          <div className="min-h-[200px]"></div>
         </div>
       </div>
     );
