@@ -264,11 +264,27 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
     switch (block.type) {
       case 'text':
         return (
-          <textarea 
-            {...commonProps} 
-            className="w-full outline-none bg-transparent resize-none overflow-hidden text-[15px] leading-[1.5] text-gray-900"
-            placeholder="Tippen Sie etwas..."
-          />
+          <div className="relative">
+            {!isEditing && content ? (
+              <div
+                onClick={() => setIsEditing(true)}
+                className="w-full text-[15px] leading-[1.5] text-gray-900 cursor-text min-h-[28px]"
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }}
+              />
+            ) : (
+              <textarea 
+                {...commonProps}
+                onFocus={() => setIsEditing(true)}
+                onBlur={() => {
+                  setIsEditing(false);
+                  handleBlur();
+                }}
+                className="w-full outline-none bg-transparent resize-none overflow-hidden text-[15px] leading-[1.5] text-gray-900"
+                placeholder="Tippen Sie etwas..."
+                autoFocus={isEditing}
+              />
+            )}
+          </div>
         );
       case 'heading1':
         return (
