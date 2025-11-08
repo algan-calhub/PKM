@@ -362,33 +362,16 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       newItems.splice(itemIndex + 1, 0, { text: '', checked: false });
                       onUpdate(block.id, { content: { items: newItems, listStyle } });
                       
-                      // Focus the new item - use requestAnimationFrame for reliability
-                      requestAnimationFrame(() => {
-                        const container = e.target.closest('.space-y-0\\.5');
-                        if (container) {
-                          const textareas = container.querySelectorAll('textarea');
-                          if (textareas[itemIndex + 1]) {
-                            textareas[itemIndex + 1].focus();
-                          }
-                        }
-                      });
+                      // Set focus index to trigger useEffect
+                      setFocusItemIndex(itemIndex + 1);
                     } else if (e.key === 'Backspace' && item.text === '' && items.length > 1) {
                       e.preventDefault();
                       // Remove this item
                       const newItems = items.filter((_, idx) => idx !== itemIndex);
                       onUpdate(block.id, { content: { items: newItems, listStyle } });
                       
-                      // Focus previous item
-                      requestAnimationFrame(() => {
-                        const container = e.target.closest('.space-y-0\\.5');
-                        if (container) {
-                          const textareas = container.querySelectorAll('textarea');
-                          const targetIndex = Math.max(0, itemIndex - 1);
-                          if (textareas[targetIndex]) {
-                            textareas[targetIndex].focus();
-                          }
-                        }
-                      });
+                      // Set focus to previous item
+                      setFocusItemIndex(Math.max(0, itemIndex - 1));
                     } else if (e.key === 'Backspace' && item.text === '' && items.length === 1) {
                       // Delete the entire block if it's the last item and empty
                       onBackspace();
