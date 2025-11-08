@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: notion-clone-mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: changeme123
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - notion-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: notion-clone-backend
+    restart: always
+    environment:
+      - MONGO_URL=mongodb://admin:changeme123@mongodb:27017/notion_clone?authSource=admin
+    depends_on:
+      - mongodb
+    ports:
+      - "8001:8001"
+    networks:
+      - notion-network
+    volumes:
+      - ./backend:/app
+      - backend_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: notion-clone-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - notion-network
+    environment:
+      - REACT_APP_BACKEND_URL=http://localhost
+
+volumes:
+  mongodb_data:
+  backend_uploads:
+
+networks:
+  notion-network:
+    driver: bridge
