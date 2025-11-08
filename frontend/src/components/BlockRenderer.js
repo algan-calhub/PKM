@@ -482,7 +482,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="p-0.5 hover:bg-gray-200 rounded">
-              <MoreHorizontal size={14} className="text-gray-400" />
+              <MoreHorizontal size={16} className="text-gray-400" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56 max-h-96 overflow-y-auto">
