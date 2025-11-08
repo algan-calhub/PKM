@@ -169,19 +169,49 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
       onChange: (e) => handleContentChange(e.target.value),
       onBlur: handleBlur,
       onKeyDown: handleKeyDown,
-      placeholder: 'Tippen Sie "/" für Befehle...',
+      placeholder: 'Tippen Sie etwas oder "/" für Befehle...',
       'data-testid': `block-input-${block.id}`,
-      className: 'w-full outline-none bg-transparent resize-none overflow-hidden',
+      className: 'w-full outline-none bg-transparent resize-none overflow-hidden focus:outline-none',
       rows: 1,
+      style: {
+        lineHeight: '1.5',
+        minHeight: '28px',
+      },
     };
 
     switch (block.type) {
+      case 'text':
+        return (
+          <textarea 
+            {...commonProps} 
+            className="w-full outline-none bg-transparent resize-none overflow-hidden text-[15px] leading-[1.5] text-gray-900"
+            placeholder="Tippen Sie etwas..."
+          />
+        );
       case 'heading1':
-        return <textarea {...commonProps} className="w-full text-4xl font-bold outline-none bg-transparent resize-none overflow-hidden" />;
+        return (
+          <textarea 
+            {...commonProps} 
+            className="w-full text-3xl font-bold outline-none bg-transparent resize-none overflow-hidden leading-[1.2] text-gray-900"
+            placeholder="Überschrift 1"
+          />
+        );
       case 'heading2':
-        return <textarea {...commonProps} className="w-full text-3xl font-bold outline-none bg-transparent resize-none overflow-hidden" />;
+        return (
+          <textarea 
+            {...commonProps} 
+            className="w-full text-2xl font-semibold outline-none bg-transparent resize-none overflow-hidden leading-[1.3] text-gray-900"
+            placeholder="Überschrift 2"
+          />
+        );
       case 'heading3':
-        return <textarea {...commonProps} className="w-full text-2xl font-semibold outline-none bg-transparent resize-none overflow-hidden" />;
+        return (
+          <textarea 
+            {...commonProps} 
+            className="w-full text-xl font-semibold outline-none bg-transparent resize-none overflow-hidden leading-[1.4] text-gray-900"
+            placeholder="Überschrift 3"
+          />
+        );
       case 'bullet':
       case 'number':
       case 'todo':
