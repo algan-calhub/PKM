@@ -238,7 +238,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
         };
         
         return (
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {/* List style selector for numbered lists */}
             {block.type === 'number' && (
               <div className="flex items-center space-x-2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -258,9 +258,9 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
               </div>
             )}
             {items.map((item, itemIndex) => (
-              <div key={itemIndex} className="flex items-start space-x-2">
-                {block.type === 'bullet' && <span className="mt-0.5">•</span>}
-                {block.type === 'number' && <span className="mt-0.5 min-w-[24px]">{getListMarker(itemIndex, listStyle)}</span>}
+              <div key={itemIndex} className="flex items-start space-x-2 group/item">
+                {block.type === 'bullet' && <span className="mt-[5px] text-gray-600 select-none">•</span>}
+                {block.type === 'number' && <span className="mt-[3px] min-w-[32px] text-gray-600 text-[15px] select-none">{getListMarker(itemIndex, listStyle)}</span>}
                 {block.type === 'todo' && (
                   <input
                     type="checkbox"
@@ -270,7 +270,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       newItems[itemIndex] = { ...item, checked: e.target.checked };
                       onUpdate(block.id, { content: { items: newItems } });
                     }}
-                    className="mt-1"
+                    className="mt-[6px] rounded"
                   />
                 )}
                 <textarea
@@ -290,7 +290,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       
                       // Focus the new item - use requestAnimationFrame for reliability
                       requestAnimationFrame(() => {
-                        const container = e.target.closest('.space-y-1');
+                        const container = e.target.closest('.space-y-0\\.5');
                         if (container) {
                           const textareas = container.querySelectorAll('textarea');
                           if (textareas[itemIndex + 1]) {
@@ -306,7 +306,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                       
                       // Focus previous item
                       requestAnimationFrame(() => {
-                        const container = e.target.closest('.space-y-1');
+                        const container = e.target.closest('.space-y-0\\.5');
                         if (container) {
                           const textareas = container.querySelectorAll('textarea');
                           const targetIndex = Math.max(0, itemIndex - 1);
@@ -325,7 +325,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
                     handleBlur();
                   }}
                   placeholder={itemIndex === 0 ? 'Listeninhalt...' : ''}
-                  className="flex-1 outline-none bg-transparent resize-none overflow-hidden"
+                  className={`flex-1 outline-none bg-transparent resize-none overflow-hidden text-[15px] leading-[1.5] ${item.checked ? 'line-through text-gray-400' : 'text-gray-900'}`}
                   rows={1}
                   ref={itemIndex === 0 ? inputRef : null}
                   style={{ minHeight: '24px' }}
