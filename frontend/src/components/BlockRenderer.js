@@ -143,6 +143,10 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
           const newContent = content.substring(0, start) + `**${selectedText}**` + content.substring(end);
           setContent(newContent);
           onUpdate(block.id, { content: { text: newContent } });
+          // Set cursor after the inserted text
+          setTimeout(() => {
+            textarea.selectionStart = textarea.selectionEnd = end + 4;
+          }, 0);
         }
         return;
       } else if (e.key === 'i') {
@@ -156,6 +160,9 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
           const newContent = content.substring(0, start) + `*${selectedText}*` + content.substring(end);
           setContent(newContent);
           onUpdate(block.id, { content: { text: newContent } });
+          setTimeout(() => {
+            textarea.selectionStart = textarea.selectionEnd = end + 2;
+          }, 0);
         }
         return;
       } else if (e.key === 'u') {
@@ -169,6 +176,25 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
           const newContent = content.substring(0, start) + `__${selectedText}__` + content.substring(end);
           setContent(newContent);
           onUpdate(block.id, { content: { text: newContent } });
+          setTimeout(() => {
+            textarea.selectionStart = textarea.selectionEnd = end + 4;
+          }, 0);
+        }
+        return;
+      } else if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        // Wrap selected text with ==highlight==
+        const textarea = e.target;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selectedText = content.substring(start, end);
+        if (selectedText) {
+          const newContent = content.substring(0, start) + `==${selectedText}==` + content.substring(end);
+          setContent(newContent);
+          onUpdate(block.id, { content: { text: newContent } });
+          setTimeout(() => {
+            textarea.selectionStart = textarea.selectionEnd = end + 4;
+          }, 0);
         }
         return;
       }
