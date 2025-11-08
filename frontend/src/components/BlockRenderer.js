@@ -65,6 +65,20 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
   const [focusItemIndex, setFocusItemIndex] = useState(null);
   const inputRef = useRef(null);
 
+  // Auto-focus on new list item
+  useEffect(() => {
+    if (focusItemIndex !== null && ['bullet', 'number', 'todo'].includes(block.type)) {
+      const container = document.querySelector(`[data-block-id="${block.id}"]`);
+      if (container) {
+        const textareas = container.querySelectorAll('textarea');
+        if (textareas[focusItemIndex]) {
+          textareas[focusItemIndex].focus();
+          setFocusItemIndex(null); // Reset
+        }
+      }
+    }
+  }, [focusItemIndex, block.id, block.type, block.content?.items]);
+
   const handleContentChange = (newContent) => {
     setContent(newContent);
     
