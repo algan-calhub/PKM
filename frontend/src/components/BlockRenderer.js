@@ -118,6 +118,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
       // Combine all list items into one text
       const items = block.content.items || [{ text: block.content.text || '' }];
       const combinedText = items.map(item => item.text).filter(t => t).join('\n');
+      setContent(combinedText); // Update local state
       onUpdate(block.id, { type: newType, content: { text: combinedText } });
     } else if (!['bullet', 'number', 'todo'].includes(block.type) && ['bullet', 'number', 'todo'].includes(newType)) {
       // Convert text to list items (split by newlines)
