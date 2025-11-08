@@ -70,19 +70,17 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
   const renderMarkdown = (text) => {
     if (!text) return '';
     
-    // Bold: **text** or __text__
+    // Bold: **text**
     text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    text = text.replace(/__(.*?)__/g, '<strong>$1</strong>');
     
-    // Italic: *text* or _text_
-    text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
-    text = text.replace(/_(.*?)_/g, '<em>$1</em>');
+    // Underline: __text__
+    text = text.replace(/__(.*?)__/g, '<u>$1</u>');
     
-    // Underline: ~~text~~
-    text = text.replace(/~~(.*?)~~/g, '<u>$1</u>');
+    // Italic: *text* (after bold to avoid conflicts)
+    text = text.replace(/(?<!\*)\*(?!\*)([^\*]+)\*(?!\*)/g, '<em>$1</em>');
     
-    // Highlight: ==(text)==
-    text = text.replace(/==(.*?)==/g, '<mark>$1</mark>');
+    // Highlight: ==text==
+    text = text.replace(/==(.*?)==/g, '<mark style="background-color: yellow; padding: 2px 4px;">$1</mark>');
     
     return text;
   };
