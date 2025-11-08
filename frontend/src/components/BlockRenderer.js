@@ -349,12 +349,16 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
         );
       case 'quote':
         return (
-          <div className="border-l-4 border-gray-300 pl-4">
-            <textarea {...commonProps} className="w-full outline-none bg-transparent italic text-gray-700 resize-none overflow-hidden" />
+          <div className="border-l-3 border-gray-800 pl-4 py-1">
+            <textarea 
+              {...commonProps} 
+              className="w-full outline-none bg-transparent italic text-gray-700 resize-none overflow-hidden text-[15px] leading-[1.5]" 
+              placeholder="Zitat oder Anführungszeichen..."
+            />
           </div>
         );
       case 'divider':
-        return <hr className="border-gray-300 my-2" />;
+        return <hr className="border-gray-200 my-4" />;
       case 'callout':
         return <CalloutBlock block={block} onUpdate={onUpdate} onDelete={onDelete} />;
       case 'toggle':
