@@ -62,6 +62,7 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
   const [showMenu, setShowMenu] = useState(false);
   const [showCommandMenu, setShowCommandMenu] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [focusItemIndex, setFocusItemIndex] = useState(null);
   const inputRef = useRef(null);
 
   const handleContentChange = (newContent) => {
