@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Bold, Italic, Underline, Type } from 'lucide-react';
+import { Bold, Italic, Underline, Highlighter } from 'lucide-react';
 import { Button } from './ui/button';
 
 const TextToolbar = ({ onFormat }) => {
@@ -53,6 +53,10 @@ const TextToolbar = ({ onFormat }) => {
     if (onFormat) onFormat(format);
   };
 
+  const applyHighlight = (color) => {
+    document.execCommand('hiliteColor', false, color);
+  };
+
   const applyColor = (color) => {
     document.execCommand('foreColor', false, color);
   };
@@ -103,7 +107,39 @@ const TextToolbar = ({ onFormat }) => {
       
       <div className="w-px h-6 bg-gray-300 mx-1" />
       
-      {/* Color picker */}
+      {/* Highlight colors */}
+      <div className="flex items-center space-x-1">
+        <button
+          onClick={() => applyHighlight('yellow')}
+          className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400 flex items-center justify-center"
+          style={{ backgroundColor: '#fef08a' }}
+          title="Gelb markieren"
+        >
+          <Highlighter size={12} />
+        </button>
+        <button
+          onClick={() => applyHighlight('#86efac')}
+          className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400"
+          style={{ backgroundColor: '#86efac' }}
+          title="Grün markieren"
+        />
+        <button
+          onClick={() => applyHighlight('#fca5a5')}
+          className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400"
+          style={{ backgroundColor: '#fca5a5' }}
+          title="Rot markieren"
+        />
+        <button
+          onClick={() => applyHighlight('#93c5fd')}
+          className="w-6 h-6 rounded border border-gray-300 hover:border-gray-400"
+          style={{ backgroundColor: '#93c5fd' }}
+          title="Blau markieren"
+        />
+      </div>
+
+      <div className="w-px h-6 bg-gray-300 mx-1" />
+      
+      {/* Text color picker */}
       <div className="flex items-center space-x-1">
         {['#000000', '#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'].map(color => (
           <button
