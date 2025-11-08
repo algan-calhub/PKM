@@ -240,22 +240,36 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
         
         return (
           <div className="space-y-0.5">
-            {/* List style selector for numbered lists */}
+            {/* List style selector for numbered lists - elegant design */}
             {block.type === 'number' && (
-              <div className="flex items-center space-x-2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <select
-                  value={listStyle}
-                  onChange={(e) => {
-                    onUpdate(block.id, { content: { ...block.content, listStyle: e.target.value } });
-                  }}
-                  className="text-xs px-2 py-1 border border-gray-300 rounded"
-                >
-                  <option value="numeric">1, 2, 3...</option>
-                  <option value="alpha-lower">a, b, c...</option>
-                  <option value="alpha-upper">A, B, C...</option>
-                  <option value="roman-lower">i, ii, iii...</option>
-                  <option value="roman-upper">I, II, III...</option>
-                </select>
+              <div className="flex items-center mb-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center space-x-1 text-xs text-gray-500 bg-white border border-gray-200 rounded-md px-2 py-1 shadow-sm">
+                  <span className="text-gray-400 mr-1">Format:</span>
+                  {['numeric', 'alpha-lower', 'alpha-upper', 'roman-lower', 'roman-upper'].map(style => (
+                    <button
+                      key={style}
+                      onClick={() => onUpdate(block.id, { content: { ...block.content, listStyle: style } })}
+                      className={`px-2 py-0.5 rounded transition-colors ${
+                        listStyle === style 
+                          ? 'bg-blue-100 text-blue-700 font-medium' 
+                          : 'hover:bg-gray-100 text-gray-600'
+                      }`}
+                      title={
+                        style === 'numeric' ? '1, 2, 3...' :
+                        style === 'alpha-lower' ? 'a, b, c...' :
+                        style === 'alpha-upper' ? 'A, B, C...' :
+                        style === 'roman-lower' ? 'i, ii, iii...' :
+                        'I, II, III...'
+                      }
+                    >
+                      {style === 'numeric' && '1,2,3'}
+                      {style === 'alpha-lower' && 'a,b,c'}
+                      {style === 'alpha-upper' && 'A,B,C'}
+                      {style === 'roman-lower' && 'i,ii,iii'}
+                      {style === 'roman-upper' && 'I,II,III'}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             {items.map((item, itemIndex) => (
