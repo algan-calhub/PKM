@@ -441,7 +441,13 @@ const BlockRenderer = ({ block, index, totalBlocks, allBlocks, onUpdate, onDelet
           </div>
         );
       default:
-        return <textarea {...commonProps} />;
+        return (
+          <textarea 
+            {...commonProps} 
+            className="w-full outline-none bg-transparent resize-none overflow-hidden text-[15px] leading-[1.5] text-gray-900"
+            placeholder="Tippen Sie etwas..."
+          />
+        );
     }
   };
 
